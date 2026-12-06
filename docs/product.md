@@ -77,11 +77,11 @@ Statement provides a scrollable preview and PDF export, including a summary, net
 
 ## Settings, data and privacy
 
-Choose English, Simplified Chinese or Traditional Chinese (or follow the system), display currency, gain/loss colors and appearance. Privacy mode hides amounts and can automatically hide them when leaving the app. Settings also provides backup import/export and cache clearing.
+Choose English, Simplified Chinese or Traditional Chinese (or follow the system), display currency, gain/loss colors and appearance. Privacy mode hides amounts and can automatically hide them when leaving the app. Settings also provides backup import/export, cache clearing and a manual update check. The app checks published GitHub releases at startup; when a compatible package is available, open its release page to download and install it manually.
 
 ![Settings](images/settings.png)
 
-The ledger, settings, market cache and tool data are stored locally in SQLite. Market data and symbol search requests include instrument codes, dates or search terms, not holding amounts or quantities. JSON backups use the current version 3 format and include tool data and the watchlist. Backups may contain financial information: store them securely.
+The ledger, settings, market cache and tool data are stored locally in SQLite. Market data and symbol search requests include instrument codes, dates or search terms, not holding amounts or quantities. Update checks contact GitHub and do not include ledger data. JSON backups use the current version 3 format and include tool data and the watchlist. Backups may contain financial information: store them securely.
 
 ## Keyboard shortcuts
 

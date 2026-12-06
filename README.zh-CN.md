@@ -40,7 +40,7 @@
 
 ## 数据与隐私
 
-账本、设置和行情缓存保存在本机 SQLite 中。行情查询会向行情提供方发送标的代码、日期或搜索关键词，不发送持仓数量和金额。JSON 备份可能包含财务数据，请妥善保管。详见[数据与隐私](docs/product.zh-CN.md#设置数据与隐私)。
+账本、设置和行情缓存保存在本机 SQLite 中。行情查询会向行情提供方发送标的代码、日期或搜索关键词，不发送持仓数量和金额。应用启动时及在设置中手动检查时，会查询 GitHub Releases 获取更新信息，不发送账本数据。JSON 备份可能包含财务数据，请妥善保管。详见[数据与隐私](docs/product.zh-CN.md#设置数据与隐私)。
 
 ### 指定构建目标
 
@@ -53,5 +53,7 @@ rustup target add aarch64-apple-darwin
 ```
 
 构建三端应用包可在 GitHub 打开 **Actions → build desktop packages → Run workflow**。手动触发后，工作流分别在对应的 GitHub 托管运行器上构建 macOS ARM64、Windows x64 和 Linux x64，并在运行详情的 Artifacts 中提供下载，保留 7 天。这些是未正式签名的便携包（macOS 使用临时签名），不是安装程序；对外分发前应在目标系统验证。
+
+准备发布时，修改并提交 workspace 版本，推送对应的正式版 tag（例如 `v0.1.1`）。三端构建全部成功后，工作流会创建含应用包与 `SHA256SUMS` 的 GitHub Release 草稿。发布草稿前，应检查更新说明、签名并在目标系统验证实际应用包。应用会检查已发布的正式版本并打开发布页面，安装更新仍需用户手动完成。校验和可检测文件损坏，但不能证明发布者身份。
 
 产物位于 `dist/`，显式目标的文件名包含完整 target triple。交叉构建前需安装相应 Rust target、C/C++ 交叉编译器、链接器和目标系统的原生依赖及 sysroot，并按工具链配置 Cargo 和 pkg-config；脚本不会自动安装这些工具。尤其是 Windows MSVC 目标需要 Windows SDK 和 MSVC 工具链。macOS 应用打包需要 macOS 的 `codesign`。跨平台构建与运行尚未验证；建议在目标系统测试产物。

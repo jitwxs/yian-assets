@@ -40,7 +40,7 @@ The workspace separates the ledger, market data, valuation, tools, storage, stat
 
 ## Your data
 
-The ledger, settings and market cache are stored locally in SQLite. Market lookup and quote requests send instrument identifiers, dates or search terms to the market data provider; they do not send your holdings quantities or amounts. Backups are JSON files and can contain your financial data, so store them securely. See [Data and privacy](docs/product.md#data-and-privacy) for details.
+The ledger, settings and market cache are stored locally in SQLite. Market lookup and quote requests send instrument identifiers, dates or search terms to the market data provider; they do not send your holdings quantities or amounts. At startup and when requested in Settings, the app checks GitHub Releases for updates; no ledger data is included. Backups are JSON files and can contain your financial data, so store them securely. See [Data and privacy](docs/product.md#data-and-privacy) for details.
 
 ### Selecting a build target
 
@@ -53,5 +53,7 @@ rustup target add aarch64-apple-darwin
 ```
 
 For all three desktop packages, open **Actions → build desktop packages → Run workflow** on GitHub. The manually triggered workflow builds macOS ARM64, Windows x64 and Linux x64 on their respective hosted runners. Download the archives from the completed run's Artifacts section within seven days. These are unsigned portable builds (the macOS app has an ad hoc signature), not installers; test each on its target system before distribution.
+
+To prepare a release, set the workspace version, commit it, and push a matching stable tag such as `v0.1.1`. Once all three builds succeed, the workflow creates a draft GitHub Release with the packages and `SHA256SUMS`. Review and test the exact packages, signatures and release notes before publishing the draft. The app checks published stable releases and links to the release page; installing an update remains a manual step. The checksums detect corruption but do not authenticate the publisher.
 
 Archives are written to `dist/`; explicit targets include the complete target triple in the name. Cross-compiling also requires the matching Rust target, C/C++ compiler, linker, target native libraries and sysroot, and appropriate Cargo and pkg-config configuration. The script does not install these. Windows MSVC targets require the Windows SDK and MSVC toolchain; packaging a macOS app requires macOS `codesign`. Cross-platform builds and execution have not yet been verified; test packages on their target systems.

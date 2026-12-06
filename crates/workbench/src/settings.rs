@@ -1,5 +1,5 @@
 use gpui_kit::component::{
-    ActiveTheme as _, Disableable as _, WindowExt as _,
+    ActiveTheme as _, Disableable as _, StyledExt as _, WindowExt as _,
     button::{Button, ButtonVariants as _},
     h_flex,
     switch::Switch,
@@ -225,6 +225,29 @@ impl Shell {
             || t!("settings.data_location.unknown").to_string(),
             |path| path.display().to_string(),
         );
+        let shell = cx.entity();
+        let status = match &self.update_status {
+            crate::update::UpdateStatus::Idle => t!("update.idle").to_string(),
+            crate::update::UpdateStatus::Checking => t!("update.checking").to_string(),
+            crate::update::UpdateStatus::Current => t!("update.current").to_string(),
+            crate::update::UpdateStatus::Failed => t!("update.failed").to_string(),
+            crate::update::UpdateStatus::Available {
+                version,
+                supported: true,
+                ..
+            } => t!("update.available", version = version).to_string(),
+            crate::update::UpdateStatus::Available {
+                version,
+                supported: false,
+                ..
+            } => t!("update.unsupported", version = version).to_string(),
+        };
+        let release = match &self.update_status {
+            crate::update::UpdateStatus::Available { notes, url, .. } => {
+                Some((notes.clone(), url.clone()))
+            }
+            _ => None,
+        };
         let about = [
             setting_row(crate::APP_NAME).child(
                 h_flex()
@@ -239,6 +262,37 @@ impl Shell {
                     .text_color(cx.theme().muted_foreground)
                     .child(path),
             ),
+            setting_row(t!("update.title")).child(
+                h_flex()
+                    .gap_2()
+                    .items_center()
+                    .child(
+                        div()
+                            .text_xs()
+                            .text_color(cx.theme().muted_foreground)
+                            .child(status),
+                    )
+                    .child(
+                        Button::new("check-updates")
+                            .label(t!("update.check"))
+                            .disabled(self.update_task.is_some())
+                            .on_click(move |_, _, cx| {
+                                shell.update(cx, |this, cx| this.check_updates(cx))
+                            }),
+                    ),
+            ),
+            div().when_some(release, |row, (notes, url)| {
+                row.v_flex()
+                    .gap_2()
+                    .when(!notes.is_empty(), |row| {
+                        row.child(div().text_sm().child(notes))
+                    })
+                    .child(
+                        Button::new("open-release")
+                            .label(t!("update.release"))
+                            .on_click(move |_, _, cx| cx.open_url(&url)),
+                    )
+            }),
         ];
 
         let sections = [

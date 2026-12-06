@@ -21,6 +21,8 @@ serde = "1"
 rust_decimal = "1"
 jiff = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+semver = "1"
+ureq = "3"
 
 [dev-dependencies]
 gpui-kit = { workspace = true, features = ["test-support"] }

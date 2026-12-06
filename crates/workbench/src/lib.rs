@@ -33,6 +33,7 @@ mod tools;
 mod tools_model;
 mod trends;
 mod ui;
+mod update;
 mod valuations;
 
 pub use icon_assets::Assets;
@@ -107,7 +108,9 @@ pub fn launch(cx: &mut App) {
     };
 
     gpui_kit::open_window(options, cx, |window, cx| {
-        cx.new(|cx| Shell::new(window, cx))
+        let shell = cx.new(|cx| Shell::new(window, cx));
+        shell.update(cx, |shell, cx| shell.check_updates(cx));
+        shell
     })
     .expect("failed to open the main window");
 }

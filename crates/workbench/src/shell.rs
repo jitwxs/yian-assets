@@ -112,6 +112,8 @@ pub struct Shell {
     pub(crate) tools: crate::tools::ToolsState,
     pub(crate) ai: Option<crate::ai_import::AiImport>,
     pub(crate) quotes: crate::quotes::QuotesState,
+    pub(crate) update_status: crate::update::UpdateStatus,
+    pub(crate) update_task: Option<gpui_kit::Task<()>>,
     _clock: gpui_kit::Task<()>,
     pub(crate) search: Entity<InputState>,
     pub(crate) quote_search: Entity<InputState>,
@@ -272,6 +274,8 @@ impl Shell {
             tools: crate::tools::ToolsState::new(window, cx),
             ai: None,
             quotes: Default::default(),
+            update_status: crate::update::UpdateStatus::Idle,
+            update_task: None,
             _clock: Self::start_clock(cx),
             gold_price,
             search,
@@ -712,6 +716,27 @@ impl Shell {
 
         StatusBar::new()
             .left(refresh)
+            .when_some(
+                match &self.update_status {
+                    crate::update::UpdateStatus::Available {
+                        version,
+                        supported: true,
+                        ..
+                    } => Some(version.clone()),
+                    _ => None,
+                },
+                |bar, version| {
+                    bar.right(
+                        Button::new("update-available")
+                            .ghost()
+                            .xsmall()
+                            .label(t!("update.available", version = version))
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                this.navigate(Destination::Settings, window, cx)
+                            })),
+                    )
+                },
+            )
             .when_some(problem, |bar, problem| {
                 bar.left(
                     h_flex()

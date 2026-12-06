@@ -187,3 +187,39 @@ settings.data_location:
   en: "Data location"
   zh-CN: "数据位置"
   zh-TW: "資料位置"
+update.title:
+  en: "Updates"
+  zh-CN: "软件更新"
+  zh-TW: "軟體更新"
+update.idle:
+  en: "Not checked"
+  zh-CN: "尚未检查"
+  zh-TW: "尚未檢查"
+update.checking:
+  en: "Checking…"
+  zh-CN: "正在检查…"
+  zh-TW: "正在檢查…"
+update.current:
+  en: "No update available"
+  zh-CN: "暂无可用更新"
+  zh-TW: "暫無可用更新"
+update.failed:
+  en: "Could not check. Try again."
+  zh-CN: "检查失败，请重试。"
+  zh-TW: "檢查失敗，請重試。"
+update.available:
+  en: "Version %{version} is available"
+  zh-CN: "发现新版本 %{version}"
+  zh-TW: "發現新版本 %{version}"
+update.unsupported:
+  en: "Version %{version} has no package for this device"
+  zh-CN: "版本 %{version} 暂无此设备的安装包"
+  zh-TW: "版本 %{version} 暫無此裝置的安裝包"
+update.check:
+  en: "Check for updates"
+  zh-CN: "检查更新"
+  zh-TW: "檢查更新"
+update.release:
+  en: "View release"
+  zh-CN: "查看发布页面"
+  zh-TW: "查看發佈頁面"
