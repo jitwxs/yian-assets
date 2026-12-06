@@ -1,43 +1,89 @@
 # Yian Assets product guide
 
-Yian Assets brings periodic asset records, market context and everyday financial tracking into one desktop workspace. It is designed around snapshots: record what you hold at a point in time, then use subsequent records to review how the picture changes.
+[中文](product.zh-CN.md) · [README](../README.md)
 
-[English README](../README.md) · [中文 README](../README.zh-CN.md)
+Yian Assets is a local-first desktop ledger for recording assets over time, understanding a portfolio and keeping track of everyday financial commitments. The screenshots below were captured from the running app with demo data; dates and market prices may vary.
 
 ## Get started
 
-1. Run the app as described in the [README](../README.md#try-it).
-2. On an empty ledger, choose **View Demo** to explore sample records, or choose **New** to create your own record. An existing JSON backup can also be imported.
-3. Add holdings by account and save a snapshot. Add subsequent records periodically to build a history.
-4. Use Overview, Assets and Analysis to review the resulting picture. Settings controls the display currency, language, appearance, privacy and backups.
+1. Install a recent stable Rust toolchain supporting edition 2024 and run `./scripts/build.sh` from the project directory.
+2. On an empty ledger, select **View Demo** to explore sample data, **New** to create a record, or **Import Backup** to restore a JSON backup.
+3. Record holdings by account and save a snapshot. Add snapshots periodically to build a history; choose a display currency in Settings.
+4. Use Overview, Assets, Quotes and Analysis to explore your data. Demo ledger data is read-only, held in memory and not saved to your ledger; select **Exit Demo** to return.
 
-Demo ledger data is read-only and held in memory. Exit Demo returns to your own ledger. Screenshots on this page were captured from the running app using demo data; quotes and dates can vary.
+## Overview
 
-## Overview and holdings
+Overview brings together net worth, today's change and change since the previous record, estimated annual dividends, a net-worth chart, allocation, daily movers and accounts. Change the chart period or follow the links to allocation, quotes and accounts for details.
 
-Overview brings together net worth, changes, estimated annual dividends, history, allocation and accounts. Assets groups holdings by category or account and offers search and filters. Quotes shows held and watched instruments, charts and statistics; search can add instruments to the watchlist.
+![Overview with demo data](images/overview.png)
 
-![Overview showing demo holdings and net worth](images/overview.png)
+## Assets
+
+Assets lists holdings grouped by asset category or account. Search accounts, types or currencies, filter the list and hide small positions. Categories include cash, term deposits, stocks, funds, crypto, gold and liabilities; term-deposit maturity information helps identify upcoming dates.
+
+![Asset holdings](images/assets.png)
+
+## Quotes
+
+Quotes combines holdings and a watchlist with prices, changes, charts and statistics. Search Yahoo Finance by name or symbol to follow an instrument, inspect its chart and change the period or chart style. Dividend, yield and split information is shown where available. Refresh quotes from the status area or with the shortcut.
+
+![Quotes and chart](images/quotes.png)
 
 ## Analysis
 
-Trend offers value and time-weighted return views, benchmark comparison, return and risk metrics, and a profit calendar. Allocation explores categories, regions, concentration and history. Review summarizes periods by month or year.
+- **Trend** shows net worth over time, amount and time-weighted return views, benchmark comparisons, return and risk metrics, line or candlestick charts, change breakdowns and a profit calendar. Change the period and calendar view to explore different intervals.
+- **Allocation** breaks holdings down by category or region, with details, a map, concentration and historical views.
+- **Review** summarizes results by year or month.
 
-![Trend analysis with demo data](images/analysis.png)
+![Trend analysis](images/analysis.png)
 
-## Records and everyday tools
+![Portfolio allocation](images/allocation.png)
 
-Records lets you create, edit and compare snapshots, with manual and AI-assisted entry. Savings tracks goals against ledger snapshots. Items tracks purchases and repurchases; Subscriptions summarizes recurring costs; Liabilities tracks credit cards, rent and mortgages. The notification bell surfaces upcoming dates.
+## Records
 
-Statement provides an in-app preview and PDF export covering the ledger, analysis and tools. A share poster is also available for returns.
+Records lists snapshots by date and provides actions to review, edit and compare them. Choose **New** to enter a snapshot manually or use AI-assisted entry, then save it. Periodic records provide the history used throughout the app. Demo records are read-only.
 
-## Data and privacy
+![Snapshot records](images/records.png)
 
-The app stores the ledger, settings, quote cache and tool data locally in SQLite. Market data and symbol search use network requests containing instrument codes, dates or search terms, rather than holding amounts or quantities. Privacy mode hides amounts and can hide them when leaving the app.
+## Savings
 
-Settings supports JSON backup export and import. Backups use the current version 3 format and include tool data and the watchlist. Keep exported files safe: they can contain personal financial information.
+Create multiple savings plans with a target and start and end dates. Progress is derived from ledger snapshots; active and ended plans can be reviewed separately.
 
-## Shortcuts
+![Savings plans](images/savings.png)
+
+## Items
+
+Keep purchase dates, prices and repurchase records for items. The app estimates daily cost and replenishment cycles; search and filters help find entries.
+
+![Items](images/items.png)
+
+## Subscriptions
+
+Track providers, monthly or annual billing and automatic renewal. The page summarizes monthly equivalents and annual totals, with search and filters for individual subscriptions.
+
+![Subscriptions](images/subscriptions.png)
+
+## Liabilities
+
+Track credit cards, rent and mortgages. Credit cards include statement and payment dates; mortgages include a repayment schedule. Upcoming payments can be marked paid, and the page shows liability progress and details.
+
+![Liabilities](images/liabilities.png)
+
+## Statement, sharing and notifications
+
+Statement provides a scrollable preview and PDF export, including a summary, net-worth history, return and risk, allocation, accounts and holdings, dividends, term deposits, reviews, tools and upcoming items. A return-sharing poster can also be exported. The status-bar bell surfaces upcoming notices, including due dates.
+
+![Statement preview](images/statement.png)
+
+## Settings, data and privacy
+
+Choose English, Simplified Chinese or Traditional Chinese (or follow the system), display currency, gain/loss colors and appearance. Privacy mode hides amounts and can automatically hide them when leaving the app. Settings also provides backup import/export and cache clearing.
+
+![Settings](images/settings.png)
+
+The ledger, settings, market cache and tool data are stored locally in SQLite. Market data and symbol search requests include instrument codes, dates or search terms, not holding amounts or quantities. JSON backups use the current version 3 format and include tool data and the watchlist. Backups may contain financial information: store them securely.
+
+## Keyboard shortcuts
 
 Use Command on macOS or Ctrl on Windows and Linux:
 

@@ -15,7 +15,16 @@ jobs:
   check:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      # checkout@v4 默认初始化 SHA-1 仓库，无法拉取本项目的 SHA-256 提交。
+      - name: Check out SHA-256 repository
+        env:
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          git init --object-format=sha256 "$GITHUB_WORKSPACE"
+          git remote add origin "$REPOSITORY_URL"
+          git fetch --no-tags --depth=1 origin "$COMMIT_SHA"
+          git checkout --detach FETCH_HEAD
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
