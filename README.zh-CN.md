@@ -4,7 +4,7 @@
 
 [English](README.md) · [产品文档](docs/product.zh-CN.md)
 
-![使用演示数据的资产总览](docs/images/overview.png)
+![使用演示数据展示总览、持仓、行情与分析](docs/images/demo.gif)
 
 ## 主要功能
 
