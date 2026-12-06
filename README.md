@@ -1,79 +1,43 @@
-# 屹安资产 · Yian Assets
+# Yian Assets
 
-本地优先的桌面资产账本。按期记录各账户的持仓，按行情折算成计价货币，看净资产走势、资产配置和回顾；另附攒钱、物品、订阅、负债四个小工具和到期通知。数据全部保存在本机，不需要账号。
+A local-first desktop asset ledger for seeing your financial picture over time. Record holdings across accounts, follow their value, and explore your allocation and progress without creating an account.
 
-基于 Rust 和 [gpui-kit](https://gpui-kit.com) 构建，支持 macOS、Windows、Linux。
+[简体中文](README.zh-CN.md) · [Product guide](docs/product.md)
 
-## 功能
+![Yian Assets overview with demo data](docs/images/overview.png)
 
-| 页面 | 内容 |
-| --- | --- |
-| 总览 | 净资产、今日与较上期涨跌、预计年股息、走势、资产分布、今日涨跌、账户 |
-| 资产 | 按类别或账户分组的持仓明细，搜索、筛选，定期存单到期提示 |
-| 行情 | 持仓和关注标的的价格、涨跌、K 线与统计；搜索 Yahoo Finance 关注行情；分红、股息率与拆股提示 |
-| 分析 | 走势（金额 / 时间加权收益率、对比指数基准、收益与风险指标、折线 / K 线、增减拆解、收益日历）、配置（类别 / 地区，明细与版图，集中度与历史）、回顾（按年 / 月） |
-| 记录 | 每期快照的新建、编辑、对比；支持手动填写和 AI 辅助填写 |
-| 攒钱 | 在起止日期内设定目标，进度取自账本快照，可建多个计划 |
-| 物品 | 购买时间、价格、复购记录，推算日均成本和补货周期 |
-| 订阅 | 平台、月付 / 年付、自动续费，月均与年合计 |
-| 负债 | 信用卡（账单日、还款日）、房租、房贷（还款计划表） |
-| 结单 | 在应用内滚动预览结单，可保存为 PDF：摘要、净资产走势、收益与风险、资产配置、账户与持仓明细、股息、定期存单、回顾、攒钱 / 物品 / 订阅 / 负债、近期事项 |
-| 设置 | 界面语言（简体中文 / 繁體中文 / English，默认跟随系统）、计价货币、涨跌颜色、外观、隐私、备份导入导出、清除缓存 |
+## What you can do
 
-其他：隐私模式（一键遮挡金额，离开应用自动遮挡）、命令面板（⌘K）、收益分享海报、状态栏铃铛通知。
+- Record periodic snapshots of holdings across accounts and currencies.
+- Follow net worth, market quotes, dividends and portfolio allocation.
+- Explore trends, returns, risk, historical allocation and periodic reviews.
+- Track savings goals, purchases, subscriptions and liabilities alongside your ledger.
+- Preview a statement and export it as a PDF; export and import JSON backups.
+- Hide amounts with privacy mode and navigate quickly with the command palette.
 
-## 快捷键
+Built with Rust and [gpui-kit](https://gpui-kit.com) for macOS, Windows and Linux. The interface supports English, Simplified Chinese and Traditional Chinese.
 
-macOS 用 ⌘，Windows / Linux 用 Ctrl。
+## Try it
 
-| 键 | 作用 | 键 | 作用 |
-| --- | --- | --- | --- |
-| 1–5 | 总览 / 资产 / 行情 / 分析 / 记录 | N | 新增记录 |
-| 6–9 | 攒钱 / 物品 / 订阅 / 负债 | S | 保存记录 |
-| , | 设置 | K | 命令面板 |
-| Shift+H | 隐藏 / 显示金额 | R | 刷新行情 |
-| Shift+I / Shift+E | 导入 / 导出备份 | Q | 退出 |
-
-## 构建与运行
-
-需要较新的稳定版 Rust（edition 2024）。
+Install a recent stable Rust toolchain with support for edition 2024, then run:
 
 ```sh
-./scripts/build.sh          # 编译并启动（debug）
-./scripts/build.sh release  # 编译并启动 release
-./scripts/build.sh build    # 构建发布版本并打包到 dist/
-./scripts/build.sh test     # 全部测试
-./scripts/build.sh check    # 格式、clippy、测试，提交前跑一遍
+./scripts/build.sh
 ```
 
-没有账本时可在应用里进入「演示数据」体验全部功能；演示数据只在内存里，不会写入本机。
+On an empty ledger, select **View Demo** to explore the app with sample data. Demo ledger data is held in memory and is read-only; it is not saved to your ledger. See the [product guide](docs/product.md) for the workflow and screenshots.
 
-## 目录
+## Build and develop
 
-```
-src/                主程序入口
-crates/
-  ledger/           账本领域模型、校验、备份格式（v3）、AI 提示词
-  market/           Yahoo Finance 日线、行情簿、估值所需价格清单
-  valuation/        估值、配置、趋势、版图布局（纯计算）
-  tools/            攒钱 / 物品 / 订阅 / 负债与通知的纯计算
-  store/            SQLite 持久化（账本、设置、行情缓存、工具数据、通知）
-  poster/           收益分享海报（SVG → PNG）
-  statement/        结单 PDF 排版与输出（krilla）
-  workbench/        窗口外壳、导航、各页面与 UI 组件
-scripts/            构建脚本、图标生成、物品图标同步
-docs/design.md      设计文档
+```sh
+./scripts/build.sh release  # Run an optimized build
+./scripts/build.sh build    # Build and package into dist/
+./scripts/build.sh test     # Run tests
+./scripts/build.sh check    # Check formatting, lint and test
 ```
 
-## 数据与隐私
+The workspace separates the ledger, market data, valuation, tools, storage, statement, poster and desktop UI into crates. UI translations live in each crate's `locales/*.yml`.
 
-- 账本、设置、行情缓存都在本机一个 SQLite 文件里。
-- 联网只用于取行情和搜索代码：请求里只有标的代码、日期和输入的搜索关键字，没有任何金额或数量。
-- 备份是 JSON 文件（版本 3，含工具数据和关注列表），只接受当前版本。
-- `tests/fixtures/local/` 存放本机真实账本，已加入 `.gitignore`，不入库；相关测试在文件不存在时跳过。
+## Your data
 
-## 开发
-
-提交前执行 `./scripts/build.sh check`（`cargo fmt --check`、`cargo clippy --workspace --all-targets`、`cargo test --workspace`）。界面测试在 `crates/workbench/tests/ui.rs`，用无头窗口驱动真实视图。
-
-界面文字放在各 crate 的 `locales/*.yml`（rust-i18n 格式，每个键都要有 `en`、`zh-CN`、`zh-TW`），代码里用 `t!("键")` 取，键按用途命名。`tests/locales.rs` 检查三种语言齐全、英文里没有中文、占位符一致、代码里用到的键都有翻译；`crates/workbench/tests/english.rs` 用英文打开每个页面和结单，确认没有中文漏网。
+The ledger, settings and market cache are stored locally in SQLite. Market lookup and quote requests send instrument identifiers, dates or search terms to the market data provider; they do not send your holdings quantities or amounts. Backups are JSON files and can contain your financial data, so store them securely. See [Data and privacy](docs/product.md#data-and-privacy) for details.
