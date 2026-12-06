@@ -1,5 +1,10 @@
 # 屹安资产 · Yian Assets
 
+[![最新版本](https://img.shields.io/github/v/release/jitwxs/yian-assets)](https://github.com/jitwxs/yian-assets/releases/latest)
+[![GitHub 星标](https://img.shields.io/github/stars/jitwxs/yian-assets)](https://github.com/jitwxs/yian-assets/stargazers)
+[![下载量](https://img.shields.io/github/downloads/jitwxs/yian-assets/total)](https://github.com/jitwxs/yian-assets/releases)
+[![构建检查](https://github.com/jitwxs/yian-assets/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/jitwxs/yian-assets/actions/workflows/check.yml)
+
 一款本地优先的桌面资产账本。按期记录各账户持仓，观察净资产变化、资产配置和目标进度，无需注册账号。
 
 [English](README.md) · [产品文档](docs/product.zh-CN.md)

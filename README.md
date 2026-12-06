@@ -1,5 +1,10 @@
 # Yian Assets
 
+[![Release](https://img.shields.io/github/v/release/jitwxs/yian-assets)](https://github.com/jitwxs/yian-assets/releases/latest)
+[![GitHub stars](https://img.shields.io/github/stars/jitwxs/yian-assets)](https://github.com/jitwxs/yian-assets/stargazers)
+[![Downloads](https://img.shields.io/github/downloads/jitwxs/yian-assets/total)](https://github.com/jitwxs/yian-assets/releases)
+[![Check](https://github.com/jitwxs/yian-assets/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/jitwxs/yian-assets/actions/workflows/check.yml)
+
 A local-first desktop asset ledger for seeing your financial picture over time. Record holdings across accounts, follow their value, and explore your allocation and progress without creating an account.
 
 [简体中文](README.zh-CN.md) · [Product guide](docs/product.md)
