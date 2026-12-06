@@ -1,0 +1,189 @@
+_version: 2
+nav.overview:
+  en: "Overview"
+  zh-CN: "总览"
+  zh-TW: "總覽"
+nav.assets:
+  en: "Assets"
+  zh-CN: "资产"
+  zh-TW: "資產"
+nav.quotes:
+  en: "Quotes"
+  zh-CN: "行情"
+  zh-TW: "行情"
+nav.analysis:
+  en: "Analysis"
+  zh-CN: "分析"
+  zh-TW: "分析"
+nav.records:
+  en: "Records"
+  zh-CN: "记录"
+  zh-TW: "記錄"
+nav.savings:
+  en: "Savings"
+  zh-CN: "攒钱"
+  zh-TW: "攢錢"
+nav.items:
+  en: "Items"
+  zh-CN: "物品"
+  zh-TW: "物品"
+nav.subscriptions:
+  en: "Subscriptions"
+  zh-CN: "订阅"
+  zh-TW: "訂閱"
+nav.liabilities:
+  en: "Liabilities"
+  zh-CN: "负债"
+  zh-TW: "負債"
+nav.statement:
+  en: "Statement"
+  zh-CN: "结单"
+  zh-TW: "結單"
+nav.settings:
+  en: "Settings"
+  zh-CN: "设置"
+  zh-TW: "設定"
+common.cancel:
+  en: "Cancel"
+  zh-CN: "取消"
+  zh-TW: "取消"
+error.storage_unavailable:
+  en: "The local database is unavailable"
+  zh-CN: "本机数据库不可用"
+  zh-TW: "本機資料庫不可用"
+settings.section.display:
+  en: "Display"
+  zh-CN: "显示"
+  zh-TW: "顯示"
+settings.section.privacy:
+  en: "Privacy"
+  zh-CN: "隐私"
+  zh-TW: "隱私"
+settings.section.data:
+  en: "Data"
+  zh-CN: "数据"
+  zh-TW: "資料"
+settings.section.about:
+  en: "About"
+  zh-CN: "关于"
+  zh-TW: "關於"
+settings.language:
+  en: "Language"
+  zh-CN: "语言"
+  zh-TW: "語言"
+settings.language.system:
+  en: "System"
+  zh-CN: "跟随系统"
+  zh-TW: "跟隨系統"
+settings.appearance:
+  en: "Appearance"
+  zh-CN: "外观"
+  zh-TW: "外觀"
+settings.appearance.system:
+  en: "System"
+  zh-CN: "跟随系统"
+  zh-TW: "跟隨系統"
+settings.appearance.light:
+  en: "Light"
+  zh-CN: "浅色"
+  zh-TW: "淺色"
+settings.appearance.dark:
+  en: "Dark"
+  zh-CN: "深色"
+  zh-TW: "深色"
+settings.currency:
+  en: "Display currency"
+  zh-CN: "计价货币"
+  zh-TW: "計價貨幣"
+settings.rise_color:
+  en: "Gain and loss colors"
+  zh-CN: "涨跌颜色"
+  zh-TW: "漲跌顏色"
+settings.rise_color.red_up:
+  en: "Red up, green down"
+  zh-CN: "红涨绿跌"
+  zh-TW: "紅漲綠跌"
+settings.rise_color.green_up:
+  en: "Green up, red down"
+  zh-CN: "绿涨红跌"
+  zh-TW: "綠漲紅跌"
+settings.hide_on_blur:
+  en: "Hide amounts when leaving the app"
+  zh-CN: "离开应用时遮挡金额"
+  zh-TW: "離開應用時遮擋金額"
+settings.require_auth:
+  en: "Verify identity before showing amounts"
+  zh-CN: "显示金额前验证身份"
+  zh-TW: "顯示金額前驗證身份"
+settings.backup_reminder:
+  en: "Backup reminder"
+  zh-CN: "备份提醒"
+  zh-TW: "備份提醒"
+settings.import:
+  en: "Import backup"
+  zh-CN: "导入备份"
+  zh-TW: "匯入備份"
+settings.import.button:
+  en: "Choose File…"
+  zh-CN: "选择文件…"
+  zh-TW: "選擇檔案…"
+settings.export:
+  en: "Export backup"
+  zh-CN: "导出备份"
+  zh-TW: "匯出備份"
+settings.export.last:
+  en: "Last exported · %{date}"
+  zh-CN: "上次导出 · %{date}"
+  zh-TW: "上次匯出 · %{date}"
+settings.export.button:
+  en: "Export…"
+  zh-CN: "导出…"
+  zh-TW: "匯出…"
+settings.clear_prices:
+  en: "Clear quote cache"
+  zh-CN: "清除行情缓存"
+  zh-TW: "清除行情快取"
+settings.clear_prices.button:
+  en: "Clear…"
+  zh-CN: "清除…"
+  zh-TW: "清除…"
+settings.clear_prices.title:
+  en: "Clear the quote cache?"
+  zh-CN: "清除行情缓存？"
+  zh-TW: "清除行情快取？"
+settings.clear_prices.description:
+  en: "Quotes will be requested again when valuing."
+  zh-CN: "估值时会重新请求行情。"
+  zh-TW: "估值時會重新請求行情。"
+settings.clear_prices.ok:
+  en: "Clear"
+  zh-CN: "清除"
+  zh-TW: "清除"
+settings.clear:
+  en: "Clear all data"
+  zh-CN: "清空数据"
+  zh-TW: "清空資料"
+settings.clear.button:
+  en: "Clear…"
+  zh-CN: "清空…"
+  zh-TW: "清空…"
+settings.data_location.unknown:
+  en: "Unknown"
+  zh-CN: "无法确定"
+  zh-TW: "無法確定"
+settings.about.info:
+  en: "The ledger is stored unencrypted on this computer. Quotes come from Yahoo Finance; requests include symbols and dates."
+  zh-CN: "账本以明文保存在本机。行情来自 Yahoo Finance，请求包含代码和日期。"
+  zh-TW: "帳本以明文儲存在本機。行情來自 Yahoo Finance，請求包含程式碼和日期。"
+settings.tools_data:
+  en: "Tools data"
+  zh-CN: "工具数据"
+  zh-TW: "工具資料"
+settings.tools_data.value:
+  en: "Stored on this computer, separate from the ledger"
+  zh-CN: "存储在本机，独立于账本"
+  zh-TW: "儲存在本機，獨立於帳本"
+settings.data_location:
+  en: "Data location"
+  zh-CN: "数据位置"
+  zh-TW: "資料位置"

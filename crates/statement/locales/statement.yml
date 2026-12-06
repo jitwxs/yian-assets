@@ -1,0 +1,17 @@
+_version: 2
+statement.bad_page_size:
+  en: "Invalid page size"
+  zh-CN: "页面尺寸无效"
+  zh-TW: "頁面尺寸無效"
+statement.page:
+  en: "Page %{page} of %{total}"
+  zh-CN: "第 %{page} / %{total} 页"
+  zh-TW: "第 %{page} / %{total} 頁"
+statement.pdf_failed:
+  en: "Cannot create the PDF: %{error}"
+  zh-CN: "生成 PDF 失败：%{error}"
+  zh-TW: "生成 PDF 失敗：%{error}"
+statement.no_font:
+  en: "No system font can display Chinese"
+  zh-CN: "找不到能显示中文的系统字体"
+  zh-TW: "找不到能顯示中文的系統字型"

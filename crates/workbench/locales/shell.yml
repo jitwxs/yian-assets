@@ -1,0 +1,121 @@
+_version: 2
+common.list_separator:
+  en: ", "
+  zh-CN: "、"
+  zh-TW: "、"
+nav.new:
+  en: "New"
+  zh-CN: "新增"
+  zh-TW: "新增"
+nav.expand:
+  en: "Expand Sidebar"
+  zh-CN: "展开侧边栏"
+  zh-TW: "展開側邊欄"
+nav.collapse:
+  en: "Collapse Sidebar"
+  zh-CN: "折叠侧边栏"
+  zh-TW: "摺疊側邊欄"
+assets.search.placeholder:
+  en: "Search accounts, types or currencies"
+  zh-CN: "搜索账户、类型或币种"
+  zh-TW: "搜尋帳戶、型別或幣種"
+quotes.search.placeholder:
+  en: "Search holdings, or follow a quote by symbol or name"
+  zh-CN: "搜索持仓，或按代码、名称关注行情"
+  zh-TW: "搜尋持倉，或按程式碼、名稱關注行情"
+quotes.gold_price.placeholder:
+  en: "e.g. 4000"
+  zh-CN: "例如 4000"
+  zh-TW: "例如 4000"
+privacy.show_amounts:
+  en: "Show Amounts"
+  zh-CN: "显示金额"
+  zh-TW: "顯示金額"
+privacy.hide_amounts:
+  en: "Hide Amounts"
+  zh-CN: "隐藏金额"
+  zh-TW: "隱藏金額"
+privacy.verify_failed:
+  en: "Verification failed. Amounts stay hidden."
+  zh-CN: "验证没有通过，金额仍然隐藏"
+  zh-TW: "驗證沒有透過，金額仍然隱藏"
+window.close:
+  en: "Close Window"
+  zh-CN: "关闭窗口"
+  zh-TW: "關閉視窗"
+window.minimize:
+  en: "Minimize Window"
+  zh-CN: "最小化窗口"
+  zh-TW: "最小化視窗"
+window.exit_fullscreen:
+  en: "Exit Full Screen"
+  zh-CN: "退出全屏"
+  zh-TW: "退出全屏"
+window.enter_fullscreen:
+  en: "Enter Full Screen"
+  zh-CN: "进入全屏"
+  zh-TW: "進入全屏"
+status.no_records:
+  en: "No records yet"
+  zh-CN: "尚无记录"
+  zh-TW: "尚無記錄"
+status.records:
+  en: "%{count} records · latest %{date}"
+  zh-CN: "%{count} 期记录 · 最新 %{date}"
+  zh-TW: "%{count} 期記錄 · 最新 %{date}"
+status.online:
+  en: "Online"
+  zh-CN: "已连接"
+  zh-TW: "已連線"
+status.offline:
+  en: "Offline"
+  zh-CN: "未连接"
+  zh-TW: "未連線"
+status.market_idle:
+  en: "Quotes not updated"
+  zh-CN: "行情未更新"
+  zh-TW: "行情未更新"
+status.market_refreshing:
+  en: "Updating quotes"
+  zh-CN: "行情更新中"
+  zh-TW: "行情更新中"
+status.market_cached:
+  en: "Cached quotes are current"
+  zh-CN: "行情缓存有效"
+  zh-TW: "行情快取有效"
+status.market_updated:
+  en: "Quotes updated"
+  zh-CN: "行情已更新"
+  zh-TW: "行情已更新"
+status.market_offline:
+  en: "Offline · %{symbols}"
+  zh-CN: "离线 · %{symbols}"
+  zh-TW: "離線 · %{symbols}"
+status.market_failed:
+  en: "Not updated · %{symbols}"
+  zh-CN: "未更新 · %{symbols}"
+  zh-TW: "未更新 · %{symbols}"
+status.market_updated_at:
+  en: "%{detail}\nQuotes updated at %{time}"
+  zh-CN: "%{detail}\n行情更新于 %{time}"
+  zh-TW: "%{detail}\n行情更新於 %{time}"
+status.refresh_tooltip:
+  en: "%{detail}\nRefresh quotes"
+  zh-CN: "%{detail}\n刷新行情"
+  zh-TW: "%{detail}\n重新整理行情"
+status.storage_problem:
+  en: "Local data unavailable"
+  zh-CN: "本机数据不可用"
+  zh-TW: "本機資料不可用"
+status.storage_problem.detail:
+  en: "Changes cannot be saved\n%{problem}"
+  zh-CN: "修改无法保存\n%{problem}"
+  zh-TW: "修改無法儲存\n%{problem}"
+status.demo:
+  en: "Demo data"
+  zh-CN: "演示数据"
+  zh-TW: "演示資料"
+status.exit_demo:
+  en: "Exit Demo"
+  zh-CN: "退出演示"
+  zh-TW: "退出演示"

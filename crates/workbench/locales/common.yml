@@ -1,0 +1,381 @@
+_version: 2
+common.ok:
+  en: "OK"
+  zh-CN: "好"
+  zh-TW: "好"
+common.delete:
+  en: "Delete"
+  zh-CN: "删除"
+  zh-TW: "刪除"
+common.info:
+  en: "Info"
+  zh-CN: "说明"
+  zh-TW: "說明"
+common.count_items:
+  en: "%{count} items"
+  zh-CN: "%{count} 项"
+  zh-TW: "%{count} 項"
+common.date_range:
+  en: "%{from} to %{to}"
+  zh-CN: "%{from} 至 %{to}"
+  zh-TW: "%{from} 至 %{to}"
+error.demo_readonly:
+  en: "You are viewing demo data. Exit the demo to save."
+  zh-CN: "正在查看演示数据，退出演示后才能保存"
+  zh-TW: "正在檢視演示資料，退出演示後才能儲存"
+error.no_data_dir:
+  en: "Cannot find the app data folder"
+  zh-CN: "找不到应用数据目录"
+  zh-TW: "找不到應用資料目錄"
+tools.entry_missing:
+  en: "This entry no longer exists"
+  zh-CN: "这一条已经不存在"
+  zh-TW: "這一條已經不存在"
+empty.no_ledger:
+  en: "No ledger yet"
+  zh-CN: "还没有账本"
+  zh-TW: "還沒有帳本"
+empty.demo:
+  en: "View Demo"
+  zh-CN: "查看演示"
+  zh-TW: "檢視演示"
+asset_class.cash:
+  en: "Cash"
+  zh-CN: "现金"
+  zh-TW: "現金"
+asset_class.term:
+  en: "Term deposits"
+  zh-CN: "定期"
+  zh-TW: "定期"
+asset_class.stock:
+  en: "Stocks"
+  zh-CN: "股票"
+  zh-TW: "股票"
+asset_class.fund:
+  en: "Funds"
+  zh-CN: "基金"
+  zh-TW: "基金"
+asset_class.crypto:
+  en: "Crypto"
+  zh-CN: "加密"
+  zh-TW: "加密"
+asset_class.gold:
+  en: "Gold"
+  zh-CN: "黄金"
+  zh-TW: "黃金"
+asset_class.liability:
+  en: "Liabilities"
+  zh-CN: "负债"
+  zh-TW: "負債"
+data.import.prompt:
+  en: "Import"
+  zh-CN: "导入"
+  zh-TW: "匯入"
+data.read_failed:
+  en: "Cannot read “%{name}”"
+  zh-CN: "无法读取「%{name}」"
+  zh-TW: "無法讀取「%{name}」"
+data.replace.title:
+  en: "Replace local data?"
+  zh-CN: "替换本机数据？"
+  zh-TW: "替換本機資料？"
+data.replace.description:
+  en: "Importing “%{name}” replaces the ledger and the savings, items, subscriptions and liabilities data (%{snapshots} records now). A copy of the local data is kept before replacing."
+  zh-CN: "导入「%{name}」将替换账本和攒钱、物品、订阅、负债数据（现有 %{snapshots} 期记录）。替换前会自动保留一份本机数据副本。"
+  zh-TW: "匯入「%{name}」將替換帳本和攢錢、物品、訂閱、負債資料（現有 %{snapshots} 期記錄）。替換前會自動保留一份本機資料副本。"
+data.replace.ok:
+  en: "Replace"
+  zh-CN: "替换"
+  zh-TW: "替換"
+data.import.watchlist_failed:
+  en: "The ledger was imported, but the watchlist could not be saved: %{error}"
+  zh-CN: "账本已导入，但关注列表没能保存：%{error}"
+  zh-TW: "帳本已匯入，但關注列表沒能儲存：%{error}"
+data.import.done:
+  en: "Imported “%{name}”: %{accounts} accounts, %{snapshots} records"
+  zh-CN: "已导入「%{name}」：%{accounts} 个账户，%{snapshots} 期记录"
+  zh-TW: "已匯入「%{name}」：%{accounts} 個帳戶，%{snapshots} 期記錄"
+data.import.failed:
+  en: "Cannot import “%{name}”"
+  zh-CN: "无法导入「%{name}」"
+  zh-TW: "無法匯入「%{name}」"
+data.save_failed:
+  en: "Cannot save to this computer"
+  zh-CN: "无法保存到本机"
+  zh-TW: "無法儲存到本機"
+data.export.nothing:
+  en: "No ledger to export"
+  zh-CN: "没有可导出的账本"
+  zh-TW: "沒有可匯出的帳本"
+data.export.no_ledger:
+  en: "There is no ledger on this computer yet."
+  zh-CN: "本机还没有账本。"
+  zh-TW: "本機還沒有帳本。"
+data.export.demo:
+  en: "There is no ledger on this computer yet. Demo data cannot be exported."
+  zh-CN: "本机还没有账本。演示数据不能导出。"
+  zh-TW: "本機還沒有帳本。演示資料不能匯出。"
+data.export.title:
+  en: "Export a backup?"
+  zh-CN: "导出备份？"
+  zh-TW: "匯出備份？"
+data.export.description:
+  en: "The backup file contains unencrypted ledger data."
+  zh-CN: "备份文件包含明文账本数据。"
+  zh-TW: "備份檔案包含明文帳本資料。"
+data.export.ok:
+  en: "Choose Location…"
+  zh-CN: "选择位置…"
+  zh-TW: "選擇位置…"
+data.export.done:
+  en: "Exported to “%{file}”"
+  zh-CN: "已导出到「%{file}」"
+  zh-TW: "已匯出到「%{file}」"
+data.export.failed:
+  en: "Cannot export"
+  zh-CN: "无法导出"
+  zh-TW: "無法匯出"
+data.clear.title:
+  en: "Clear all local data?"
+  zh-CN: "清空本机数据？"
+  zh-TW: "清空本機資料？"
+data.clear.description:
+  en: "All accounts, %{snapshots} records, and every savings plan, item, subscription and liability will be deleted. This cannot be undone. A copy is kept before clearing; exporting a backup first is recommended. Settings and followed quotes are kept."
+  zh-CN: "将删除全部账户、%{snapshots} 期记录，以及攒钱计划、物品、订阅和负债，此操作无法撤销。清空前会自动保留一份副本，建议先导出备份。设置和关注的行情会保留。"
+  zh-TW: "將刪除全部帳戶、%{snapshots} 期記錄，以及攢錢計畫、物品、訂閱和負債，此操作無法撤銷。清空前會自動保留一份副本，建議先匯出備份。設定和關注的行情會保留。"
+data.clear.ok:
+  en: "Clear"
+  zh-CN: "清空"
+  zh-TW: "清空"
+data.clear.failed:
+  en: "Cannot clear"
+  zh-CN: "无法清空"
+  zh-TW: "無法清空"
+data.issues.more:
+  en: "…and %{count} more"
+  zh-CN: "……还有 %{count} 处"
+  zh-TW: "……還有 %{count} 處"
+palette.new_snapshot:
+  en: "New Record"
+  zh-CN: "新增记录"
+  zh-TW: "新增記錄"
+palette.toggle_privacy:
+  en: "Toggle Privacy Mode"
+  zh-CN: "切换隐私模式"
+  zh-TW: "切換隱私模式"
+palette.refresh_market:
+  en: "Refresh Quotes"
+  zh-CN: "刷新行情"
+  zh-TW: "重新整理行情"
+palette.export_backup:
+  en: "Export Backup…"
+  zh-CN: "导出备份…"
+  zh-TW: "匯出備份…"
+palette.import_backup:
+  en: "Import Backup…"
+  zh-CN: "导入备份…"
+  zh-TW: "匯入備份…"
+palette.ai_import:
+  en: "New Record (Filled by AI)…"
+  zh-CN: "新增记录（用 AI 填写）…"
+  zh-TW: "新增記錄（用 AI 填寫）…"
+palette.export_poster:
+  en: "Export Returns Poster…"
+  zh-CN: "导出收益海报…"
+  zh-TW: "匯出收益海報…"
+palette.cycle_appearance:
+  en: "Switch Appearance"
+  zh-CN: "切换外观"
+  zh-TW: "切換外觀"
+palette.save_snapshot:
+  en: "Save Record"
+  zh-CN: "保存记录"
+  zh-TW: "儲存記錄"
+palette.preview_statement:
+  en: "Preview Statement (PDF)…"
+  zh-CN: "预览结单（PDF）…"
+  zh-TW: "預覽結單（PDF）…"
+palette.go_to:
+  en: "Go to %{page}"
+  zh-CN: "前往%{page}"
+  zh-TW: "前往%{page}"
+palette.account:
+  en: "Account %{name}"
+  zh-CN: "账户　%{name}"
+  zh-TW: "帳戶　%{name}"
+palette.holding:
+  en: "Holding %{code}"
+  zh-CN: "资产　%{code}"
+  zh-TW: "資產　%{code}"
+palette.group.commands:
+  en: "Commands"
+  zh-CN: "命令"
+  zh-TW: "命令"
+palette.group.pages:
+  en: "Pages"
+  zh-CN: "页面"
+  zh-TW: "頁面"
+palette.group.accounts:
+  en: "Accounts"
+  zh-CN: "资产账户"
+  zh-TW: "資產帳戶"
+palette.group.holdings:
+  en: "Holdings"
+  zh-CN: "资产持仓"
+  zh-TW: "資產持倉"
+palette.placeholder:
+  en: "Type a command, page, account or symbol…"
+  zh-CN: "输入命令、页面、账户或股票代码…"
+  zh-TW: "輸入命令、頁面、帳戶或股票程式碼…"
+editor.account_name:
+  en: "Account name"
+  zh-CN: "账户名"
+  zh-TW: "帳戶名"
+editor.saved:
+  en: "Saved the record for %{date}"
+  zh-CN: "已保存 %{date} 的记录"
+  zh-TW: "已儲存 %{date} 的記錄"
+editor.save_failed:
+  en: "Cannot save the record"
+  zh-CN: "无法保存记录"
+  zh-TW: "無法儲存記錄"
+editor.discard.title:
+  en: "Discard changes to the %{date} record?"
+  zh-CN: "放弃对 %{date} 记录的修改？"
+  zh-TW: "放棄對 %{date} 記錄的修改？"
+editor.discard.description:
+  en: "Unsaved changes will be lost."
+  zh-CN: "没保存的修改会丢失。"
+  zh-TW: "沒儲存的修改會丟失。"
+editor.discard.ok:
+  en: "Discard Changes"
+  zh-CN: "放弃修改"
+  zh-TW: "放棄修改"
+editor.discard.cancel:
+  en: "Keep Editing"
+  zh-CN: "继续编辑"
+  zh-TW: "繼續編輯"
+editor.delete.title:
+  en: "Delete the %{date} record?"
+  zh-CN: "删除 %{date} 的记录？"
+  zh-TW: "刪除 %{date} 的記錄？"
+editor.delete.description:
+  en: "This cannot be undone. A copy is kept before deleting."
+  zh-CN: "删除后无法恢复。删除前会自动保留一份副本。"
+  zh-TW: "刪除後無法恢復。刪除前會自動保留一份副本。"
+editor.delete_failed:
+  en: "Cannot delete the record"
+  zh-CN: "无法删除记录"
+  zh-TW: "無法刪除記錄"
+editor.future_date:
+  en: "The date cannot be after today"
+  zh-CN: "日期不能晚于今天"
+  zh-TW: "日期不能晚於今天"
+ai.unavailable.title:
+  en: "AI entry is not available yet"
+  zh-CN: "还不能用 AI 录入"
+  zh-TW: "還不能用 AI 錄入"
+ai.unavailable.description:
+  en: "There are no accounts yet. Import a backup or create a record by hand first."
+  zh-CN: "还没有账户。先导入备份或手动建立一期记录。"
+  zh-TW: "還沒有帳戶。先匯入備份或手動建立一期記錄。"
+ai.paste.placeholder:
+  en: "Paste the JSON from the AI reply here"
+  zh-CN: "把 AI 回复的 JSON 粘贴到这里"
+  zh-TW: "把 AI 回覆的 JSON 貼上到這裡"
+ai.step1:
+  en: "1. Copy the prompt, send it to your own AI, and put your asset text after it. The app itself does not go online."
+  zh-CN: "1. 复制提示词，发给你自己的 AI，并把整理好的资产文本接在提示词后面。程序本身不联网。"
+  zh-TW: "1. 複製提示詞，發給你自己的 AI，並把整理好的資產文字接在提示詞後面。程式本身不聯網。"
+ai.copy_prompt:
+  en: "Copy Prompt"
+  zh-CN: "复制提示词"
+  zh-TW: "複製提示詞"
+ai.step2:
+  en: "2. Paste the JSON from the AI reply below. After importing, check each account in the editor before saving."
+  zh-CN: "2. 把 AI 回复的 JSON 粘贴到下面，导入后在编辑器里逐个账户核对，确认无误再保存。"
+  zh-TW: "2. 把 AI 回覆的 JSON 貼上到下面，匯入後在編輯器裡逐個帳戶核對，確認無誤再儲存。"
+ai.copy_feedback:
+  en: "Copy Error Feedback"
+  zh-CN: "复制错误反馈"
+  zh-TW: "複製錯誤反饋"
+ai.import:
+  en: "Import as New Record"
+  zh-CN: "导入为新记录"
+  zh-TW: "匯入為新記錄"
+ai.title:
+  en: "Enter a Record with AI"
+  zh-CN: "用 AI 录入记录"
+  zh-TW: "用 AI 錄入記錄"
+ai.prompt_copied:
+  en: "Prompt copied. When sending it to the AI, put your asset text after it"
+  zh-CN: "提示词已复制。发给 AI 时，把资产文本接在它后面"
+  zh-TW: "提示詞已複製。發給 AI 時，把資產文字接在它後面"
+ai.feedback:
+  en: "Your last reply could not be imported. The problems are:\n%{problems}\nFix these problems and output only the complete JSON object, without any explanation.\n"
+  zh-CN: "你上次的回复无法导入，问题如下：\n%{problems}\n请修正这些问题，只输出完整的 JSON 对象，不要任何解释。\n"
+  zh-TW: "你上次的回覆無法匯入，問題如下：\n%{problems}\n請修正這些問題，只輸出完整的 JSON 物件，不要任何解釋。\n"
+ai.feedback_copied:
+  en: "Error feedback copied. Send it to the AI to fix"
+  zh-CN: "错误反馈已复制，发给 AI 让它修正"
+  zh-TW: "錯誤反饋已複製，發給 AI 讓它修正"
+statement.read_failed:
+  en: "Cannot read the statement: %{error}"
+  zh-CN: "无法读取结单：%{error}"
+  zh-TW: "無法讀取結單：%{error}"
+statement.no_pages:
+  en: "The statement has no pages to preview"
+  zh-CN: "结单没有可预览的页面"
+  zh-TW: "結單沒有可預覽的頁面"
+statement.saved:
+  en: "Statement saved to “%{file}”"
+  zh-CN: "结单已保存到「%{file}」"
+  zh-TW: "結單已儲存到「%{file}」"
+statement.save_failed:
+  en: "Cannot save the statement: %{error}"
+  zh-CN: "无法保存结单：%{error}"
+  zh-TW: "無法儲存結單：%{error}"
+statement.generating:
+  en: "Generating statement…"
+  zh-CN: "正在生成结单…"
+  zh-TW: "正在生成結單…"
+statement.preview_title:
+  en: "Statement Preview"
+  zh-CN: "结单预览"
+  zh-TW: "結單預覽"
+statement.saving:
+  en: "Saving…"
+  zh-CN: "正在保存…"
+  zh-TW: "正在儲存…"
+statement.save_pdf:
+  en: "Save PDF"
+  zh-CN: "保存 PDF"
+  zh-TW: "儲存 PDF"
+statement.render_failed:
+  en: "Cannot render the statement preview"
+  zh-CN: "无法生成结单预览图像"
+  zh-TW: "無法生成結單預覽影象"
+poster.too_few:
+  en: "The selected range needs at least two records"
+  zh-CN: "所选区间里至少需要两期记录"
+  zh-TW: "所選區間裡至少需要兩期記錄"
+poster.render_failed:
+  en: "Cannot create the poster"
+  zh-CN: "无法生成海报"
+  zh-TW: "無法生成海報"
+poster.saved:
+  en: "Poster saved to “%{file}”"
+  zh-CN: "海报已保存到「%{file}」"
+  zh-TW: "海報已儲存到「%{file}」"
+poster.export_failed:
+  en: "Cannot export the poster"
+  zh-CN: "无法导出海报"
+  zh-TW: "無法匯出海報"
+labelled:
+  en: "%{label}: %{text}"
+  zh-CN: "%{label}：%{text}"
+  zh-TW: "%{label}：%{text}"
+editor.issue_with_path:
+  en: "%{message} (%{path})"
+  zh-CN: "%{message}（%{path}）"
+  zh-TW: "%{message}（%{path}）"

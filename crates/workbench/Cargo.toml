@@ -1,0 +1,27 @@
+[package]
+name = "workbench"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+gpui-kit.workspace = true
+ledger = { path = "../ledger" }
+store = { path = "../store" }
+market = { path = "../market" }
+valuation = { path = "../valuation" }
+tools = { path = "../tools" }
+poster = { path = "../poster" }
+statement = { path = "../statement" }
+hayro = { version = "0.9", default-features = false }
+image = { version = "0.25", default-features = false }
+serde_json = "1"
+rust-i18n = "4.2"
+sys-locale = "0.3"
+serde = "1"
+rust_decimal = "1"
+jiff = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+
+[dev-dependencies]
+gpui-kit = { workspace = true, features = ["test-support"] }
+tempfile = "3"

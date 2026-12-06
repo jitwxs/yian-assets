@@ -1,0 +1,8 @@
+/target/
+/dist/
+
+# 本机真实账本数据，不入库
+/tests/fixtures/local/
+
+# macOS
+.DS_Store

@@ -1,0 +1,181 @@
+_version: 2
+store.sqlite:
+  en: "Database error: %{error}"
+  zh-CN: "数据库出错：%{error}"
+  zh-TW: "資料庫出錯：%{error}"
+store.io:
+  en: "File error: %{error}"
+  zh-CN: "文件出错：%{error}"
+  zh-TW: "檔案出錯：%{error}"
+store.corrupt:
+  en: "Local data is damaged: %{reason}"
+  zh-CN: "本机数据已损坏：%{reason}"
+  zh-TW: "本機資料已損壞：%{reason}"
+store.too_new:
+  en: "The local data comes from a newer version of Yian Assets (data version %{found}; this version supports up to %{supported}). Update the app first"
+  zh-CN: "本机数据来自更新版本的 Yian Assets（数据版本 %{found}，当前只支持到 %{supported}），请先升级应用"
+  zh-TW: "本機資料來自更新版本的 Yian Assets（資料版本 %{found}，當前只支援到 %{supported}），請先升級應用"
+store.tools_too_new:
+  en: "The savings, items, subscriptions and liabilities data comes from a newer version of Yian Assets (format version %{found}; this version supports up to %{supported}). Update the app first"
+  zh-CN: "攒钱、物品、订阅、负债的数据来自更新版本的 Yian Assets（格式版本 %{found}，当前只支持到 %{supported}），请先升级应用"
+  zh-TW: "攢錢、物品、訂閱、負債的資料來自更新版本的 Yian Assets（格式版本 %{found}，當前只支援到 %{supported}），請先升級應用"
+store.unreadable:
+  en: "Cannot read %{what} “%{value}”"
+  zh-CN: "%{what}「%{value}」无法读取"
+  zh-TW: "%{what}「%{value}」無法讀取"
+store.unreadable_cache:
+  en: "Cannot read %{what} “%{value}” in the quote cache"
+  zh-CN: "行情缓存里的%{what}「%{value}」无法读取"
+  zh-TW: "行情快取裡的%{what}「%{value}」無法讀取"
+store.missing:
+  en: "Missing %{what}"
+  zh-CN: "缺少%{what}"
+  zh-TW: "缺少%{what}"
+store.crypto_two_costs:
+  en: "A cryptocurrency has both a unit cost and a total cost"
+  zh-CN: "加密货币同时存有每枚成本价和总成本"
+  zh-TW: "加密貨幣同時存有每枚成本價和總成本"
+store.field.fetched_at:
+  en: "fetch time"
+  zh-CN: "取价时间"
+  zh-TW: "取價時間"
+store.field.from:
+  en: "start date"
+  zh-CN: "起始日期"
+  zh-TW: "起始日期"
+store.field.to:
+  en: "end date"
+  zh-CN: "结束日期"
+  zh-TW: "結束日期"
+store.field.date:
+  en: "date"
+  zh-CN: "日期"
+  zh-TW: "日期"
+store.field.open:
+  en: "open price"
+  zh-CN: "开盘价"
+  zh-TW: "開盤價"
+store.field.high:
+  en: "high price"
+  zh-CN: "最高价"
+  zh-TW: "最高價"
+store.field.low:
+  en: "low price"
+  zh-CN: "最低价"
+  zh-TW: "最低價"
+store.field.close:
+  en: "close price"
+  zh-CN: "收盘价"
+  zh-TW: "收盤價"
+store.field.quote:
+  en: "quote"
+  zh-CN: "报价"
+  zh-TW: "報價"
+store.field.quote_time:
+  en: "quote time"
+  zh-CN: "报价时间"
+  zh-TW: "報價時間"
+store.field.ex_date:
+  en: "ex-dividend date"
+  zh-CN: "除权日"
+  zh-TW: "除權日"
+store.field.dividend:
+  en: "dividend"
+  zh-CN: "分红"
+  zh-TW: "分紅"
+store.field.split_ratio:
+  en: "split ratio"
+  zh-CN: "拆股比例"
+  zh-TW: "拆股比例"
+store.field.corporate_event:
+  en: "corporate event"
+  zh-CN: "公司事件"
+  zh-TW: "公司事件"
+store.field.quantity:
+  en: "quantity"
+  zh-CN: "数量"
+  zh-TW: "數量"
+store.field.currency:
+  en: "currency"
+  zh-CN: "币种"
+  zh-TW: "幣種"
+store.field.crypto:
+  en: "cryptocurrency"
+  zh-CN: "加密货币"
+  zh-TW: "加密貨幣"
+store.field.crypto_total_cost:
+  en: "cryptocurrency total cost"
+  zh-CN: "加密货币总成本"
+  zh-TW: "加密貨幣總成本"
+store.field.crypto_unit_cost:
+  en: "cryptocurrency unit cost"
+  zh-CN: "加密货币每枚成本价"
+  zh-TW: "加密貨幣每枚成本價"
+store.field.cost_currency:
+  en: "cost currency"
+  zh-CN: "成本币种"
+  zh-TW: "成本幣種"
+store.field.gold_name:
+  en: "physical gold name"
+  zh-CN: "实物金名称"
+  zh-TW: "實物金名稱"
+store.field.gold_cost:
+  en: "physical gold cost"
+  zh-CN: "实物金成本"
+  zh-TW: "實物金成本"
+store.field.stock_symbol:
+  en: "stock symbol"
+  zh-CN: "股票代码"
+  zh-TW: "股票程式碼"
+store.field.total_cost:
+  en: "total cost"
+  zh-CN: "总成本"
+  zh-TW: "總成本"
+store.field.fund_code:
+  en: "fund code"
+  zh-CN: "基金代码"
+  zh-TW: "基金程式碼"
+store.field.fund_name:
+  en: "fund name"
+  zh-CN: "基金名称"
+  zh-TW: "基金名稱"
+store.field.nav:
+  en: "NAV"
+  zh-CN: "净值"
+  zh-TW: "淨值"
+store.field.nav_date:
+  en: "NAV date"
+  zh-CN: "净值日期"
+  zh-TW: "淨值日期"
+store.field.fund_cost:
+  en: "fund cost"
+  zh-CN: "基金成本"
+  zh-TW: "基金成本"
+store.field.term_name:
+  en: "term deposit name"
+  zh-CN: "定期名称"
+  zh-TW: "定期名稱"
+store.field.maturity:
+  en: "maturity date"
+  zh-CN: "到期日"
+  zh-TW: "到期日"
+store.field.start:
+  en: "start date"
+  zh-CN: "开始日"
+  zh-TW: "開始日"
+store.field.apr:
+  en: "annual rate"
+  zh-CN: "年化"
+  zh-TW: "年化"
+store.field.holding_kind:
+  en: "holding type"
+  zh-CN: "持仓类型"
+  zh-TW: "持倉型別"
+store.field.account_kind:
+  en: "account type"
+  zh-CN: "账户类型"
+  zh-TW: "帳戶型別"
+store.field.region:
+  en: "region"
+  zh-CN: "地区"
+  zh-TW: "地區"

@@ -1,0 +1,16 @@
+[package]
+name = "store"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+rust-i18n = "4.2"
+ledger = { path = "../ledger" }
+market = { path = "../market" }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+rusqlite = { version = "0.37", features = ["bundled"] }
+rust_decimal = "1"
+dirs = "6"
+
+[dev-dependencies]
+tempfile = "3"

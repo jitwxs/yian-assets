@@ -1,0 +1,309 @@
+_version: 2
+common.retry:
+  en: "Retry"
+  zh-CN: "重试"
+  zh-TW: "重試"
+form_quantity:
+  en: "Quantity"
+  zh-CN: "数量"
+  zh-TW: "數量"
+span.day:
+  en: "1D"
+  zh-CN: "1天"
+  zh-TW: "1天"
+span.week:
+  en: "1W"
+  zh-CN: "1周"
+  zh-TW: "1周"
+span.month:
+  en: "1M"
+  zh-CN: "1月"
+  zh-TW: "1月"
+span.quarter:
+  en: "3M"
+  zh-CN: "3月"
+  zh-TW: "3月"
+span.half_year:
+  en: "6M"
+  zh-CN: "6月"
+  zh-TW: "6月"
+span.year:
+  en: "1Y"
+  zh-CN: "1年"
+  zh-TW: "1年"
+span.five_years:
+  en: "5Y"
+  zh-CN: "5年"
+  zh-TW: "5年"
+quotes.fund_subtitle:
+  en: "Fund %{code}"
+  zh-CN: "基金 %{code}"
+  zh-TW: "基金 %{code}"
+quotes.crypto_subtitle:
+  en: "Crypto"
+  zh-CN: "加密货币"
+  zh-TW: "加密貨幣"
+quotes.gold_subtitle:
+  en: "Physical gold · per gram"
+  zh-CN: "实物金 · 每克"
+  zh-TW: "實物金 · 每克"
+quotes.save_watchlist_failed:
+  en: "Cannot save the watchlist: %{error}"
+  zh-CN: "无法保存关注列表：%{error}"
+  zh-TW: "無法儲存關注列表：%{error}"
+quotes.empty_hint:
+  en: "Search a symbol or name at the top left to follow a quote"
+  zh-CN: "在左上角搜索代码或名称，关注想看的行情"
+  zh-TW: "在左上角搜尋程式碼或名稱，關注想看的行情"
+quotes.filter.held:
+  en: "Held"
+  zh-CN: "持有"
+  zh-TW: "持有"
+quotes.column.price:
+  en: "Price"
+  zh-CN: "最新价"
+  zh-TW: "最新價"
+quotes.column.change:
+  en: "Change"
+  zh-CN: "涨跌"
+  zh-TW: "漲跌"
+quotes.no_match:
+  en: "No holdings match"
+  zh-CN: "没有符合条件的持仓行情"
+  zh-TW: "沒有符合條件的持倉行情"
+quotes.followed:
+  en: "Following"
+  zh-CN: "关注"
+  zh-TW: "關注"
+quotes.search.loading:
+  en: "Searching…"
+  zh-CN: "正在搜索…"
+  zh-TW: "正在搜尋…"
+quotes.search.failed:
+  en: "Search failed. Check the network and try again"
+  zh-CN: "搜索失败，请检查网络后重试"
+  zh-TW: "搜尋失敗，請檢查網路後重試"
+quotes.search.none:
+  en: "No matching quotes"
+  zh-CN: "没有找到相关行情"
+  zh-TW: "沒有找到相關行情"
+quotes.search.all_listed:
+  en: "All results are already in the list"
+  zh-CN: "搜到的行情都已在列表里"
+  zh-TW: "搜到的行情都已在列表裡"
+quotes.follow_symbol:
+  en: "Follow %{symbol}"
+  zh-CN: "关注 %{symbol}"
+  zh-TW: "關注 %{symbol}"
+quotes.follow:
+  en: "Follow"
+  zh-CN: "关注"
+  zh-TW: "關注"
+quotes.nav:
+  en: "NAV"
+  zh-CN: "净值"
+  zh-TW: "淨值"
+quotes.chart.line:
+  en: "Line"
+  zh-CN: "折线"
+  zh-TW: "折線"
+quotes.chart.candles:
+  en: "Candles"
+  zh-CN: "K 线"
+  zh-TW: "K 線"
+quotes.chart.loading:
+  en: "Fetching quotes…"
+  zh-CN: "正在取得行情…"
+  zh-TW: "正在取得行情…"
+quotes.chart.not_enough:
+  en: "Not enough daily data in this range"
+  zh-CN: "这个区间暂无足够的日线"
+  zh-TW: "這個區間暫無足夠的日線"
+quotes.chart.candles_label:
+  en: "%{code} candles"
+  zh-CN: "%{code} K 线"
+  zh-TW: "%{code} K 線"
+quotes.chart.daily_label:
+  en: "%{code} daily chart"
+  zh-CN: "%{code} 日线走势"
+  zh-TW: "%{code} 日線走勢"
+quotes.chart.intraday_label:
+  en: "%{code} intraday"
+  zh-CN: "%{code} 当日分时"
+  zh-TW: "%{code} 當日分時"
+quotes.since_midnight:
+  en: "Since 00:00 local"
+  zh-CN: "本地 00:00 起"
+  zh-TW: "本地 00:00 起"
+quotes.local_midnight:
+  en: "00:00 local"
+  zh-CN: "本地 00:00"
+  zh-TW: "本地 00:00"
+quotes.close_on:
+  en: "Close %{date}"
+  zh-CN: "%{date} 收盘"
+  zh-TW: "%{date} 收盤"
+quotes.unfollow:
+  en: "Unfollow"
+  zh-CN: "取消关注"
+  zh-TW: "取消關注"
+quotes.unavailable:
+  en: "No Yahoo Finance quotes yet. Check the symbol or try again."
+  zh-CN: "暂未取得 Yahoo Finance 行情，请检查代码或重试。"
+  zh-TW: "暫未取得 Yahoo Finance 行情，請檢查程式碼或重試。"
+quotes.history_cached:
+  en: "History is unavailable; showing the cache."
+  zh-CN: "历史行情暂不可用，显示缓存。"
+  zh-TW: "歷史行情暫不可用，顯示快取。"
+quotes.stat.open:
+  en: "Open"
+  zh-CN: "开盘"
+  zh-TW: "開盤"
+quotes.stat.high:
+  en: "High"
+  zh-CN: "最高"
+  zh-TW: "最高"
+quotes.stat.low:
+  en: "Low"
+  zh-CN: "最低"
+  zh-TW: "最低"
+quotes.stat.previous_close:
+  en: "Prev. close"
+  zh-CN: "昨收"
+  zh-TW: "昨收"
+quotes.stat.span_high:
+  en: "Range high"
+  zh-CN: "区间最高"
+  zh-TW: "區間最高"
+quotes.stat.span_low:
+  en: "Range low"
+  zh-CN: "区间最低"
+  zh-TW: "區間最低"
+quotes.stat.year_high:
+  en: "52-week high"
+  zh-CN: "52 周最高"
+  zh-TW: "52 周最高"
+quotes.stat.year_low:
+  en: "52-week low"
+  zh-CN: "52 周最低"
+  zh-TW: "52 周最低"
+quotes.stat.day_high:
+  en: "Day high"
+  zh-CN: "日内最高"
+  zh-TW: "日內最高"
+quotes.stat.day_low:
+  en: "Day low"
+  zh-CN: "日内最低"
+  zh-TW: "日內最低"
+quotes.stats:
+  en: "Statistics"
+  zh-CN: "统计"
+  zh-TW: "統計"
+quotes.per_gram:
+  en: "/ g"
+  zh-CN: "／克"
+  zh-TW: "／克"
+quotes.intraday.loading:
+  en: "Fetching intraday quotes…"
+  zh-CN: "正在获取分时行情…"
+  zh-TW: "正在獲取分時行情…"
+quotes.intraday.unavailable:
+  en: "Intraday data unavailable"
+  zh-CN: "分时数据暂不可用"
+  zh-TW: "分時資料暫不可用"
+quotes.unit.shares:
+  en: "shares"
+  zh-CN: "股"
+  zh-TW: "股"
+quotes.unit.grams:
+  en: "g"
+  zh-CN: "克"
+  zh-TW: "克"
+quotes.my_holding:
+  en: "My holding"
+  zh-CN: "我的持仓"
+  zh-TW: "我的持倉"
+quotes.market_value:
+  en: "Market value"
+  zh-CN: "市值"
+  zh-TW: "市值"
+quotes.share_of_assets:
+  en: "Share of assets"
+  zh-CN: "占总资产"
+  zh-TW: "佔總資產"
+quotes.view_in_assets:
+  en: "View in Assets"
+  zh-CN: "在资产中查看"
+  zh-TW: "在資產中檢視"
+quotes.no_fund_records:
+  en: "No fund records"
+  zh-CN: "没有基金记录"
+  zh-TW: "沒有基金記錄"
+quotes.fund_chart:
+  en: "Fund NAV history"
+  zh-CN: "基金净值记录"
+  zh-TW: "基金淨值記錄"
+quotes.fund_info:
+  en: "NAV per unit comes from the records."
+  zh-CN: "单位净值来自记录。"
+  zh-TW: "單位淨值來自記錄。"
+quotes.units:
+  en: "Units"
+  zh-CN: "份额"
+  zh-TW: "份額"
+quotes.cost:
+  en: "Cost"
+  zh-CN: "成本"
+  zh-TW: "成本"
+dividends.trailing:
+  en: "Dividends per share (12 mo)"
+  zh-CN: "近 12 个月每股分红"
+  zh-TW: "近 12 個月每股分紅"
+dividends.trailing.value:
+  en: "%{amount} (%{count} payments)"
+  zh-CN: "%{amount}（%{count} 次）"
+  zh-TW: "%{amount}（%{count} 次）"
+dividends.yield:
+  en: "Dividend yield"
+  zh-CN: "股息率"
+  zh-TW: "股息率"
+dividends.last:
+  en: "Latest"
+  zh-CN: "最近一次"
+  zh-TW: "最近一次"
+dividends.estimate:
+  en: "Est. yearly dividends on holding"
+  zh-CN: "按持仓估算年股息"
+  zh-TW: "按持倉估算年股息"
+dividends.split_warning:
+  en: "%{ratio} split on %{date}. The share count in the latest record (%{recorded}) is from before the split; multiply it by %{factor} for the split-adjusted count, and update the quantity in the next record."
+  zh-CN: "%{date} 拆股 %{ratio}。最新一期记录（%{recorded}）里的股数是拆股前的，按拆股后计应乘以 %{factor}；请在下一期记录里更新数量。"
+  zh-TW: "%{date} 拆股 %{ratio}。最新一期記錄（%{recorded}）裡的股數是拆股前的，按拆股後計應乘以 %{factor}；請在下一期記錄裡更新數量。"
+dividends.dividend:
+  en: "Dividend"
+  zh-CN: "分红"
+  zh-TW: "分紅"
+dividends.per_share:
+  en: "%{amount} per share"
+  zh-CN: "每股 %{amount}"
+  zh-TW: "每股 %{amount}"
+dividends.split:
+  en: "Split"
+  zh-CN: "拆股"
+  zh-TW: "拆股"
+dividends.loading:
+  en: "Fetching dividends and splits…"
+  zh-CN: "正在取得分红和拆股…"
+  zh-TW: "正在取得分紅和拆股…"
+dividends.none:
+  en: "No dividends or splits in the fetched quotes"
+  zh-CN: "已取得的行情里没有分红或拆股"
+  zh-TW: "已取得的行情裡沒有分紅或拆股"
+dividends.title:
+  en: "Dividends and splits"
+  zh-CN: "分红与拆股"
+  zh-TW: "分紅與拆股"
+dividends.info:
+  en: "From Yahoo Finance. Dates are ex-dividend dates; amounts are per share in the quote currency. The last 12 months are the 365 days up to today; yield = dividends per share over 12 months ÷ latest price; yearly dividends are estimated from the share count in the latest record, before tax."
+  zh-CN: "来自 Yahoo Finance，日期是除权日，金额为每股、按行情币种。近 12 个月从今天往前数 365 天；股息率 = 近 12 个月每股分红 ÷ 最新价；年股息按最新一期记录的股数估算，未扣税。"
+  zh-TW: "來自 Yahoo Finance，日期是除權日，金額為每股、按行情幣種。近 12 個月從今天往前數 365 天；股息率 = 近 12 個月每股分紅 ÷ 最新價；年股息按最新一期記錄的股數估算，未扣稅。"

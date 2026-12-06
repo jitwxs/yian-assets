@@ -1,0 +1,69 @@
+_version: 2
+demo.account.savings:
+  en: "Demo Savings"
+  zh-CN: "示例储蓄"
+  zh-TW: "示例儲蓄"
+demo.account.credit_card:
+  en: "Demo Credit Card"
+  zh-CN: "示例信用卡"
+  zh-TW: "示例信用卡"
+demo.account.hk_card:
+  en: "Demo HK Account"
+  zh-CN: "示例港卡"
+  zh-TW: "示例港卡"
+demo.account.provident_fund:
+  en: "Demo Housing Fund"
+  zh-CN: "示例公积金"
+  zh-TW: "示例公積金"
+demo.account.wallet:
+  en: "Demo Wallet"
+  zh-CN: "示例钱包"
+  zh-TW: "示例錢包"
+demo.account.brokerage:
+  en: "Demo Brokerage"
+  zh-CN: "示例证券"
+  zh-TW: "示例證券"
+demo.account.exchange:
+  en: "Demo Exchange"
+  zh-CN: "示例交易所"
+  zh-TW: "示例交易所"
+demo.account.gold:
+  en: "Physical Gold"
+  zh-CN: "实物金"
+  zh-TW: "實物金"
+demo.holding.three_year_cd:
+  en: "3-year CD"
+  zh-CN: "三年期大额存单"
+  zh-TW: "三年期大額存單"
+demo.holding.one_year_term:
+  en: "1-year term deposit"
+  zh-CN: "一年期定存"
+  zh-TW: "一年期定存"
+demo.holding.gold_bar:
+  en: "Gold bar"
+  zh-CN: "金条"
+  zh-TW: "金條"
+demo.holding.pendant:
+  en: "Pendant"
+  zh-CN: "吊坠"
+  zh-TW: "吊墜"
+demo.account.paypal:
+  en: "Demo PayPal"
+  zh-CN: "示例 PayPal"
+  zh-TW: "示例 PayPal"
+demo.holding.matured_term:
+  en: "6-month term deposit"
+  zh-CN: "半年期定存"
+  zh-TW: "半年期定存"
+demo.holding.notice_deposit:
+  en: "7-day notice deposit"
+  zh-CN: "七天通知存款"
+  zh-TW: "七天通知存款"
+demo.holding.blue_chip_fund:
+  en: "Demo Blue Chip Fund"
+  zh-CN: "示例蓝筹混合"
+  zh-TW: "示例藍籌混合"
+demo.holding.small_cap_fund:
+  en: "Demo Small Cap Fund"
+  zh-CN: "示例中小盘"
+  zh-TW: "示例中小盤"

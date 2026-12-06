@@ -1,0 +1,177 @@
+_version: 2
+tools.period_amount:
+  en: "Amount per period"
+  zh-CN: "每期金额"
+  zh-TW: "每期金額"
+subscriptions.renews_on:
+  en: "Renews %{date}"
+  zh-CN: "%{date} 续费"
+  zh-TW: "%{date} 續費"
+subscriptions.until:
+  en: "Until %{date}"
+  zh-CN: "到期为止 %{date}"
+  zh-TW: "到期為止 %{date}"
+subscriptions.platform.other:
+  en: "Other"
+  zh-CN: "其他"
+  zh-TW: "其他"
+subscriptions.payment.none:
+  en: "None"
+  zh-CN: "无"
+  zh-TW: "無"
+subscriptions.name_placeholder:
+  en: "For example, iCloud+"
+  zh-CN: "例如：iCloud+"
+  zh-TW: "例如：iCloud+"
+subscriptions.platform_name:
+  en: "Platform name"
+  zh-CN: "平台名称"
+  zh-TW: "平臺名稱"
+subscriptions.cycle:
+  en: "Billing cycle"
+  zh-CN: "周期"
+  zh-TW: "週期"
+subscriptions.first_charge:
+  en: "First charge on"
+  zh-CN: "首次扣费日"
+  zh-TW: "首次扣費日"
+subscriptions.end_date:
+  en: "End date"
+  zh-CN: "到期日"
+  zh-TW: "到期日"
+subscriptions.end_hint:
+  en: "Without auto-renewal, this is the last active day"
+  zh-CN: "关闭自动续费时，这是最后一个有效日"
+  zh-TW: "關閉自動續費時，這是最後一個有效日"
+subscriptions.card:
+  en: "Charged to card"
+  zh-CN: "扣款信用卡"
+  zh-TW: "扣款信用卡"
+subscriptions.edit:
+  en: "Edit subscription"
+  zh-CN: "编辑订阅"
+  zh-TW: "編輯訂閱"
+subscriptions.new:
+  en: "New subscription"
+  zh-CN: "新建订阅"
+  zh-TW: "新建訂閱"
+subscriptions.ended_on:
+  en: "End date"
+  zh-CN: "结束日"
+  zh-TW: "結束日"
+subscriptions.end_title:
+  en: "End “%{name}”"
+  zh-CN: "结束订阅「%{name}」"
+  zh-TW: "結束訂閱「%{name}」"
+subscriptions.end:
+  en: "End subscription"
+  zh-CN: "结束订阅"
+  zh-TW: "結束訂閱"
+subscriptions.end_before_first:
+  en: "The end date cannot be before the first charge"
+  zh-CN: "结束日不能早于首次扣费日"
+  zh-TW: "結束日不能早於首次扣費日"
+subscriptions.empty.title:
+  en: "No subscriptions yet"
+  zh-CN: "还没有订阅"
+  zh-TW: "還沒有訂閱"
+subscriptions.empty.description:
+  en: "Note services that charge you automatically and get reminded before renewals"
+  zh-CN: "记下自动扣费的服务，续费前提醒你"
+  zh-TW: "記下自動扣費的服務，續費前提醒你"
+subscriptions.monthly:
+  en: "Monthly"
+  zh-CN: "每月"
+  zh-TW: "每月"
+subscriptions.yearly:
+  en: "Yearly"
+  zh-CN: "每年"
+  zh-TW: "每年"
+subscriptions.active_count:
+  en: "%{count} active"
+  zh-CN: "%{count} 项有效"
+  zh-TW: "%{count} 項有效"
+subscriptions.unconverted:
+  en: "%{count} lack exchange rates and are not counted"
+  zh-CN: "%{count} 项缺汇率，未计入"
+  zh-TW: "%{count} 項缺匯率，未計入"
+subscriptions.upcoming:
+  en: "Upcoming charges (30 days)"
+  zh-CN: "即将扣费（30 天内）"
+  zh-TW: "即將扣費（30 天內）"
+subscriptions.ends:
+  en: "Ends"
+  zh-CN: "到期"
+  zh-TW: "到期"
+subscriptions.active:
+  en: "Active"
+  zh-CN: "有效"
+  zh-TW: "有效"
+subscriptions.sort.date:
+  en: "By date"
+  zh-CN: "按日期"
+  zh-TW: "按日期"
+subscriptions.sort.amount:
+  en: "By amount"
+  zh-CN: "按金额"
+  zh-TW: "按金額"
+subscriptions.breakdown:
+  en: "Breakdown"
+  zh-CN: "构成"
+  zh-TW: "構成"
+subscriptions.per_month:
+  en: "%{amount} / mo"
+  zh-CN: "%{amount} / 月"
+  zh-TW: "%{amount} / 月"
+subscriptions.none_ended:
+  en: "No ended subscriptions"
+  zh-CN: "没有已结束的订阅"
+  zh-TW: "沒有已結束的訂閱"
+subscriptions.no_match:
+  en: "No subscriptions match"
+  zh-CN: "没有符合条件的订阅"
+  zh-TW: "沒有符合條件的訂閱"
+subscriptions.stop_renewal:
+  en: "Turn off renewal"
+  zh-CN: "关闭续费"
+  zh-TW: "關閉續費"
+subscriptions.start_renewal:
+  en: "Turn on renewal"
+  zh-CN: "开启续费"
+  zh-TW: "開啟續費"
+subscriptions.end_menu:
+  en: "End subscription…"
+  zh-CN: "结束订阅…"
+  zh-TW: "結束訂閱…"
+subscriptions.delete_title:
+  en: "Delete the subscription “%{name}”?"
+  zh-CN: "删除订阅「%{name}」？"
+  zh-TW: "刪除訂閱「%{name}」？"
+subscriptions.per_period:
+  en: "Per period"
+  zh-CN: "每期"
+  zh-TW: "每期"
+subscriptions.monthly_average:
+  en: "Monthly average"
+  zh-CN: "月均"
+  zh-TW: "月均"
+subscriptions.yearly_total:
+  en: "Yearly total"
+  zh-CN: "年合计"
+  zh-TW: "年合計"
+subscriptions.first_charge_short:
+  en: "First charge"
+  zh-CN: "首次扣费"
+  zh-TW: "首次扣費"
+subscriptions.paid:
+  en: "Paid so far"
+  zh-CN: "累计已付"
+  zh-TW: "累計已付"
+subscriptions.paid_value:
+  en: "%{count} payments · %{amount}"
+  zh-CN: "%{count} 次 · %{amount}"
+  zh-TW: "%{count} 次 · %{amount}"
+subscriptions.actions:
+  en: "Subscription actions"
+  zh-CN: "订阅操作"
+  zh-TW: "訂閱操作"

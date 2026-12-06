@@ -1,0 +1,125 @@
+_version: 2
+demo.plan.car:
+  en: "Car down payment"
+  zh-CN: "买车首付"
+  zh-TW: "買車首付"
+demo.plan.net_worth:
+  en: "Net worth this year"
+  zh-CN: "年度净资产"
+  zh-TW: "年度淨資產"
+demo.item.vacuum:
+  en: "Dyson vacuum"
+  zh-CN: "戴森吸尘器"
+  zh-TW: "戴森吸塵器"
+demo.item.chair:
+  en: "Ergonomic chair"
+  zh-CN: "人体工学椅"
+  zh-TW: "人體工學椅"
+demo.item.keyboard:
+  en: "Mechanical keyboard"
+  zh-CN: "机械键盘"
+  zh-TW: "機械鍵盤"
+demo.item.jacket:
+  en: "Down jacket"
+  zh-CN: "羽绒服"
+  zh-TW: "羽絨服"
+demo.item.cat_food:
+  en: "Cat food 2 kg"
+  zh-CN: "猫粮 2kg"
+  zh-TW: "貓糧 2kg"
+demo.item.shoes:
+  en: "Running shoes"
+  zh-CN: "跑鞋"
+  zh-TW: "跑鞋"
+demo.card.first:
+  en: "Chase Freedom"
+  zh-CN: "招行 经典白"
+  zh-TW: "招行 經典白"
+demo.card.second:
+  en: "Citi Double Cash"
+  zh-CN: "中信 i白金"
+  zh-TW: "中信 i白金"
+demo.rent:
+  en: "Downtown apartment"
+  zh-CN: "浦东 2 室"
+  zh-TW: "浦東 2 室"
+demo.loan.commercial:
+  en: "Home mortgage · Bank"
+  zh-CN: "浦东房贷 · 商贷"
+  zh-TW: "浦東房貸 · 商貸"
+demo.loan.provident:
+  en: "Home mortgage · Housing fund"
+  zh-CN: "浦东房贷 · 公积金"
+  zh-TW: "浦東房貸 · 公積金"
+demo.loan.group:
+  en: "Home mortgage"
+  zh-CN: "浦东房贷"
+  zh-TW: "浦東房貸"
+demo.plan.car_note:
+  en: "30% down, the rest on a car loan"
+  zh-CN: "首付三成，剩下的走车贷"
+  zh-TW: "首付三成，剩下的走車貸"
+demo.plan.emergency:
+  en: "Emergency fund"
+  zh-CN: "应急金"
+  zh-TW: "應急金"
+demo.plan.travel:
+  en: "Trip to Europe"
+  zh-CN: "欧洲旅行"
+  zh-TW: "歐洲旅行"
+demo.plan.education:
+  en: "Course tuition"
+  zh-CN: "进修学费"
+  zh-TW: "進修學費"
+demo.account.closed:
+  en: "Demo Old Card"
+  zh-CN: "示例旧卡"
+  zh-TW: "示例舊卡"
+demo.item.console_note:
+  en: "Bought from Amazon US; warranty has ended"
+  zh-CN: "美亚购入，保修已过"
+  zh-TW: "美亞購入，保修已過"
+demo.item.brush_heads:
+  en: "Toothbrush heads"
+  zh-CN: "电动牙刷刷头"
+  zh-TW: "電動牙刷刷頭"
+demo.sub.netdisk:
+  en: "Cloud drive premium"
+  zh-CN: "百度网盘会员"
+  zh-TW: "百度網盤會員"
+demo.sub.video:
+  en: "Video streaming VIP"
+  zh-CN: "腾讯视频 VIP"
+  zh-TW: "騰訊影片 VIP"
+demo.sub.video_note:
+  en: "Family sharing"
+  zh-CN: "家庭共享"
+  zh-TW: "家庭共享"
+demo.card.third:
+  en: "Amex Gold"
+  zh-CN: "交行 Y-POWER"
+  zh-TW: "交行 Y-POWER"
+demo.card.fourth:
+  en: "Capital One Venture"
+  zh-CN: "广发 臻享白"
+  zh-TW: "廣發 臻享白"
+demo.card.fifth:
+  en: "Discover it"
+  zh-CN: "浦发 美国运通"
+  zh-TW: "浦發 美國運通"
+demo.parking:
+  en: "Parking space"
+  zh-CN: "小区车位"
+  zh-TW: "小區車位"
+demo.loan.car:
+  en: "Car loan"
+  zh-CN: "车贷"
+  zh-TW: "車貸"
+demo.loan.renovation:
+  en: "Renovation loan"
+  zh-CN: "装修贷"
+  zh-TW: "裝修貸"
+demo.loan.renovation_note:
+  en: "Installments through the contractor's bank"
+  zh-CN: "装修公司合作银行的分期"
+  zh-TW: "裝修公司合作銀行的分期"

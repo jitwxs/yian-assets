@@ -1,0 +1,489 @@
+{
+  "abc": [
+    "https://raw.githubusercontent.com/cellier/bank-icon-cn/master/png/72/%E4%B8%AD%E5%9B%BD%E5%86%9C%E4%B8%9A%E9%93%B6%E8%A1%8C%403x.png",
+    "https://www.google.com/s2/favicons?domain=abchina.com&sz=128"
+  ],
+  "adobe": [
+    "https://www.google.com/s2/favicons?domain=adobe.com&sz=128"
+  ],
+  "alipay": [
+    "https://www.google.com/s2/favicons?domain=alipay.com&sz=128"
+  ],
+  "apple": [
+    "https://www.google.com/s2/favicons?domain=apple.com&sz=128"
+  ],
+  "bea": [
+    "https://raw.githubusercontent.com/burningmyself/bank.logo/master/resource/logo/HKBEA.png"
+  ],
+  "binance": [
+    "https://www.google.com/s2/favicons?domain=binance.com&sz=128"
+  ],
+  "bitget": [
+    "https://www.google.com/s2/favicons?domain=bitget.com&sz=128"
+  ],
+  "bob": [
+    "https://raw.githubusercontent.com/cellier/bank-icon-cn/master/png/72/%E5%8C%97%E4%BA%AC%E9%93%B6%E8%A1%8C%403x.png",
+    "https://www.google.com/s2/favicons?domain=bankofbeijing.com.cn&sz=128"
+  ],
+  "boc": [
+    "https://raw.githubusercontent.com/cellier/bank-icon-cn/master/png/72/%E4%B8%AD%E5%9B%BD%E9%93%B6%E8%A1%8C%403x.png",
+    "https://www.google.com/s2/favicons?domain=boc.cn&sz=128"
+  ],
+  "bochk": [
+    "https://www.google.com/s2/favicons?domain=bochk.com&sz=128"
+  ],
+  "bocom": [
+    "https://raw.githubusercontent.com/cellier/bank-icon-cn/master/png/72/%E4%BA%A4%E9%80%9A%E9%93%B6%E8%A1%8C%403x.png",
+    "https://www.google.com/s2/favicons?domain=bankcomm.com&sz=128"
+  ],
+  "bosh": [
+    "https://raw.githubusercontent.com/cellier/bank-icon-cn/master/png/72/%E4%B8%8A%E6%B5%B7%E9%93%B6%E8%A1%8C%403x.png",
+    "https://www.google.com/s2/favicons?domain=bankofshanghai.com&sz=128"
+  ],
+  "bybit": [
+    "https://www.google.com/s2/favicons?domain=bybit.com&sz=128"
+  ],
+  "ccb": [
+    "https://raw.githubusercontent.com/cellier/bank-icon-cn/master/png/72/%E4%B8%AD%E5%9B%BD%E5%BB%BA%E8%AE%BE%E9%93%B6%E8%A1%8C%403x.png",
+    "https://www.google.com/s2/favicons?domain=ccb.com&sz=128"
+  ],
+  "ceb": [
+    "https://raw.githubusercontent.com/cellier/bank-icon-cn/master/png/72/%E4%B8%AD%E5%9B%BD%E5%85%89%E5%A4%A7%E9%93%B6%E8%A1%8C%403x.png",
+    "https://www.google.com/s2/favicons?domain=cebbank.com&sz=128"
+  ],
+  "cgb": [
+    "https://raw.githubusercontent.com/cellier/bank-icon-cn/master/png/72/%E5%B9%BF%E5%8F%91%E9%93%B6%E8%A1%8C%403x.png",
+    "https://www.google.com/s2/favicons?domain=cgbchina.com.cn&sz=128"
+  ],
+  "cib": [
+    "https://raw.githubusercontent.com/cellier/bank-icon-cn/master/png/72/%E5%85%B4%E4%B8%9A%E9%93%B6%E8%A1%8C%403x.png",
+    "https://www.google.com/s2/favicons?domain=cib.com.cn&sz=128"
+  ],
+  "citi": [
+    "https://www.google.com/s2/favicons?domain=citibank.com&sz=128",
+    "https://www.google.com/s2/favicons?domain=citi.com&sz=128"
+  ],
+  "citic": [
+    "https://raw.githubusercontent.com/cellier/bank-icon-cn/master/png/72/%E4%B8%AD%E4%BF%A1%E9%93%B6%E8%A1%8C%403x.png",
+    "https://www.google.com/s2/favicons?domain=citicbank.com&sz=128"
+  ],
+  "claude": [
+    "https://www.google.com/s2/favicons?domain=claude.ai&sz=128"
+  ],
+  "cmb": [
+    "https://raw.githubusercontent.com/cellier/bank-icon-cn/master/png/72/%E6%8B%9B%E5%95%86%E9%93%B6%E8%A1%8C%403x.png",
+    "https://www.google.com/s2/favicons?domain=cmbchina.com&sz=128"
+  ],
+  "cmbc": [
+    "https://raw.githubusercontent.com/cellier/bank-icon-cn/master/png/72/%E4%B8%AD%E5%9B%BD%E6%B0%91%E7%94%9F%E9%93%B6%E8%A1%8C%403x.png",
+    "https://www.google.com/s2/favicons?domain=cmbc.com.cn&sz=128"
+  ],
+  "cncbi": [
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/zh/thumb/2/26/ChinaCITICBankInternational_logo_2022.svg/500px-ChinaCITICBankInternational_logo_2022.svg.png",
+      "crop": [
+        0,
+        0,
+        0.196,
+        1
+      ]
+    }
+  ],
+  "coinbase": [
+    "https://www.google.com/s2/favicons?domain=coinbase.com&sz=128"
+  ],
+  "crypto-bnb": [
+    "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/master/128/color/bnb.png"
+  ],
+  "crypto-btc": [
+    "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/master/128/color/btc.png"
+  ],
+  "crypto-doge": [
+    "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/master/128/color/doge.png"
+  ],
+  "crypto-eth": [
+    "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/master/128/color/eth.png"
+  ],
+  "crypto-okb": [
+    "https://assets.coingecko.com/coins/images/4463/large/WeChat_Image_20220118095654.png"
+  ],
+  "crypto-rlusd": [
+    "https://coin-images.coingecko.com/coins/images/39651/large/RLUSD_200x200_%281%29.png"
+  ],
+  "crypto-sol": [
+    "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/master/128/color/sol.png"
+  ],
+  "crypto-usdc": [
+    "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/master/128/color/usdc.png"
+  ],
+  "crypto-usdg": [
+    "https://coin-images.coingecko.com/coins/images/51281/large/GDN_USDG_Token_200x200.png"
+  ],
+  "crypto-usdt": [
+    "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/master/128/color/usdt.png"
+  ],
+  "czb": [
+    "https://raw.githubusercontent.com/cellier/bank-icon-cn/master/png/72/%E6%B5%99%E5%95%86%E9%93%B6%E8%A1%8C%403x.png"
+  ],
+  "dbs": [
+    "https://www.google.com/s2/favicons?domain=dbs.com.sg&sz=128",
+    "https://www.google.com/s2/favicons?domain=dbs.com&sz=128"
+  ],
+  "fiat-cny": [
+    "https://flagcdn.com/w160/cn.png"
+  ],
+  "fiat-hkd": [
+    "https://flagcdn.com/w160/hk.png"
+  ],
+  "fiat-sgd": [
+    "https://flagcdn.com/w160/sg.png"
+  ],
+  "fiat-usd": [
+    "https://flagcdn.com/w160/us.png"
+  ],
+  "fund-99fund": [
+    "https://www.google.com/s2/favicons?domain=99fund.com&sz=128"
+  ],
+  "fund-bosera": [
+    "https://www.bosera.com/static/images/favicon.ico",
+    "https://www.google.com/s2/favicons?domain=bosera.com&sz=128",
+    "https://www.google.com/s2/favicons?domain=www.bosera.com&sz=128",
+    "https://bosera.com/favicon.ico"
+  ],
+  "fund-china": [
+    "https://www.google.com/s2/favicons?domain=chinaamc.com&sz=128",
+    "https://www.google.com/s2/favicons?domain=www.chinaamc.com&sz=128",
+    "https://chinaamc.com/favicon.ico"
+  ],
+  "fund-efund": [
+    "https://www.google.com/s2/favicons?domain=efunds.com.cn&sz=128",
+    "https://www.google.com/s2/favicons?domain=www.efunds.com.cn&sz=128",
+    "https://efunds.com.cn/favicon.ico"
+  ],
+  "fund-fullgoal": [
+    "https://www.google.com/s2/favicons?domain=fullgoal.com.cn&sz=128",
+    "https://www.google.com/s2/favicons?domain=www.fullgoal.com.cn&sz=128",
+    "https://fullgoal.com.cn/favicon.ico"
+  ],
+  "fund-gffunds": [
+    "https://www.google.com/s2/favicons?domain=gffunds.com.cn&sz=128"
+  ],
+  "fund-guotai": [
+    "https://www.google.com/s2/favicons?domain=gtfund.com&sz=128",
+    "https://www.google.com/s2/favicons?domain=www.gtfund.com&sz=128",
+    "https://gtfund.com/favicon.ico"
+  ],
+  "fund-harvest": [
+    "https://www.google.com/s2/favicons?domain=jsfund.cn&sz=128",
+    "https://www.google.com/s2/favicons?domain=www.jsfund.cn&sz=128",
+    "https://jsfund.cn/favicon.ico"
+  ],
+  "fund-huaan": [
+    "https://www.google.com/s2/favicons?domain=huaan.com.cn&sz=128"
+  ],
+  "fund-southern": [
+    "https://www.google.com/s2/favicons?domain=nffund.com&sz=128"
+  ],
+  "futu": [
+    "https://www.google.com/s2/favicons?domain=futunn.com&sz=128",
+    "https://www.google.com/s2/favicons?domain=moomoo.com&sz=128"
+  ],
+  "gate": [
+    "https://www.google.com/s2/favicons?domain=gate.com&sz=128"
+  ],
+  "gjj": [
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Housing_Provident_Fund_Logo.svg/330px-Housing_Provident_Fund_Logo.svg.png",
+      "crop": [
+        0,
+        0,
+        1,
+        0.58
+      ]
+    }
+  ],
+  "gold": [
+    "https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Coin/3D/coin_3d.png"
+  ],
+  "gzcb": [
+    "https://raw.githubusercontent.com/burningmyself/bank.logo/master/resource/logo/GCB.png"
+  ],
+  "hangseng": [
+    "https://www.google.com/s2/favicons?domain=hangseng.com&sz=128"
+  ],
+  "hfbank": [
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/zh/thumb/5/52/Hengfeng_Bank_logo.svg/500px-Hengfeng_Bank_logo.svg.png",
+      "crop": [
+        0,
+        0,
+        0.34,
+        1
+      ]
+    }
+  ],
+  "hsbc": [
+    "https://images.financialmodelingprep.com/symbol/HSBC.png",
+    "https://www.google.com/s2/favicons?domain=hsbc.com.hk&sz=128",
+    "https://www.google.com/s2/favicons?domain=hsbc.com&sz=128"
+  ],
+  "hxb": [
+    "https://raw.githubusercontent.com/cellier/bank-icon-cn/master/png/72/%E5%8D%8E%E5%A4%8F%E9%93%B6%E8%A1%8C%403x.png"
+  ],
+  "hzcb": [
+    "https://raw.githubusercontent.com/burningmyself/bank.logo/master/resource/logo/HZCB.png"
+  ],
+  "ibkr": [
+    "https://www.google.com/s2/favicons?domain=interactivebrokers.com&sz=128"
+  ],
+  "icbc": [
+    "https://raw.githubusercontent.com/cellier/bank-icon-cn/master/png/72/%E4%B8%AD%E5%9B%BD%E5%B7%A5%E5%95%86%E9%93%B6%E8%A1%8C%403x.png",
+    "https://www.google.com/s2/favicons?domain=icbc.com.cn&sz=128"
+  ],
+  "icloud": [
+    "https://www.google.com/s2/favicons?domain=icloud.com&sz=128",
+    "https://www.google.com/s2/favicons?domain=apple.com&sz=128"
+  ],
+  "jsbank": [
+    "https://raw.githubusercontent.com/burningmyself/bank.logo/master/resource/logo/JSBANK.png"
+  ],
+  "kraken": [
+    "https://www.google.com/s2/favicons?domain=kraken.com&sz=128"
+  ],
+  "livi": [
+    "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/15/2d/32/152d324b-6c99-f10f-1995-69edfcc0b3ee/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/256x256bb.png",
+    "https://www.google.com/s2/favicons?domain=www.livibank.com&sz=128"
+  ],
+  "longbridge": [
+    "https://www.google.com/s2/favicons?domain=longbridge.com&sz=128"
+  ],
+  "mercedes": [
+    "https://www.google.com/s2/favicons?domain=mercedes-benz.com&sz=128"
+  ],
+  "microsoft": [
+    "https://www.google.com/s2/favicons?domain=microsoft.com&sz=128"
+  ],
+  "nbcb": [
+    "https://raw.githubusercontent.com/burningmyself/bank.logo/master/resource/logo/NBBANK.png",
+    "https://www.google.com/s2/favicons?domain=nbcb.com.cn&sz=128"
+  ],
+  "netflix": [
+    "https://www.google.com/s2/favicons?domain=netflix.com&sz=128"
+  ],
+  "njcb": [
+    "https://raw.githubusercontent.com/burningmyself/bank.logo/master/resource/logo/NJCB.png",
+    "https://www.google.com/s2/favicons?domain=njcb.com.cn&sz=128"
+  ],
+  "notion": [
+    "https://www.google.com/s2/favicons?domain=notion.so&sz=128"
+  ],
+  "ocbc": [
+    "https://www.google.com/s2/favicons?domain=ocbc.com&sz=128"
+  ],
+  "okx": [
+    "https://www.google.com/s2/favicons?domain=okx.com&sz=128"
+  ],
+  "openai": [
+    "https://www.google.com/s2/favicons?domain=openai.com&sz=128",
+    "https://www.google.com/s2/favicons?domain=chatgpt.com&sz=128"
+  ],
+  "paypal": [
+    "https://raw.githubusercontent.com/cellier/bank-icon-cn/master/png/72/Paypal%403x.png"
+  ],
+  "pingan": [
+    "https://raw.githubusercontent.com/cellier/bank-icon-cn/master/png/72/%E5%B9%B3%E5%AE%89%E9%93%B6%E8%A1%8C%403x.png",
+    "https://www.google.com/s2/favicons?domain=bank.pingan.com&sz=128",
+    "https://www.google.com/s2/favicons?domain=pingan.com&sz=128"
+  ],
+  "psbc": [
+    "https://raw.githubusercontent.com/burningmyself/bank.logo/master/resource/logo/PSBC.png",
+    "https://www.google.com/s2/favicons?domain=psbc.com&sz=128"
+  ],
+  "sc": [
+    "https://www.google.com/s2/favicons?domain=sc.com&sz=128"
+  ],
+  "schwab": [
+    "https://www.google.com/s2/favicons?domain=schwab.com&sz=128"
+  ],
+  "spdb": [
+    "https://raw.githubusercontent.com/cellier/bank-icon-cn/master/png/72/%E4%B8%8A%E6%B5%B7%E6%B5%A6%E4%B8%9C%E5%8F%91%E5%B1%95%E9%93%B6%E8%A1%8C%403x.png",
+    "https://www.google.com/s2/favicons?domain=spdb.com.cn&sz=128"
+  ],
+  "spotify": [
+    "https://www.google.com/s2/favicons?domain=spotify.com&sz=128"
+  ],
+  "stock-0700.hk": [
+    "https://images.financialmodelingprep.com/symbol/0700.HK.png",
+    "https://www.google.com/s2/favicons?domain=tencent.com&sz=128"
+  ],
+  "stock-1024.hk": [
+    "https://images.financialmodelingprep.com/symbol/1024.HK.png",
+    "https://www.google.com/s2/favicons?domain=kuaishou.com&sz=128"
+  ],
+  "stock-1810.hk": [
+    "https://images.financialmodelingprep.com/symbol/1810.HK.png",
+    "https://www.google.com/s2/favicons?domain=mi.com&sz=128"
+  ],
+  "stock-2800.hk": [
+    "https://images.financialmodelingprep.com/symbol/2800.HK.png",
+    "https://www.google.com/s2/favicons?domain=trahk.com.hk&sz=128"
+  ],
+  "stock-3690.hk": [
+    "https://images.financialmodelingprep.com/symbol/3690.HK.png",
+    "https://www.google.com/s2/favicons?domain=meituan.com&sz=128"
+  ],
+  "stock-9618.hk": [
+    "https://images.financialmodelingprep.com/symbol/9618.HK.png",
+    "https://www.google.com/s2/favicons?domain=jd.com&sz=128"
+  ],
+  "stock-9888.hk": [
+    "https://images.financialmodelingprep.com/symbol/9888.HK.png",
+    "https://www.google.com/s2/favicons?domain=baidu.com&sz=128"
+  ],
+  "stock-9988.hk": [
+    "https://images.financialmodelingprep.com/symbol/9988.HK.png",
+    "https://www.google.com/s2/favicons?domain=alibabagroup.com&sz=128"
+  ],
+  "stock-aapl": [
+    "https://images.financialmodelingprep.com/symbol/AAPL.png"
+  ],
+  "stock-amd": [
+    "https://images.financialmodelingprep.com/symbol/AMD.png"
+  ],
+  "stock-amzn": [
+    "https://www.google.com/s2/favicons?domain=amazon.com&sz=128",
+    "https://images.financialmodelingprep.com/symbol/AMZN.png"
+  ],
+  "stock-avgo": [
+    "https://images.financialmodelingprep.com/symbol/AVGO.png"
+  ],
+  "stock-baba": [
+    "https://images.financialmodelingprep.com/symbol/BABA.png"
+  ],
+  "stock-brk-b": [
+    "https://images.financialmodelingprep.com/symbol/BRK-B.png",
+    "https://www.google.com/s2/favicons?domain=berkshirehathaway.com&sz=128"
+  ],
+  "stock-c6l.si": [
+    "https://images.financialmodelingprep.com/symbol/C6L.SI.png",
+    "https://www.google.com/s2/favicons?domain=singaporeair.com&sz=128"
+  ],
+  "stock-coin": [
+    "https://images.financialmodelingprep.com/symbol/COIN.png"
+  ],
+  "stock-cost": [
+    "https://images.financialmodelingprep.com/symbol/COST.png"
+  ],
+  "stock-d05.si": [
+    "https://images.financialmodelingprep.com/symbol/D05.SI.png",
+    "https://www.google.com/s2/favicons?domain=dbs.com.sg&sz=128"
+  ],
+  "stock-gldm": [
+    "https://images.financialmodelingprep.com/symbol/GLDM.png",
+    "https://www.google.com/s2/favicons?domain=ssga.com&sz=128"
+  ],
+  "stock-goog": [
+    "https://images.financialmodelingprep.com/symbol/GOOG.png"
+  ],
+  "stock-googl": [
+    "https://images.financialmodelingprep.com/symbol/GOOGL.png"
+  ],
+  "stock-hsbc": [
+    "https://images.financialmodelingprep.com/symbol/HSBC.png"
+  ],
+  "stock-ivv": [
+    "https://images.financialmodelingprep.com/symbol/IVV.png"
+  ],
+  "stock-meta": [
+    "https://images.financialmodelingprep.com/symbol/META.png"
+  ],
+  "stock-msft": [
+    "https://images.financialmodelingprep.com/symbol/MSFT.png"
+  ],
+  "stock-mstr": [
+    "https://images.financialmodelingprep.com/symbol/MSTR.png"
+  ],
+  "stock-nflx": [
+    "https://images.financialmodelingprep.com/symbol/NFLX.png"
+  ],
+  "stock-nvda": [
+    "https://images.financialmodelingprep.com/symbol/NVDA.png"
+  ],
+  "stock-o39.si": [
+    "https://images.financialmodelingprep.com/symbol/O39.SI.png",
+    "https://www.google.com/s2/favicons?domain=ocbc.com&sz=128"
+  ],
+  "stock-pltr": [
+    "https://images.financialmodelingprep.com/symbol/PLTR.png"
+  ],
+  "stock-qqq": [
+    "https://images.financialmodelingprep.com/symbol/QQQM.png",
+    "https://images.financialmodelingprep.com/symbol/QQQ.png",
+    "https://www.google.com/s2/favicons?domain=invesco.com&sz=128"
+  ],
+  "stock-qqqm": [
+    "https://images.financialmodelingprep.com/symbol/QQQM.png"
+  ],
+  "stock-schd": [
+    "https://images.financialmodelingprep.com/symbol/SCHD.png"
+  ],
+  "stock-spy": [
+    "https://images.financialmodelingprep.com/symbol/SPY.png"
+  ],
+  "stock-tsla": [
+    "https://images.financialmodelingprep.com/symbol/TSLA.png"
+  ],
+  "stock-tsm": [
+    "https://images.financialmodelingprep.com/symbol/TSM.png"
+  ],
+  "stock-u11.si": [
+    "https://images.financialmodelingprep.com/symbol/U11.SI.png",
+    "https://www.google.com/s2/favicons?domain=uob.com.sg&sz=128"
+  ],
+  "stock-v": [
+    "https://raw.githubusercontent.com/cellier/bank-icon-cn/master/png/72/VISA%403x.png",
+    "https://images.financialmodelingprep.com/symbol/V.png"
+  ],
+  "stock-voo": [
+    "https://images.financialmodelingprep.com/symbol/VOO.png"
+  ],
+  "stock-vt": [
+    "https://images.financialmodelingprep.com/symbol/VT.png"
+  ],
+  "stock-vti": [
+    "https://images.financialmodelingprep.com/symbol/VTI.png"
+  ],
+  "stock-z74.si": [
+    "https://images.financialmodelingprep.com/symbol/Z74.SI.png",
+    "https://www.google.com/s2/favicons?domain=singtel.com&sz=128"
+  ],
+  "tiger": [
+    "https://www.google.com/s2/favicons?domain=itiger.com&sz=128"
+  ],
+  "uob": [
+    "https://www.google.com/s2/favicons?domain=uob.com.sg&sz=128",
+    "https://www.google.com/s2/favicons?domain=uobgroup.com&sz=128"
+  ],
+  "wechat": [
+    "https://www.google.com/s2/favicons?domain=wechat.com&sz=128",
+    "https://www.google.com/s2/favicons?domain=weixin.qq.com&sz=128"
+  ],
+  "wzbank": [
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/zh/thumb/d/db/Bank_of_Wenzhou_logo.svg/500px-Bank_of_Wenzhou_logo.svg.png",
+      "crop": [
+        0.395,
+        0,
+        0.55,
+        1
+      ]
+    }
+  ],
+  "youtube": [
+    "https://www.google.com/s2/favicons?domain=youtube.com&sz=128"
+  ],
+  "za": [
+    "https://www.google.com/s2/favicons?domain=bank.za.group&sz=128",
+    "https://www.google.com/s2/favicons?domain=za.group&sz=128"
+  ]
+}

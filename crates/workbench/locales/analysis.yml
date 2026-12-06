@@ -1,0 +1,357 @@
+_version: 2
+common.save:
+  en: "Save"
+  zh-CN: "保存"
+  zh-TW: "儲存"
+common.add:
+  en: "Add"
+  zh-CN: "添加"
+  zh-TW: "新增"
+common.undo:
+  en: "Undo"
+  zh-CN: "撤销"
+  zh-TW: "撤銷"
+common.remove:
+  en: "Remove"
+  zh-CN: "移除"
+  zh-TW: "移除"
+common.edit:
+  en: "Edit"
+  zh-CN: "编辑"
+  zh-TW: "編輯"
+region.unclassified:
+  en: "Unclassified"
+  zh-CN: "未分类"
+  zh-TW: "未分類"
+weekday.monday:
+  en: "Monday"
+  zh-CN: "星期一"
+  zh-TW: "星期一"
+weekday.tuesday:
+  en: "Tuesday"
+  zh-CN: "星期二"
+  zh-TW: "星期二"
+weekday.wednesday:
+  en: "Wednesday"
+  zh-CN: "星期三"
+  zh-TW: "星期三"
+weekday.thursday:
+  en: "Thursday"
+  zh-CN: "星期四"
+  zh-TW: "星期四"
+weekday.friday:
+  en: "Friday"
+  zh-CN: "星期五"
+  zh-TW: "星期五"
+weekday.saturday:
+  en: "Saturday"
+  zh-CN: "星期六"
+  zh-TW: "星期六"
+weekday.sunday:
+  en: "Sunday"
+  zh-CN: "星期日"
+  zh-TW: "星期日"
+records.summary:
+  en: "%{count} holdings · %{accounts} accounts"
+  zh-CN: "%{count} 项 · %{accounts} 个账户"
+  zh-TW: "%{count} 項 · %{accounts} 個帳戶"
+records.missing:
+  en: "%{count} missing"
+  zh-CN: "%{count} 项缺失"
+  zh-TW: "%{count} 項缺失"
+records.stale:
+  en: "Oldest price %{days} days ago"
+  zh-CN: "价格最旧 %{days} 天前"
+  zh-TW: "價格最舊 %{days} 天前"
+records.actions:
+  en: "Record Actions"
+  zh-CN: "记录操作"
+  zh-TW: "記錄操作"
+editor.title.edit:
+  en: "Edit Record"
+  zh-CN: "编辑记录"
+  zh-TW: "編輯記錄"
+editor.demo_readonly:
+  en: "Demo data cannot be saved"
+  zh-CN: "演示数据不能保存"
+  zh-TW: "演示資料不能儲存"
+editor.ai_fill:
+  en: "Fill with AI"
+  zh-CN: "AI 填写"
+  zh-TW: "AI 填寫"
+editor.issues:
+  en: "%{count} problems"
+  zh-CN: "%{count} 处问题"
+  zh-TW: "%{count} 處問題"
+editor.new_account:
+  en: "New Account…"
+  zh-CN: "新增账户…"
+  zh-TW: "新增帳戶…"
+editor.ai_notes:
+  en: "AI Notes (%{count})"
+  zh-CN: "AI 备注（%{count}）"
+  zh-TW: "AI 備註（%{count}）"
+editor.ignore:
+  en: "Ignore"
+  zh-CN: "忽略"
+  zh-TW: "忽略"
+editor.no_accounts:
+  en: "No accounts"
+  zh-CN: "没有账户"
+  zh-TW: "沒有帳戶"
+editor.add_holding:
+  en: "Add %{kind}"
+  zh-CN: "添加%{kind}"
+  zh-TW: "新增%{kind}"
+editor.previous:
+  en: "Previous"
+  zh-CN: "上一个"
+  zh-TW: "上一個"
+editor.next:
+  en: "Confirm, Next ⏎"
+  zh-CN: "确认，下一个 ⏎"
+  zh-TW: "確認，下一個 ⏎"
+editor.next.tooltip:
+  en: "Confirm this account and go to the next (⏎)"
+  zh-CN: "确认当前账户，进入下一账户（⏎）"
+  zh-TW: "確認當前帳戶，進入下一帳戶（⏎）"
+editor.cost_currency:
+  en: "Cost currency"
+  zh-CN: "成本币种"
+  zh-TW: "成本幣種"
+editor.optional:
+  en: "%{field} (optional)"
+  zh-CN: "%{field}（选填）"
+  zh-TW: "%{field}（選填）"
+editor.choose_date:
+  en: "Choose a date"
+  zh-CN: "选择日期"
+  zh-TW: "選擇日期"
+editor.previous_value:
+  en: "Last %{value}"
+  zh-CN: "上期 %{value}"
+  zh-TW: "上期 %{value}"
+editor.term_interest:
+  en: "Interest at maturity %{interest} (principal × APR × days ÷ 365)"
+  zh-CN: "到期收益 %{interest}（本金 × 年化 × 天数 ÷ 365）"
+  zh-TW: "到期收益 %{interest}（本金 × 年化 × 天數 ÷ 365）"
+analysis.tab.trend:
+  en: "Trend"
+  zh-CN: "走势"
+  zh-TW: "走勢"
+analysis.tab.allocation:
+  en: "Allocation"
+  zh-CN: "配置"
+  zh-TW: "配置"
+analysis.tab.review:
+  en: "Review"
+  zh-CN: "回顾"
+  zh-TW: "回顧"
+analysis.actions:
+  en: "Analysis Actions"
+  zh-CN: "分析操作"
+  zh-TW: "分析操作"
+analysis.export_poster:
+  en: "Export Poster…"
+  zh-CN: "导出海报…"
+  zh-TW: "匯出海報…"
+analysis.chart.amount:
+  en: "Amount"
+  zh-CN: "金额"
+  zh-TW: "金額"
+analysis.chart.return:
+  en: "Return"
+  zh-CN: "收益率"
+  zh-TW: "收益率"
+analysis.chart.line:
+  en: "Line"
+  zh-CN: "线"
+  zh-TW: "線"
+analysis.return.too_few:
+  en: "Returns need at least two records"
+  zh-CN: "收益率至少需要两期记录"
+  zh-TW: "收益率至少需要兩期記錄"
+analysis.benchmark.chart:
+  en: "Benchmark cumulative change"
+  zh-CN: "对比基准的累计涨跌"
+  zh-TW: "對比基準的累計漲跌"
+analysis.return.tooltip:
+  en: "%{mine} · Benchmark %{benchmark}"
+  zh-CN: "%{mine} · 基准 %{benchmark}"
+  zh-TW: "%{mine} · 基準 %{benchmark}"
+analysis.return.chart:
+  en: "Time-weighted return"
+  zh-CN: "时间加权收益率"
+  zh-TW: "時間加權收益率"
+analysis.too_few:
+  en: "At least two records are needed"
+  zh-CN: "至少需要两期记录"
+  zh-TW: "至少需要兩期記錄"
+analysis.net_worth.chart:
+  en: "Net worth trend"
+  zh-CN: "净资产趋势"
+  zh-TW: "淨資產趨勢"
+analysis.candles.chart:
+  en: "Net worth candles by record"
+  zh-CN: "净资产 K 线，按记录期"
+  zh-TW: "淨資產 K 線，按記錄期"
+analysis.candles.info:
+  en: "Each candle opens at the previous record's net worth and closes at this record's."
+  zh-CN: "每根 K 线从上期净资产开盘，以本期净资产收盘。"
+  zh-TW: "每根 K 線從上期淨資產開盤，以本期淨資產收盤。"
+analysis.benchmark.loading:
+  en: "Fetching quotes for %{name}…"
+  zh-CN: "正在取得%{name}的行情…"
+  zh-TW: "正在取得%{name}的行情…"
+analysis.benchmark.no_data:
+  en: "%{name} has no quotes in this period"
+  zh-CN: "%{name}在这段时间没有行情"
+  zh-TW: "%{name}在這段時間沒有行情"
+analysis.portfolio:
+  en: "Portfolio"
+  zh-CN: "组合"
+  zh-TW: "組合"
+analysis.excess:
+  en: "Excess"
+  zh-CN: "超额"
+  zh-TW: "超額"
+analysis.excess.points:
+  en: "%{points} pp"
+  zh-CN: "%{points} 个百分点"
+  zh-TW: "%{points} 個百分點"
+analysis.benchmark.none:
+  en: "No Benchmark"
+  zh-CN: "不对比"
+  zh-TW: "不對比"
+analysis.benchmark:
+  en: "Benchmark"
+  zh-CN: "对比基准"
+  zh-TW: "對比基準"
+analysis.benchmark.selected:
+  en: "Benchmark: %{name}"
+  zh-CN: "对比：%{name}"
+  zh-TW: "對比：%{name}"
+benchmark.sp500:
+  en: "S&P 500"
+  zh-CN: "标普 500"
+  zh-TW: "標普 500"
+benchmark.nasdaq100:
+  en: "Nasdaq 100"
+  zh-CN: "纳斯达克 100"
+  zh-TW: "納斯達克 100"
+benchmark.csi300:
+  en: "CSI 300"
+  zh-CN: "沪深 300"
+  zh-TW: "滬深 300"
+benchmark.hang_seng:
+  en: "Hang Seng Index"
+  zh-CN: "恒生指数"
+  zh-TW: "恒生指數"
+benchmark.gold_futures:
+  en: "Gold futures"
+  zh-CN: "黄金期货"
+  zh-TW: "黃金期貨"
+risk.title:
+  en: "Return and risk"
+  zh-CN: "收益与风险"
+  zh-TW: "收益與風險"
+risk.total:
+  en: "Total return"
+  zh-CN: "累计收益"
+  zh-TW: "累計收益"
+risk.annual:
+  en: "Annualized return"
+  zh-CN: "年化收益"
+  zh-TW: "年化收益"
+risk.volatility:
+  en: "Annualized volatility"
+  zh-CN: "年化波动"
+  zh-TW: "年化波動"
+risk.drawdown:
+  en: "Max drawdown"
+  zh-CN: "最大回撤"
+  zh-TW: "最大回撤"
+risk.sharpe:
+  en: "Sharpe ratio"
+  zh-CN: "夏普比率"
+  zh-TW: "夏普比率"
+risk.not_recovered:
+  en: "not yet back to the peak"
+  zh-CN: "尚未回到前高"
+  zh-TW: "尚未回到前高"
+risk.recovered:
+  en: "back to the peak on %{date}"
+  zh-CN: "%{date} 回到前高"
+  zh-TW: "%{date} 回到前高"
+risk.drawdown.detail:
+  en: "Portfolio max drawdown: peak %{peak} → trough %{trough}, %{recovered}"
+  zh-CN: "组合最大回撤：%{peak} 高点 → %{trough} 低点，%{recovered}"
+  zh-TW: "組合最大回撤：%{peak} 高點 → %{trough} 低點，%{recovered}"
+risk.info:
+  en: "Calculated over the records in the selected range. Returns are time-weighted, so deposits and withdrawals do not affect them. Returns are annualized only for ranges of at least half a year; volatility is annualized from the record intervals and needs at least three; the Sharpe ratio uses a risk-free rate of 0. The benchmark uses closing prices on the same dates."
+  zh-CN: "按所选区间内的记录期计算。收益率按时间加权，存取款不影响结果。区间满半年才折算年化；年化波动按记录间隔折算，至少需要三段；夏普比率按无风险利率 0 计算。基准取相同日期的收盘价。"
+  zh-TW: "按所選區間內的記錄期計算。收益率按時間加權，存取款不影響結果。區間滿半年才折算年化；年化波動按記錄間隔折算，至少需要三段；夏普比率按無風險利率 0 計算。基準取相同日期的收盤價。"
+review.period:
+  en: "Period"
+  zh-CN: "期间"
+  zh-TW: "期間"
+review.start:
+  en: "Start"
+  zh-CN: "期初"
+  zh-TW: "期初"
+review.end:
+  en: "End"
+  zh-CN: "期末"
+  zh-TW: "期末"
+review.change:
+  en: "Change"
+  zh-CN: "变化"
+  zh-TW: "變化"
+review.change_rate:
+  en: "Change %"
+  zh-CN: "变化率"
+  zh-TW: "變化率"
+review.trend:
+  en: "Trend"
+  zh-CN: "趋势"
+  zh-TW: "趨勢"
+review.milestones:
+  en: "Milestones"
+  zh-CN: "里程碑"
+  zh-TW: "里程碑"
+review.by_year:
+  en: "By Year"
+  zh-CN: "按年"
+  zh-TW: "按年"
+review.by_month:
+  en: "By Month"
+  zh-CN: "按月"
+  zh-TW: "按月"
+review.by_time:
+  en: "By Time"
+  zh-CN: "按时间"
+  zh-TW: "按時間"
+review.by_change:
+  en: "By Change"
+  zh-CN: "按波动"
+  zh-TW: "按波動"
+breakdown.increase:
+  en: "Increase"
+  zh-CN: "增加"
+  zh-TW: "增加"
+breakdown.decrease:
+  en: "Decrease"
+  zh-CN: "减少"
+  zh-TW: "減少"
+breakdown.revaluation:
+  en: "Revaluation"
+  zh-CN: "估值变化"
+  zh-TW: "估值變化"
+breakdown.title:
+  en: "Breakdown"
+  zh-CN: "增减拆解"
+  zh-TW: "增減拆解"
+breakdown.info:
+  en: "Start + increase − decrease + revaluation = end"
+  zh-CN: "期初 + 增加 − 减少 + 估值变化 = 期末"
+  zh-TW: "期初 + 增加 − 減少 + 估值變化 = 期末"

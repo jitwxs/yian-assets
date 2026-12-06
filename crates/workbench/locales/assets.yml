@@ -1,0 +1,193 @@
+_version: 2
+common.collapse:
+  en: "Collapse"
+  zh-CN: "折叠"
+  zh-TW: "摺疊"
+common.expand:
+  en: "Expand"
+  zh-CN: "展开"
+  zh-TW: "展開"
+common.days:
+  en: "%{count} days"
+  zh-CN: "%{count} 天"
+  zh-TW: "%{count} 天"
+unit.grams:
+  en: "%{number} g"
+  zh-CN: "%{number} 克"
+  zh-TW: "%{number} 克"
+unit.shares:
+  en: "%{number} shares"
+  zh-CN: "%{number} 股"
+  zh-TW: "%{number} 股"
+unit.fund_units:
+  en: "%{number} units"
+  zh-CN: "%{number} 份"
+  zh-TW: "%{number} 份"
+currency.cny:
+  en: "Chinese yuan"
+  zh-CN: "人民币"
+  zh-TW: "人民幣"
+currency.usd:
+  en: "US dollar"
+  zh-CN: "美元"
+  zh-TW: "美元"
+currency.hkd:
+  en: "Hong Kong dollar"
+  zh-CN: "港币"
+  zh-TW: "港幣"
+currency.sgd:
+  en: "Singapore dollar"
+  zh-CN: "新加坡元"
+  zh-TW: "新加坡元"
+assets.empty:
+  en: "No assets yet"
+  zh-CN: "还没有资产"
+  zh-TW: "還沒有資產"
+assets.interest_rate:
+  en: "Interest rate"
+  zh-CN: "年利率"
+  zh-TW: "年利率"
+assets.exchange_rate:
+  en: "Exchange rate"
+  zh-CN: "汇率"
+  zh-TW: "匯率"
+assets.term.at_maturity:
+  en: "+%{amount} at maturity"
+  zh-CN: "到期 +%{amount}"
+  zh-TW: "到期 +%{amount}"
+assets.term.no_apr:
+  en: "No APR"
+  zh-CN: "缺年化"
+  zh-TW: "缺年化"
+assets.term.no_start:
+  en: "No start date"
+  zh-CN: "缺开始日"
+  zh-TW: "缺開始日"
+assets.column.name:
+  en: "Name"
+  zh-CN: "名称"
+  zh-TW: "名稱"
+assets.column.value:
+  en: "Value / Quantity"
+  zh-CN: "市值／数量"
+  zh-TW: "市值／數量"
+assets.column.price:
+  en: "Price / Cost"
+  zh-CN: "现价／成本"
+  zh-TW: "現價／成本"
+assets.column.pnl:
+  en: "Unrealized P&L"
+  zh-CN: "持仓盈亏"
+  zh-TW: "持倉盈虧"
+assets.liabilities:
+  en: "Liabilities %{amount}"
+  zh-CN: "负债 %{amount}"
+  zh-TW: "負債 %{amount}"
+assets.unvalued:
+  en: "%{count} not valued"
+  zh-CN: "%{count} 项待估值"
+  zh-TW: "%{count} 項待估值"
+assets.holding_pnl.scope:
+  en: "Stocks, funds, crypto and gold bars with a cost"
+  zh-CN: "有成本的股票、基金、加密货币和金条"
+  zh-TW: "有成本的股票、基金、加密貨幣和金條"
+assets.today_pnl:
+  en: "Today's P&L"
+  zh-CN: "今日盈亏"
+  zh-TW: "今日盈虧"
+assets.today_pnl.scope:
+  en: "Stocks, crypto and gold with quotes today"
+  zh-CN: "有今日行情的股票、加密、黄金"
+  zh-TW: "有今日行情的股票、加密、黃金"
+assets.group.class:
+  en: "By Class"
+  zh-CN: "按类别"
+  zh-TW: "按類別"
+assets.group.account:
+  en: "By Account"
+  zh-CN: "按账户"
+  zh-TW: "按帳戶"
+assets.hide_small:
+  en: "Hide Small"
+  zh-CN: "隐藏小额"
+  zh-TW: "隱藏小額"
+assets.history:
+  en: "By record"
+  zh-CN: "逐期记录"
+  zh-TW: "逐期記錄"
+assets.history.recent:
+  en: "Last 6"
+  zh-CN: "最近 6 期"
+  zh-TW: "最近 6 期"
+assets.cost_estimate:
+  en: "No quote; valued at cost."
+  zh-CN: "缺少行情，按成本估值。"
+  zh-TW: "缺少行情，按成本估值。"
+assets.fund.nav:
+  en: "NAV per unit"
+  zh-CN: "单位净值"
+  zh-TW: "單位淨值"
+assets.fund.nav_from_record:
+  en: "NAV from the record."
+  zh-CN: "净值来自记录。"
+  zh-TW: "淨值來自記錄。"
+assets.fund.nav_date:
+  en: "NAV date %{date}"
+  zh-CN: "净值日期 %{date}"
+  zh-TW: "淨值日期 %{date}"
+assets.average_price:
+  en: "Average price"
+  zh-CN: "均价"
+  zh-TW: "均價"
+assets.unrealized:
+  en: "Unrealized"
+  zh-CN: "浮盈亏"
+  zh-TW: "浮盈虧"
+assets.term.principal:
+  en: "Principal"
+  zh-CN: "本金"
+  zh-TW: "本金"
+assets.term.apr:
+  en: "APR"
+  zh-CN: "年化利率"
+  zh-TW: "年化利率"
+assets.term.start:
+  en: "Start date"
+  zh-CN: "开始日"
+  zh-TW: "開始日"
+assets.term.maturity:
+  en: "Maturity date"
+  zh-CN: "到期日"
+  zh-TW: "到期日"
+assets.term.days_left:
+  en: "Days left"
+  zh-CN: "剩余天数"
+  zh-TW: "剩餘天數"
+assets.term.interest:
+  en: "Interest at maturity"
+  zh-CN: "到期收益"
+  zh-TW: "到期收益"
+assets.gold.per_gram:
+  en: "Price per gram"
+  zh-CN: "每克现价"
+  zh-TW: "每克現價"
+assets.gold.scenario:
+  en: "What If"
+  zh-CN: "情景估值"
+  zh-TW: "情景估值"
+assets.gold.estimate:
+  en: "Estimate"
+  zh-CN: "估算金额"
+  zh-TW: "估算金額"
+assets.gold.unit:
+  en: "USD / oz"
+  zh-CN: "美元／盎司"
+  zh-TW: "美元／盎司"
+assets.by_account:
+  en: "By account"
+  zh-CN: "账户分布"
+  zh-TW: "帳戶分佈"
+assets.view_quote:
+  en: "View Quote"
+  zh-CN: "查看行情"
+  zh-TW: "檢視行情"

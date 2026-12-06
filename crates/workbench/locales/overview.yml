@@ -1,0 +1,309 @@
+_version: 2
+common.back:
+  en: "Back"
+  zh-CN: "返回"
+  zh-TW: "返回"
+range.month:
+  en: "1M"
+  zh-CN: "1月"
+  zh-TW: "1月"
+range.quarter:
+  en: "3M"
+  zh-CN: "3月"
+  zh-TW: "3月"
+range.half_year:
+  en: "6M"
+  zh-CN: "6月"
+  zh-TW: "6月"
+range.year:
+  en: "1Y"
+  zh-CN: "1年"
+  zh-TW: "1年"
+range.all:
+  en: "All"
+  zh-CN: "全部"
+  zh-TW: "全部"
+overview.no_records:
+  en: "No records yet"
+  zh-CN: "还没有记录"
+  zh-TW: "還沒有記錄"
+overview.attention.record:
+  en: "Time to record"
+  zh-CN: "该记账了"
+  zh-TW: "該記帳了"
+overview.attention.backup_never:
+  en: "Not backed up"
+  zh-CN: "待备份"
+  zh-TW: "待備份"
+overview.attention.backup_days:
+  en: "Not backed up for %{days} days"
+  zh-CN: "%{days} 天未备份"
+  zh-TW: "%{days} 天未備份"
+overview.attention.missing:
+  en: "%{count} missing quotes"
+  zh-CN: "%{count} 项缺行情"
+  zh-TW: "%{count} 項缺行情"
+overview.attention.handle:
+  en: "Resolve"
+  zh-CN: "处理"
+  zh-TW: "處理"
+overview.attention.dismiss:
+  en: "Dismiss"
+  zh-CN: "关闭提醒"
+  zh-TW: "關閉提醒"
+overview.today:
+  en: "Today"
+  zh-CN: "今日"
+  zh-TW: "今日"
+overview.since_last:
+  en: "Since last record"
+  zh-CN: "较上期记录"
+  zh-TW: "較上期記錄"
+overview.dividends:
+  en: "Est. yearly dividends"
+  zh-CN: "预计年股息"
+  zh-TW: "預計年股息"
+overview.dividends.info:
+  en: "Dividends per share over the last 12 months for %{count} stocks × shares in the latest record, converted at the latest rates, before tax."
+  zh-CN: "%{count} 只股票近 12 个月的每股分红 × 最新一期记录的股数，按最新汇率折算，未扣税。"
+  zh-TW: "%{count} 只股票近 12 個月的每股分紅 × 最新一期記錄的股數，按最新匯率折算，未扣稅。"
+overview.dividends.info_missing:
+  en: "Dividends per share over the last 12 months for %{count} stocks × shares in the latest record, converted at the latest rates, before tax. %{missing} more lack exchange rates and are not included."
+  zh-CN: "%{count} 只股票近 12 个月的每股分红 × 最新一期记录的股数，按最新汇率折算，未扣税。另有 %{missing} 只缺汇率，没有计入。"
+  zh-TW: "%{count} 只股票近 12 個月的每股分紅 × 最新一期記錄的股數，按最新匯率折算，未扣稅。另有 %{missing} 只缺匯率，沒有計入。"
+overview.net_worth:
+  en: "Net worth"
+  zh-CN: "净资产"
+  zh-TW: "淨資產"
+overview.net_worth.info:
+  en: "Record %{date} · %{value}\n%{cost_based} valued at cost, %{missing} missing quotes"
+  zh-CN: "记录 %{date} · %{value}\n%{cost_based} 项按成本估值，%{missing} 项缺行情"
+  zh-TW: "記錄 %{date} · %{value}\n%{cost_based} 項按成本估值，%{missing} 項缺行情"
+overview.net_worth.record_value:
+  en: "; using the record-date valuation"
+  zh-CN: "，已采用记录日估值"
+  zh-TW: "，已採用記錄日估值"
+overview.net_worth.stale:
+  en: "Some prices are old: the oldest is from %{days} days ago"
+  zh-CN: "部分价格偏旧：最早的是 %{days} 天前的"
+  zh-TW: "部分價格偏舊：最早的是 %{days} 天前的"
+overview.chart:
+  en: "Net worth by record"
+  zh-CN: "净资产记录走势"
+  zh-TW: "淨資產記錄走勢"
+overview.chart.points:
+  en: "● Records"
+  zh-CN: "● 记录点"
+  zh-TW: "● 記錄點"
+overview.distribution:
+  en: "Allocation"
+  zh-CN: "资产分布"
+  zh-TW: "資產分佈"
+overview.distribution.more:
+  en: "View Allocation →"
+  zh-CN: "查看配置 →"
+  zh-TW: "檢視配置 →"
+overview.movers:
+  en: "Today's movers"
+  zh-CN: "今日涨跌"
+  zh-TW: "今日漲跌"
+overview.movers.empty:
+  en: "No price changes yet"
+  zh-CN: "暂无涨跌数据"
+  zh-TW: "暫無漲跌資料"
+overview.movers.more:
+  en: "View Quotes →"
+  zh-CN: "查看行情 →"
+  zh-TW: "檢視行情 →"
+overview.accounts:
+  en: "Accounts"
+  zh-CN: "账户"
+  zh-TW: "帳戶"
+overview.accounts.more:
+  en: "All Accounts →"
+  zh-CN: "全部账户 →"
+  zh-TW: "全部帳戶 →"
+allocation.dimension.class:
+  en: "Class"
+  zh-CN: "类别"
+  zh-TW: "類別"
+allocation.dimension.region:
+  en: "Region"
+  zh-CN: "地区"
+  zh-TW: "地區"
+allocation.view.overview:
+  en: "Details"
+  zh-CN: "明细"
+  zh-TW: "明細"
+allocation.view.map:
+  en: "Map"
+  zh-CN: "版图"
+  zh-TW: "版圖"
+allocation.info:
+  en: "Only holdings with a positive value are counted; liabilities are excluded. Change is the difference in share from the previous record, in percentage points."
+  zh-CN: "只统计有正估值的持仓，负债不计入。变化为相对上一期记录的占比差（百分点）。"
+  zh-TW: "只統計有正估值的持倉，負債不計入。變化為相對上一期記錄的佔比差（百分點）。"
+allocation.empty:
+  en: "No assets to count yet"
+  zh-CN: "还没有可统计的资产"
+  zh-TW: "還沒有可統計的資產"
+allocation.donut:
+  en: "Allocation donut chart"
+  zh-CN: "资产配置环形图"
+  zh-TW: "資產配置環形圖"
+allocation.total_assets:
+  en: "Total assets"
+  zh-CN: "总资产"
+  zh-TW: "總資產"
+allocation.column.group:
+  en: "Group"
+  zh-CN: "分组"
+  zh-TW: "分組"
+allocation.column.share:
+  en: "Share"
+  zh-CN: "占比"
+  zh-TW: "佔比"
+allocation.column.amount:
+  en: "Amount"
+  zh-CN: "金额"
+  zh-TW: "金額"
+allocation.column.change:
+  en: "Change"
+  zh-CN: "较上期"
+  zh-TW: "較上期"
+allocation.history:
+  en: "Share over time"
+  zh-CN: "占比走势"
+  zh-TW: "佔比走勢"
+allocation.history.recent:
+  en: "Last %{count} records"
+  zh-CN: "最近 %{count} 期"
+  zh-TW: "最近 %{count} 期"
+allocation.concentration:
+  en: "Account concentration"
+  zh-CN: "账户集中度"
+  zh-TW: "帳戶集中度"
+allocation.concentration.top1:
+  en: "Largest account"
+  zh-CN: "最大账户"
+  zh-TW: "最大帳戶"
+allocation.concentration.top3:
+  en: "Top 3 accounts"
+  zh-CN: "前三账户"
+  zh-TW: "前三帳戶"
+allocation.concentration.effective:
+  en: "Effective accounts"
+  zh-CN: "等效账户数"
+  zh-TW: "等效帳戶數"
+allocation.concentration.funded:
+  en: "Funded accounts"
+  zh-CN: "有余额账户"
+  zh-TW: "有餘額帳戶"
+allocation.concentration.info:
+  en: "Effective accounts = 1 / sum of squared account shares: the closer to the number of accounts, the more spread out the money is. Account concentration says nothing about how diversified the underlying assets are."
+  zh-CN: "等效账户数 = 1 / 各账户占比平方和：越接近账户总数，资金越分散。账户集中度不代表底层资产的分散程度。"
+  zh-TW: "等效帳戶數 = 1 / 各帳戶佔比平方和：越接近帳戶總數，資金越分散。帳戶集中度不代表底層資產的分散程度。"
+allocation.map.account:
+  en: "%{account} · Holdings · %{amount}"
+  zh-CN: "%{account} · 持仓构成 · %{amount}"
+  zh-TW: "%{account} · 持倉構成 · %{amount}"
+allocation.map.hint:
+  en: "Colors show groups. Click an account with several holdings to see them."
+  zh-CN: "颜色代表分组，点击有多个持仓的账户查看持仓"
+  zh-TW: "顏色代表分組，點選有多個持倉的帳戶檢視持倉"
+calendar.weekday.mon:
+  en: "Mon"
+  zh-CN: "一"
+  zh-TW: "一"
+calendar.weekday.tue:
+  en: "Tue"
+  zh-CN: "二"
+  zh-TW: "二"
+calendar.weekday.wed:
+  en: "Wed"
+  zh-CN: "三"
+  zh-TW: "三"
+calendar.weekday.thu:
+  en: "Thu"
+  zh-CN: "四"
+  zh-TW: "四"
+calendar.weekday.fri:
+  en: "Fri"
+  zh-CN: "五"
+  zh-TW: "五"
+calendar.weekday.sat:
+  en: "Sat"
+  zh-CN: "六"
+  zh-TW: "六"
+calendar.weekday.sun:
+  en: "Sun"
+  zh-CN: "日"
+  zh-TW: "日"
+calendar.info:
+  en: "Each day's price change of stocks, crypto and gold times the quantity held that day, converted at that day's rate. Quantities come from the latest record before that day. Deposits, withdrawals, cash, term-deposit interest and funds are not included. Today's figure matches \"Today\" on the overview."
+  zh-CN: "股票、加密货币和黄金每天的价格涨跌乘以当天持有的数量，按当天汇率折成计价货币。持有数量取那天之前最近一期记录。不含存取款、现金、定期利息和基金。今天的数字和总览的「今日盈亏」一致。"
+  zh-TW: "股票、加密貨幣和黃金每天的價格漲跌乘以當天持有的數量，按當天匯率折成計價貨幣。持有數量取那天之前最近一期記錄。不含存取款、現金、定期利息和基金。今天的數字和總覽的「今日盈虧」一致。"
+calendar.view.month:
+  en: "Month"
+  zh-CN: "月"
+  zh-TW: "月"
+calendar.view.month.tooltip:
+  en: "Each day of a month"
+  zh-CN: "按月看每天"
+  zh-TW: "按月看每天"
+calendar.view.year:
+  en: "Year"
+  zh-CN: "年"
+  zh-TW: "年"
+calendar.view.year.tooltip:
+  en: "Calendars of every year"
+  zh-CN: "查看历年收益日历"
+  zh-TW: "檢視歷年收益日曆"
+calendar.previous_month:
+  en: "Previous Month"
+  zh-CN: "上一月"
+  zh-TW: "上一月"
+calendar.next_month:
+  en: "Next Month"
+  zh-CN: "下一月"
+  zh-TW: "下一月"
+calendar.month_title:
+  en: "%{month}/%{year}"
+  zh-CN: "%{year} 年 %{month} 月"
+  zh-TW: "%{year} 年 %{month} 月"
+calendar.empty:
+  en: "The calendar is empty: there are no stock, crypto or gold holdings, or their quotes have not been fetched yet."
+  zh-CN: "没有股票、加密货币或黄金持仓，或者还没取到它们的行情，日历是空的。"
+  zh-TW: "沒有股票、加密貨幣或黃金持倉，或者還沒取到它們的行情，日曆是空的。"
+calendar.month_total:
+  en: "Month total"
+  zh-CN: "本月合计"
+  zh-TW: "本月合計"
+calendar.title:
+  en: "Profit calendar"
+  zh-CN: "收益日历"
+  zh-TW: "收益日曆"
+calendar.year.month_label:
+  en: "%{month}/%{year}, %{amount}, view calendar"
+  zh-CN: "%{year} 年 %{month} 月，%{amount}，查看日历"
+  zh-TW: "%{year} 年 %{month} 月，%{amount}，檢視日曆"
+calendar.year.month:
+  en: "Month %{month}"
+  zh-CN: "%{month} 月"
+  zh-TW: "%{month} 月"
+calendar.year.title:
+  en: "%{year}"
+  zh-CN: "%{year} 年"
+  zh-TW: "%{year} 年"
+calendar.year_total:
+  en: "Year total"
+  zh-CN: "年内合计"
+  zh-TW: "年內合計"
+calendar.day_counts:
+  en: "%{up} up days · %{down} down days"
+  zh-CN: "涨 %{up} 天 · 跌 %{down} 天"
+  zh-TW: "漲 %{up} 天 · 跌 %{down} 天"
+calendar.today:
+  en: "%{day} Today"
+  zh-CN: "%{day} 今天"
+  zh-TW: "%{day} 今天"

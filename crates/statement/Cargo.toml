@@ -1,0 +1,10 @@
+[package]
+name = "statement"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+rust-i18n = "4.2"
+krilla = { version = "0.8", features = ["simple-text"] }
+fontdb = "0.23"
+ttf-parser = "0.25"

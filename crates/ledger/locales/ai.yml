@@ -1,0 +1,97 @@
+_version: 2
+ai.existing_accounts:
+  en: "[Existing accounts]"
+  zh-CN: "【已有账户】"
+  zh-TW: "【已有帳戶】"
+ai.previous:
+  en: "[Previous record]"
+  zh-CN: "【上一期】"
+  zh-TW: "【上一期】"
+ai.previous_date:
+  en: "Date %{date}. One holding per line:"
+  zh-CN: "日期 %{date}。每行一项持仓："
+  zh-TW: "日期 %{date}。每行一項持倉："
+ai.no_previous:
+  en: "(none yet)"
+  zh-CN: "（还没有）"
+  zh-TW: "（還沒有）"
+ai.source:
+  en: "[Source text]"
+  zh-CN: "【原文】"
+  zh-TW: "【原文】"
+ai.paste_below:
+  en: "(Paste your asset text below this line, then send)"
+  zh-CN: "（请把你整理好的资产文本粘贴在这一行下面，然后发送）"
+  zh-TW: "（請把你整理好的資產文字貼上在這一行下面，然後傳送）"
+ai.no_json:
+  en: "No JSON found in the reply. Ask the AI to output only a JSON object"
+  zh-CN: "回复里没有找到 JSON。请让 AI 只输出 JSON 对象"
+  zh-TW: "回覆裡沒有找到 JSON。請讓 AI 只輸出 JSON 物件"
+ai.unknown_kind:
+  en: "Unknown account type “%{kind}”"
+  zh-CN: "未知的账户类型「%{kind}」"
+  zh-TW: "未知的帳戶型別「%{kind}」"
+ai.unknown_region:
+  en: "Unknown region “%{code}”"
+  zh-CN: "未知的地区「%{code}」"
+  zh-TW: "未知的地區「%{code}」"
+ai.empty_name:
+  en: "The account name cannot be empty"
+  zh-CN: "账户名不能为空"
+  zh-TW: "帳戶名不能為空"
+ai.account_exists:
+  en: "The account “%{name}” already exists"
+  zh-CN: "账户「%{name}」已经存在"
+  zh-TW: "帳戶「%{name}」已經存在"
+ai.no_account:
+  en: "There is no account “%{name}”. Use an existing account name, or put it in new_accounts"
+  zh-CN: "没有账户「%{name}」。请用已有账户名，或放进 new_accounts"
+  zh-TW: "沒有帳戶「%{name}」。請用已有帳戶名，或放進 new_accounts"
+ai.nothing_to_carry:
+  en: "The record before %{date} has no holdings in “%{account}” to carry over"
+  zh-CN: "%{date} 之前的那一期没有账户「%{account}」的持仓，无法沿用"
+  zh-TW: "%{date} 之前的那一期沒有帳戶「%{account}」的持倉，無法沿用"
+ai.holding_or_unchanged:
+  en: "Write either holding or unchanged: true, not both"
+  zh-CN: "要么写 holding，要么写 unchanged: true，二选一"
+  zh-TW: "要麼寫 holding，要麼寫 unchanged: true，二選一"
+ai.holding_not_object:
+  en: "holding must be an object"
+  zh-CN: "holding 应为对象"
+  zh-TW: "holding 應為物件"
+ai.two_costs:
+  en: "Write only one of unit_cost and total_cost"
+  zh-CN: "unit_cost 和 total_cost 只能写一个"
+  zh-TW: "unit_cost 和 total_cost 只能寫一個"
+ai.crypto_field_string:
+  en: "The cryptocurrency %{field} must be a string"
+  zh-CN: "加密货币的 %{field} 要写成字符串"
+  zh-TW: "加密貨幣的 %{field} 要寫成字串"
+ai.not_number:
+  en: "%{field} is not a valid number"
+  zh-CN: "%{field} 不是有效的数字"
+  zh-TW: "%{field} 不是有效的數字"
+ai.unit_cost_negative:
+  en: "The cost per coin cannot be negative"
+  zh-CN: "每枚成本价不能为负数"
+  zh-TW: "每枚成本價不能為負數"
+ai.total_cost_too_large:
+  en: "The cryptocurrency total cost is out of range"
+  zh-CN: "加密货币总成本超出可记录范围"
+  zh-TW: "加密貨幣總成本超出可記錄範圍"
+ai.fund_field_string:
+  en: "The fund %{field} must be a string"
+  zh-CN: "基金的%{field}要写成字符串"
+  zh-TW: "基金的%{field}要寫成字串"
+ai.fund_missing_units:
+  en: "The fund is missing units"
+  zh-CN: "基金缺少 units"
+  zh-TW: "基金缺少 units"
+ai.stock_missing:
+  en: "The stock is missing %{field} (as a string)"
+  zh-CN: "股票缺少 %{field}（要写成字符串）"
+  zh-TW: "股票缺少 %{field}（要寫成字串）"
+ai.stock_missing_symbol:
+  en: "The stock is missing symbol"
+  zh-CN: "股票缺少 symbol"
+  zh-TW: "股票缺少 symbol"

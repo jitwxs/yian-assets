@@ -1,0 +1,49 @@
+_version: 2
+unclassified:
+  en: "Unclassified"
+  zh-CN: "未分类"
+  zh-TW: "未分類"
+unknown:
+  en: "Unknown"
+  zh-CN: "未知"
+  zh-TW: "未知"
+gold:
+  en: "Gold"
+  zh-CN: "黄金"
+  zh-TW: "黃金"
+dimension.category:
+  en: "Category"
+  zh-CN: "大类"
+  zh-TW: "大類"
+dimension.kind:
+  en: "Type"
+  zh-CN: "类型"
+  zh-TW: "型別"
+dimension.region:
+  en: "Region"
+  zh-CN: "地区"
+  zh-TW: "地區"
+dimension.asset:
+  en: "Asset"
+  zh-CN: "资产"
+  zh-TW: "資產"
+dimension.currency:
+  en: "Currency"
+  zh-CN: "币种"
+  zh-TW: "幣種"
+asset.fiat:
+  en: "Cash"
+  zh-CN: "法币"
+  zh-TW: "法幣"
+asset.securities:
+  en: "Securities"
+  zh-CN: "证券"
+  zh-TW: "證券"
+asset.fund:
+  en: "Funds"
+  zh-CN: "基金"
+  zh-TW: "基金"
+asset.crypto:
+  en: "Crypto"
+  zh-CN: "加密货币"
+  zh-TW: "加密貨幣"

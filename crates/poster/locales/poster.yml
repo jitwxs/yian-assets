@@ -1,0 +1,29 @@
+_version: 2
+poster.title:
+  en: "Net worth change"
+  zh-CN: "资产变化"
+  zh-TW: "資產變化"
+poster.max_drawdown:
+  en: "Max drawdown"
+  zh-CN: "最大回撤"
+  zh-TW: "最大回撤"
+poster.gold:
+  en: "Gold, same period"
+  zh-CN: "同期黄金"
+  zh-TW: "同期黃金"
+poster.versus_gold:
+  en: "Versus gold"
+  zh-CN: "相对黄金"
+  zh-TW: "相對黃金"
+poster.points:
+  en: "%{value} pts"
+  zh-CN: "%{value} 个百分点"
+  zh-TW: "%{value} 個百分點"
+poster.footer:
+  en: "Yian · Personal asset ledger"
+  zh-CN: "易安 · 个人资产账本"
+  zh-TW: "易安 · 個人資產帳本"
+poster.canvas_failed:
+  en: "Cannot create the canvas"
+  zh-CN: "无法创建画布"
+  zh-TW: "無法建立畫布"

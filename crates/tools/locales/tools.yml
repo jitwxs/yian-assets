@@ -1,0 +1,277 @@
+_version: 2
+data.not_object:
+  en: "tools must be an object"
+  zh-CN: "tools 必须是对象"
+  zh-TW: "tools 必須是物件"
+data.not_array:
+  en: "tools.%{key} must be an array"
+  zh-CN: "tools.%{key} 必须是数组"
+  zh-TW: "tools.%{key} 必須是陣列"
+data.plan_error:
+  en: "Savings plan “%{name}”: %{error}"
+  zh-CN: "攒钱「%{name}」：%{error}"
+  zh-TW: "攢錢「%{name}」：%{error}"
+data.item_error:
+  en: "Item “%{name}”: %{error}"
+  zh-CN: "物品「%{name}」：%{error}"
+  zh-TW: "物品「%{name}」：%{error}"
+data.subscription_error:
+  en: "Subscription “%{name}”: %{error}"
+  zh-CN: "订阅「%{name}」：%{error}"
+  zh-TW: "訂閱「%{name}」：%{error}"
+data.subscription_card:
+  en: "The credit card used by subscription “%{name}” does not exist"
+  zh-CN: "订阅「%{name}」引用的信用卡不存在"
+  zh-TW: "訂閱「%{name}」引用的信用卡不存在"
+data.liability_error:
+  en: "Liability “%{name}”: %{error}"
+  zh-CN: "负债「%{name}」：%{error}"
+  zh-TW: "負債「%{name}」：%{error}"
+field.too_large:
+  en: "%{what} is out of range (at most one trillion in absolute value)"
+  zh-CN: "%{what}超出可记录范围（绝对值最多一万亿）"
+  zh-TW: "%{what}超出可記錄範圍（絕對值最多一萬億）"
+field.price:
+  en: "Price"
+  zh-CN: "价格"
+  zh-TW: "價格"
+field.quantity:
+  en: "Quantity"
+  zh-CN: "数量"
+  zh-TW: "數量"
+field.sale_price:
+  en: "Sale price"
+  zh-CN: "卖出价"
+  zh-TW: "賣出價"
+field.limit:
+  en: "Credit limit"
+  zh-CN: "额度"
+  zh-TW: "額度"
+field.bill_amount:
+  en: "Bill amount"
+  zh-CN: "账单金额"
+  zh-TW: "帳單金額"
+field.minimum_payment:
+  en: "Minimum payment"
+  zh-CN: "最低还款"
+  zh-TW: "最低還款"
+field.payment_amount:
+  en: "Payment amount"
+  zh-CN: "还款金额"
+  zh-TW: "還款金額"
+field.period_amount:
+  en: "Amount per period"
+  zh-CN: "每期金额"
+  zh-TW: "每期金額"
+field.deposit:
+  en: "Deposit"
+  zh-CN: "押金"
+  zh-TW: "押金"
+field.principal:
+  en: "Principal"
+  zh-CN: "本金"
+  zh-TW: "本金"
+field.goal:
+  en: "Goal amount"
+  zh-CN: "目标金额"
+  zh-TW: "目標金額"
+item.name_required:
+  en: "Enter the item name"
+  zh-CN: "请填写物品名称"
+  zh-TW: "請填寫物品名稱"
+item.purchase_required:
+  en: "Add at least one purchase"
+  zh-CN: "至少要有一条购买记录"
+  zh-TW: "至少要有一條購買記錄"
+item.price_negative:
+  en: "The price cannot be negative"
+  zh-CN: "价格不能为负数"
+  zh-TW: "價格不能為負數"
+item.quantity_positive:
+  en: "The quantity must be greater than 0"
+  zh-CN: "数量必须大于 0"
+  zh-TW: "數量必須大於 0"
+item.sale_price_negative:
+  en: "The sale price cannot be negative"
+  zh-CN: "卖出价不能为负数"
+  zh-TW: "賣出價不能為負數"
+item.sold_before_bought:
+  en: "The sale date cannot be before the purchase date"
+  zh-CN: "卖出日不能早于购买日"
+  zh-TW: "賣出日不能早於購買日"
+item.ended_before_bought:
+  en: "The end date cannot be before the purchase date"
+  zh-CN: "结束日不能早于购买日"
+  zh-TW: "結束日不能早於購買日"
+card.name_required:
+  en: "Enter the card name"
+  zh-CN: "请填写卡片名称"
+  zh-TW: "請填寫卡片名稱"
+card.limit_negative:
+  en: "The credit limit cannot be negative"
+  zh-CN: "额度不能为负数"
+  zh-TW: "額度不能為負數"
+card.statement_day:
+  en: "The statement day must be between 1 and 31"
+  zh-CN: "账单日要在 1 到 31 之间"
+  zh-TW: "帳單日要在 1 到 31 之間"
+card.due_day:
+  en: "The due day must be between 1 and 31"
+  zh-CN: "还款日要在 1 到 31 之间"
+  zh-TW: "還款日要在 1 到 31 之間"
+card.due_after:
+  en: "Days after the statement must be between 1 and 60"
+  zh-CN: "账单日后的天数要在 1 到 60 之间"
+  zh-TW: "帳單日後的天數要在 1 到 60 之間"
+cycle.monthly:
+  en: "Monthly"
+  zh-CN: "月付"
+  zh-TW: "月付"
+cycle.quarterly:
+  en: "Quarterly"
+  zh-CN: "季付"
+  zh-TW: "季付"
+cycle.half_yearly:
+  en: "Every 6 months"
+  zh-CN: "半年付"
+  zh-TW: "半年付"
+cycle.yearly:
+  en: "Yearly"
+  zh-CN: "年付"
+  zh-TW: "年付"
+liability.name_required:
+  en: "Enter a name"
+  zh-CN: "请填写名称"
+  zh-TW: "請填寫名稱"
+liability.amount_positive:
+  en: "The amount per period must be greater than 0"
+  zh-CN: "每期金额必须大于 0"
+  zh-TW: "每期金額必須大於 0"
+rent.pay_day:
+  en: "The payment day must be between 1 and 31"
+  zh-CN: "付款日要在 1 到 31 之间"
+  zh-TW: "付款日要在 1 到 31 之間"
+rent.end_before_start:
+  en: "The lease end cannot be before its start"
+  zh-CN: "租约结束日不能早于开始日"
+  zh-TW: "租約結束日不能早於開始日"
+rent.deposit_negative:
+  en: "The deposit cannot be negative"
+  zh-CN: "押金不能为负数"
+  zh-TW: "押金不能為負數"
+loan.mortgage:
+  en: "Mortgage"
+  zh-CN: "房贷"
+  zh-TW: "房貸"
+loan.car:
+  en: "Car loan"
+  zh-CN: "车贷"
+  zh-TW: "車貸"
+loan.other:
+  en: "Other loan"
+  zh-CN: "其他贷款"
+  zh-TW: "其他貸款"
+repayment.equal_installment:
+  en: "Equal installments"
+  zh-CN: "等额本息"
+  zh-TW: "等額本息"
+repayment.equal_principal:
+  en: "Equal principal"
+  zh-CN: "等额本金"
+  zh-TW: "等額本金"
+loan.principal_positive:
+  en: "The principal must be greater than 0"
+  zh-CN: "本金必须大于 0"
+  zh-TW: "本金必須大於 0"
+loan.rate_range:
+  en: "The annual rate must be between 0 and 100"
+  zh-CN: "年利率要在 0 到 100 之间"
+  zh-TW: "年利率要在 0 到 100 之間"
+loan.months_range:
+  en: "The number of months must be between 1 and 600"
+  zh-CN: "期数要在 1 到 600 之间"
+  zh-TW: "期數要在 1 到 600 之間"
+notice.title.term:
+  en: "%{name} matures"
+  zh-CN: "%{name} 到期"
+  zh-TW: "%{name} 到期"
+notice.title.card:
+  en: "%{name} payment"
+  zh-CN: "%{name} 还款"
+  zh-TW: "%{name} 還款"
+notice.title.rent:
+  en: "%{name} rent"
+  zh-CN: "%{name} 房租"
+  zh-TW: "%{name} 房租"
+notice.title.loan:
+  en: "%{name} payment"
+  zh-CN: "%{name} 月供"
+  zh-TW: "%{name} 月供"
+notice.title.lease_end:
+  en: "%{name} lease ends"
+  zh-CN: "%{name} 租约到期"
+  zh-TW: "%{name} 租約到期"
+notice.title.renewal:
+  en: "%{name} renews"
+  zh-CN: "%{name} 续费"
+  zh-TW: "%{name} 續費"
+notice.title.sub_expiry:
+  en: "%{name} ends"
+  zh-CN: "%{name} 到期"
+  zh-TW: "%{name} 到期"
+notice.title.warranty:
+  en: "%{name} warranty ends"
+  zh-CN: "%{name} 保修到期"
+  zh-TW: "%{name} 保修到期"
+notice.title.plan:
+  en: "%{name} deadline"
+  zh-CN: "%{name} 截止"
+  zh-TW: "%{name} 截止"
+plan.name_required:
+  en: "Enter the plan name"
+  zh-CN: "请填写计划名称"
+  zh-TW: "請填寫計劃名稱"
+plan.end_after_start:
+  en: "The end date must be after the start date"
+  zh-CN: "结束日要晚于起始日"
+  zh-TW: "結束日要晚於起始日"
+plan.goal_positive:
+  en: "The goal must be greater than 0"
+  zh-CN: "目标金额必须大于 0"
+  zh-TW: "目標金額必須大於 0"
+plan.account_required:
+  en: "Choose at least one account"
+  zh-CN: "请至少选一个账户"
+  zh-TW: "請至少選一個帳戶"
+platform.web:
+  en: "Website"
+  zh-CN: "官网"
+  zh-TW: "官網"
+platform.wechat:
+  en: "WeChat"
+  zh-CN: "微信"
+  zh-TW: "微信"
+platform.alipay:
+  en: "Alipay"
+  zh-CN: "支付宝"
+  zh-TW: "支付寶"
+subscription.name_required:
+  en: "Enter the subscription name"
+  zh-CN: "请填写订阅名称"
+  zh-TW: "請填寫訂閱名稱"
+subscription.platform_required:
+  en: "Enter the platform name"
+  zh-CN: "请填写平台名称"
+  zh-TW: "請填寫平臺名稱"
+subscription.end_before_start:
+  en: "The end date cannot be before the first charge"
+  zh-CN: "到期日不能早于首次扣费日"
+  zh-TW: "到期日不能早於首次扣費日"
+subscription.end_required:
+  en: "Without auto-renewal, an end date is required"
+  zh-CN: "不自动续费时要有到期日"
+  zh-TW: "不自動續費時要有到期日"
+labelled:
+  en: "%{label}: %{text}"
+  zh-CN: "%{label}：%{text}"
+  zh-TW: "%{label}：%{text}"

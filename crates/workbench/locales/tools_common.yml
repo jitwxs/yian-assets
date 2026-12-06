@@ -1,0 +1,213 @@
+_version: 2
+common.pick_date:
+  en: "Pick a date"
+  zh-CN: "选择日期"
+  zh-TW: "選擇日期"
+tools.unreadable:
+  en: "%{count} entries could not be read and were skipped."
+  zh-CN: "有 %{count} 条数据无法读取，已跳过。"
+  zh-TW: "有 %{count} 條資料無法讀取，已跳過。"
+tools.archived:
+  en: "%{count} entries in an old format were not migrated; they are kept as they were in the tool_item_archive table of the local database."
+  zh-CN: "有 %{count} 条旧版本格式的数据没有迁移，已原样保留在本机数据库的 tool_item_archive 表里。"
+  zh-TW: "有 %{count} 條舊版本格式的資料沒有遷移，已原樣保留在本機資料庫的 tool_item_archive 表裡。"
+tools.currency:
+  en: "Currency"
+  zh-CN: "币种"
+  zh-TW: "幣種"
+tools.optional:
+  en: "Optional"
+  zh-CN: "可不填"
+  zh-TW: "可不填"
+tools.delete_description:
+  en: "This cannot be undone."
+  zh-CN: "删除后无法恢复。"
+  zh-TW: "刪除後無法恢復。"
+form.required:
+  en: "Enter the %{field}"
+  zh-CN: "请填写%{field}"
+  zh-TW: "請填寫%{field}"
+form.not_number:
+  en: "%{field} is not a valid number"
+  zh-CN: "%{field}不是有效的数字"
+  zh-TW: "%{field}不是有效的數字"
+form.bad_date:
+  en: "Write %{field} like 2026-12-05"
+  zh-CN: "%{field}要写成 2026-12-05 这样"
+  zh-TW: "%{field}要寫成 2026-12-05 這樣"
+form.bad_day:
+  en: "%{field} must be between 1 and 31"
+  zh-CN: "%{field}要在 1 到 31 之间"
+  zh-TW: "%{field}要在 1 到 31 之間"
+items.search:
+  en: "Search items"
+  zh-CN: "搜索物品"
+  zh-TW: "搜尋物品"
+subscriptions.search:
+  en: "Search subscriptions"
+  zh-CN: "搜索订阅"
+  zh-TW: "搜尋訂閱"
+savings.account_count:
+  en: "%{count} accounts"
+  zh-CN: "%{count} 个账户"
+  zh-TW: "%{count} 個帳戶"
+savings.name_placeholder:
+  en: "For example, a car down payment"
+  zh-CN: "例如：买车首付"
+  zh-TW: "例如：買車首付"
+savings.start:
+  en: "Start date"
+  zh-CN: "起始日"
+  zh-TW: "起始日"
+savings.end:
+  en: "End date"
+  zh-CN: "结束日"
+  zh-TW: "結束日"
+savings.goal_kind:
+  en: "Goal type"
+  zh-CN: "目标类型"
+  zh-TW: "目標型別"
+savings.goal.increase:
+  en: "Save"
+  zh-CN: "攒下"
+  zh-TW: "攢下"
+savings.goal.reach:
+  en: "Reach"
+  zh-CN: "达到"
+  zh-TW: "達到"
+savings.goal_amount:
+  en: "Goal amount"
+  zh-CN: "目标金额"
+  zh-TW: "目標金額"
+savings.goal_hint:
+  en: "Save: grow by this much over the period. Reach: end with this balance"
+  zh-CN: "攒下：期间净增加这么多；达到：结束时余额达到这么多"
+  zh-TW: "攢下：期間淨增加這麼多；達到：結束時餘額達到這麼多"
+savings.scope:
+  en: "Scope"
+  zh-CN: "范围"
+  zh-TW: "範圍"
+savings.scope.accounts:
+  en: "Chosen accounts"
+  zh-CN: "选定账户"
+  zh-TW: "選定帳戶"
+savings.preview.no_records:
+  en: "The ledger has no records yet; tracking starts once it has one"
+  zh-CN: "账本里还没有记录，保存后会在有记录时开始计算"
+  zh-TW: "帳本里還沒有記錄，儲存後會在有記錄時開始計算"
+savings.preview.start:
+  en: "Starting value from the %{date} record: %{amount}"
+  zh-CN: "期初取自 %{date} 记录：%{amount}"
+  zh-TW: "期初取自 %{date} 記錄：%{amount}"
+savings.preview.after_start:
+  en: " (the first record after the start date)"
+  zh-CN: "（起始日之后最近一期）"
+  zh-TW: "（起始日之後最近一期）"
+savings.preview.above_goal:
+  en: "; the starting value is already above the goal"
+  zh-CN: "；期初已高于目标"
+  zh-TW: "；期初已高於目標"
+savings.edit:
+  en: "Edit plan"
+  zh-CN: "编辑计划"
+  zh-TW: "編輯計劃"
+savings.new:
+  en: "New plan"
+  zh-CN: "新建计划"
+  zh-TW: "新建計劃"
+savings.empty.title:
+  en: "No savings plans yet"
+  zh-CN: "还没有攒钱计划"
+  zh-TW: "還沒有攢錢計劃"
+savings.empty.description:
+  en: "Set a goal and track progress from your ledger records"
+  zh-CN: "设定一个目标，按账本记录跟踪进度"
+  zh-TW: "設定一個目標，按帳本記錄跟蹤進度"
+savings.finished:
+  en: "Ended (%{count})"
+  zh-CN: "已结束 (%{count})"
+  zh-TW: "已結束 (%{count})"
+savings.actions:
+  en: "Plan actions"
+  zh-CN: "计划操作"
+  zh-TW: "計劃操作"
+savings.delete_title:
+  en: "Delete the plan “%{name}”?"
+  zh-CN: "删除计划「%{name}」？"
+  zh-TW: "刪除計劃「%{name}」？"
+savings.no_data:
+  en: "No data"
+  zh-CN: "缺数据"
+  zh-TW: "缺資料"
+savings.needs_record:
+  en: "Needs at least one record"
+  zh-CN: "需要至少一期记录"
+  zh-TW: "需要至少一期記錄"
+savings.add_record:
+  en: "Add record"
+  zh-CN: "新增记录"
+  zh-TW: "新增記錄"
+savings.on_track:
+  en: "On track"
+  zh-CN: "与计划持平"
+  zh-TW: "與計劃持平"
+savings.ahead_by:
+  en: "%{amount} ahead of plan"
+  zh-CN: "领先计划 %{amount}"
+  zh-TW: "領先計劃 %{amount}"
+savings.behind_by:
+  en: "%{amount} behind plan"
+  zh-CN: "落后计划 %{amount}"
+  zh-TW: "落後計劃 %{amount}"
+savings.progress:
+  en: "Progress %{percent}%"
+  zh-CN: "进度 %{percent}%"
+  zh-TW: "進度 %{percent}%"
+savings.saved_of:
+  en: "Saved %{saved} of %{needed}"
+  zh-CN: "已攒 %{saved} / %{needed}"
+  zh-TW: "已攢 %{saved} / %{needed}"
+savings.per_month_left:
+  en: "%{amount} a month · %{months} months left"
+  zh-CN: "每月还需 %{amount} · 剩 %{months} 月"
+  zh-TW: "每月還需 %{amount} · 剩 %{months} 月"
+savings.detail:
+  en: "Details: %{name}"
+  zh-CN: "详情：%{name}"
+  zh-TW: "詳情：%{name}"
+savings.missing_account:
+  en: "Account “%{name}” is no longer in the ledger and counts as 0"
+  zh-CN: "账户「%{name}」已不在账本中，按 0 计"
+  zh-TW: "帳戶「%{name}」已不在帳本中，按 0 計"
+savings.start_current:
+  en: "Start %{start} (from the %{start_date} record) · Now %{current} (as of the %{current_date} record)"
+  zh-CN: "期初 %{start}（取自 %{start_date} 记录） · 当前 %{current}（截至 %{current_date} 记录）"
+  zh-TW: "期初 %{start}（取自 %{start_date} 記錄） · 當前 %{current}（截至 %{current_date} 記錄）"
+savings.missing_quotes:
+  en: "ⓘ %{count} holdings in this record lack quotes; the amount may be low"
+  zh-CN: "ⓘ 该期 %{count} 项缺行情，金额可能偏低"
+  zh-TW: "ⓘ 該期 %{count} 項缺行情，金額可能偏低"
+savings.stale:
+  en: "The latest record is over 30 days old"
+  zh-CN: "最新一期记录已超过 30 天"
+  zh-TW: "最新一期記錄已超過 30 天"
+savings.update_record:
+  en: "Add a record to update progress"
+  zh-CN: "新建记录以更新进度"
+  zh-TW: "新建記錄以更新進度"
+savings.needed:
+  en: "To save"
+  zh-CN: "需攒"
+  zh-TW: "需攢"
+savings.behind:
+  en: "Behind"
+  zh-CN: "落后"
+  zh-TW: "落後"
+savings.ahead:
+  en: "Ahead"
+  zh-CN: "领先"
+  zh-TW: "領先"
+savings.per_month:
+  en: "Needed per month"
+  zh-CN: "每月还需"
+  zh-TW: "每月還需"

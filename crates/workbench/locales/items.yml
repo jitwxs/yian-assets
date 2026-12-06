@@ -1,0 +1,217 @@
+_version: 2
+items.name_placeholder:
+  en: "For example, MacBook Pro 14"
+  zh-CN: "例如：MacBook Pro 14"
+  zh-TW: "例如：MacBook Pro 14"
+items.price_total:
+  en: "Price (total this time)"
+  zh-CN: "价格（这次总价）"
+  zh-TW: "價格（這次總價）"
+items.price:
+  en: "Price"
+  zh-CN: "价格"
+  zh-TW: "價格"
+items.bought_on:
+  en: "Bought on"
+  zh-CN: "购买日"
+  zh-TW: "購買日"
+items.warranty_until:
+  en: "Warranty until"
+  zh-CN: "保修到期"
+  zh-TW: "保修到期"
+items.edit:
+  en: "Edit item"
+  zh-CN: "编辑物品"
+  zh-TW: "編輯物品"
+items.add:
+  en: "Add item"
+  zh-CN: "添加物品"
+  zh-TW: "新增物品"
+items.repurchase_title:
+  en: "Buy “%{name}” again"
+  zh-CN: "再买一次「%{name}」"
+  zh-TW: "再買一次「%{name}」"
+items.sold_on:
+  en: "Sold on"
+  zh-CN: "卖出日"
+  zh-TW: "賣出日"
+items.sale_price:
+  en: "Sale price"
+  zh-CN: "回收价"
+  zh-TW: "回收價"
+items.sell_title:
+  en: "Sell “%{name}”"
+  zh-CN: "卖出「%{name}」"
+  zh-TW: "賣出「%{name}」"
+items.sell:
+  en: "Sell"
+  zh-CN: "卖出"
+  zh-TW: "賣出"
+items.used_up_on:
+  en: "Used up on"
+  zh-CN: "用完日"
+  zh-TW: "用完日"
+items.finish_title:
+  en: "“%{name}” is used up"
+  zh-CN: "「%{name}」用完了"
+  zh-TW: "「%{name}」用完了"
+items.empty.title:
+  en: "No items yet"
+  zh-CN: "还没有物品"
+  zh-TW: "還沒有物品"
+items.empty.description:
+  en: "Note what you buy to see the daily cost and how often you restock"
+  zh-CN: "记下买过的东西，看每天花多少、多久补一次"
+  zh-TW: "記下買過的東西，看每天花多少、多久補一次"
+items.in_hand:
+  en: "Items on hand"
+  zh-CN: "在手物品"
+  zh-TW: "在手物品"
+items.spent:
+  en: "Total spent"
+  zh-CN: "购入总价"
+  zh-TW: "購入總價"
+items.per_day_total:
+  en: "Total daily cost"
+  zh-CN: "日均成本合计"
+  zh-TW: "日均成本合計"
+items.per_day:
+  en: "%{amount} / day"
+  zh-CN: "%{amount} / 天"
+  zh-TW: "%{amount} / 天"
+items.filter.all:
+  en: "All"
+  zh-CN: "全部"
+  zh-TW: "全部"
+items.sort.recent:
+  en: "Recently bought"
+  zh-CN: "最近购买"
+  zh-TW: "最近購買"
+items.count_total:
+  en: "%{count} items · %{amount}"
+  zh-CN: "%{count} 件 · %{amount}"
+  zh-TW: "%{count} 件 · %{amount}"
+items.no_match:
+  en: "No items match"
+  zh-CN: "没有符合条件的物品"
+  zh-TW: "沒有符合條件的物品"
+items.repurchased:
+  en: "Bought again %{count} times"
+  zh-CN: "复购 %{count} 次"
+  zh-TW: "復購 %{count} 次"
+items.warranty_short:
+  en: "Warranty %{date}"
+  zh-CN: "保修 %{date}"
+  zh-TW: "保修 %{date}"
+items.repurchase:
+  en: "Buy again"
+  zh-CN: "再买一次"
+  zh-TW: "再買一次"
+items.mark_idle:
+  en: "Mark idle"
+  zh-CN: "标记闲置"
+  zh-TW: "標記閒置"
+items.mark_in_use:
+  en: "Back in use"
+  zh-CN: "恢复使用"
+  zh-TW: "恢復使用"
+items.sell_menu:
+  en: "Sell…"
+  zh-CN: "卖出…"
+  zh-TW: "賣出…"
+items.finish_menu:
+  en: "Used up…"
+  zh-CN: "用完…"
+  zh-TW: "用完…"
+items.delete_title:
+  en: "Delete the item “%{name}”?"
+  zh-CN: "删除物品「%{name}」？"
+  zh-TW: "刪除物品「%{name}」？"
+items.delete_description:
+  en: "Its purchases are deleted too. This cannot be undone."
+  zh-CN: "购买记录会一并删除，无法恢复。"
+  zh-TW: "購買記錄會一併刪除，無法恢復。"
+items.average:
+  en: "Avg. %{amount}"
+  zh-CN: "均价 %{amount}"
+  zh-TW: "均價 %{amount}"
+items.every_days:
+  en: "About every %{days} days"
+  zh-CN: "约 %{days} 天一次"
+  zh-TW: "約 %{days} 天一次"
+items.daily:
+  en: "%{amount} a day"
+  zh-CN: "日均 %{amount}"
+  zh-TW: "日均 %{amount}"
+items.days_used:
+  en: "Days used"
+  zh-CN: "使用天数"
+  zh-TW: "使用天數"
+items.net_cost:
+  en: "Net cost"
+  zh-CN: "净成本"
+  zh-TW: "淨成本"
+items.recovered:
+  en: "Recovered"
+  zh-CN: "回款"
+  zh-TW: "回款"
+items.unit_price:
+  en: "Avg. unit price"
+  zh-CN: "平均单价"
+  zh-TW: "平均單價"
+items.restock_cycle:
+  en: "Restock cycle"
+  zh-CN: "补货周期"
+  zh-TW: "補貨週期"
+items.next:
+  en: "Next expected"
+  zh-CN: "预计下次"
+  zh-TW: "預計下次"
+items.per_year:
+  en: "Spent per year"
+  zh-CN: "年均花费"
+  zh-TW: "年均花費"
+items.purchases:
+  en: "Purchases"
+  zh-CN: "购买记录"
+  zh-TW: "購買記錄"
+items.actions:
+  en: "Item actions"
+  zh-CN: "物品操作"
+  zh-TW: "物品操作"
+notifications.today:
+  en: "Today"
+  zh-CN: "今天"
+  zh-TW: "今天"
+notifications.in_days:
+  en: "In %{count} days"
+  zh-CN: "%{count} 天后"
+  zh-TW: "%{count} 天后"
+notifications.orphaned:
+  en: "Source deleted"
+  zh-CN: "来源已删除"
+  zh-TW: "來源已刪除"
+notifications.resolved:
+  en: "Done ✓"
+  zh-CN: "已处理 ✓"
+  zh-TW: "已處理 ✓"
+notifications.label_count:
+  en: "Notifications, %{count} due soon"
+  zh-CN: "通知，%{count} 条即将到期"
+  zh-TW: "通知，%{count} 條即將到期"
+notifications.title:
+  en: "Notifications"
+  zh-CN: "通知"
+  zh-TW: "通知"
+notifications.empty:
+  en: "No notifications"
+  zh-CN: "暂无通知"
+  zh-TW: "暫無通知"
+notifications.upcoming:
+  en: "Due soon"
+  zh-CN: "即将到期"
+  zh-TW: "即將到期"
+notifications.past:
+  en: "Past or done"
+  zh-CN: "已过期 / 已处理"
+  zh-TW: "已過期 / 已處理"

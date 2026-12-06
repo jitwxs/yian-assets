@@ -1,0 +1,8 @@
+[package]
+name = "poster"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+rust-i18n = "4.2"
+resvg = "0.49"

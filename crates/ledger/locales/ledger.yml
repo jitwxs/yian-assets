@@ -1,0 +1,389 @@
+_version: 2
+region.domestic:
+  en: "Domestic"
+  zh-CN: "国内资产"
+  zh-TW: "國內資產"
+region.overseas:
+  en: "Overseas"
+  zh-CN: "海外资产"
+  zh-TW: "海外資產"
+region.unclassified:
+  en: "Unclassified"
+  zh-CN: "未分类"
+  zh-TW: "未分類"
+category.savings:
+  en: "Savings accounts"
+  zh-CN: "储蓄账户"
+  zh-TW: "儲蓄帳戶"
+category.investment:
+  en: "Investment accounts"
+  zh-CN: "投资账户"
+  zh-TW: "投資帳戶"
+account_kind.bank:
+  en: "Bank"
+  zh-CN: "银行类"
+  zh-TW: "銀行類"
+account_kind.mobile_payment:
+  en: "Mobile payment"
+  zh-CN: "移动支付"
+  zh-TW: "移動支付"
+account_kind.provident_fund:
+  en: "Provident fund"
+  zh-CN: "公积金"
+  zh-TW: "公積金"
+account_kind.exchange:
+  en: "Exchange"
+  zh-CN: "交易所"
+  zh-TW: "交易所"
+account_kind.gold:
+  en: "Gold"
+  zh-CN: "黄金"
+  zh-TW: "黃金"
+market.us:
+  en: "US"
+  zh-CN: "美股"
+  zh-TW: "美股"
+market.hong_kong:
+  en: "Hong Kong"
+  zh-CN: "港股"
+  zh-TW: "港股"
+market.singapore:
+  en: "SGX"
+  zh-CN: "新交所"
+  zh-TW: "新交所"
+holding.fiat:
+  en: "Cash balance"
+  zh-CN: "法币余额"
+  zh-TW: "法幣餘額"
+holding.crypto:
+  en: "Crypto"
+  zh-CN: "加密货币"
+  zh-TW: "加密貨幣"
+holding.gold:
+  en: "Gold (grams)"
+  zh-CN: "黄金克数"
+  zh-TW: "黃金克數"
+holding.gold_bar:
+  en: "Physical gold"
+  zh-CN: "实物金"
+  zh-TW: "實物金"
+holding.stock:
+  en: "Stock"
+  zh-CN: "股票"
+  zh-TW: "股票"
+holding.fund:
+  en: "Fund"
+  zh-CN: "基金"
+  zh-TW: "基金"
+holding.term_deposit:
+  en: "Term deposit"
+  zh-CN: "定期"
+  zh-TW: "定期"
+form.amount:
+  en: "Amount"
+  zh-CN: "金额"
+  zh-TW: "金額"
+form.quantity:
+  en: "Quantity"
+  zh-CN: "数量"
+  zh-TW: "數量"
+form.unit_cost:
+  en: "Cost per coin"
+  zh-CN: "每枚成本价"
+  zh-TW: "每枚成本價"
+form.grams:
+  en: "Grams"
+  zh-CN: "克数"
+  zh-TW: "克數"
+form.name:
+  en: "Name"
+  zh-CN: "名称"
+  zh-TW: "名稱"
+form.weight:
+  en: "Weight (g)"
+  zh-CN: "克重"
+  zh-TW: "克重"
+form.cost:
+  en: "Cost"
+  zh-CN: "成本"
+  zh-TW: "成本"
+form.symbol:
+  en: "Symbol"
+  zh-CN: "代码"
+  zh-TW: "程式碼"
+form.total_cost:
+  en: "Total cost"
+  zh-CN: "总成本"
+  zh-TW: "總成本"
+form.units:
+  en: "Units"
+  zh-CN: "份额"
+  zh-TW: "份額"
+form.nav:
+  en: "NAV"
+  zh-CN: "净值"
+  zh-TW: "淨值"
+form.nav_date:
+  en: "NAV date"
+  zh-CN: "净值日期"
+  zh-TW: "淨值日期"
+form.principal:
+  en: "Principal"
+  zh-CN: "本金"
+  zh-TW: "本金"
+form.start_date:
+  en: "Start date"
+  zh-CN: "开始日"
+  zh-TW: "開始日"
+form.maturity:
+  en: "Maturity date"
+  zh-CN: "到期日"
+  zh-TW: "到期日"
+form.apr:
+  en: "APR %"
+  zh-CN: "年化 %"
+  zh-TW: "年化 %"
+form.currency:
+  en: "Currency"
+  zh-CN: "币种"
+  zh-TW: "幣種"
+form.cost_currency:
+  en: "Cost currency"
+  zh-CN: "成本币种"
+  zh-TW: "成本幣種"
+value.amount:
+  en: "Amount"
+  zh-CN: "金额"
+  zh-TW: "金額"
+value.crypto_amount:
+  en: "Crypto quantity"
+  zh-CN: "加密货币数量"
+  zh-TW: "加密貨幣數量"
+value.crypto_unit_cost:
+  en: "Crypto cost per coin"
+  zh-CN: "加密货币每枚成本价"
+  zh-TW: "加密貨幣每枚成本價"
+value.crypto_total_cost:
+  en: "Crypto total cost"
+  zh-CN: "加密货币总成本"
+  zh-TW: "加密貨幣總成本"
+value.gold_grams:
+  en: "Gold grams"
+  zh-CN: "黄金克数"
+  zh-TW: "黃金克數"
+value.gold_bar_grams:
+  en: "Physical gold weight"
+  zh-CN: "实物金克重"
+  zh-TW: "實物金克重"
+value.gold_bar_cost:
+  en: "Physical gold cost"
+  zh-CN: "实物金成本"
+  zh-TW: "實物金成本"
+value.quantity_of:
+  en: "Quantity of %{code}"
+  zh-CN: "%{code}的数量"
+  zh-TW: "%{code}的數量"
+value.total_cost_of:
+  en: "Total cost of %{code}"
+  zh-CN: "%{code}的总成本"
+  zh-TW: "%{code}的總成本"
+value.units_of:
+  en: "Units of %{code}"
+  zh-CN: "%{code}的份额"
+  zh-TW: "%{code}的份額"
+value.nav_of:
+  en: "NAV of %{code}"
+  zh-CN: "%{code}的净值"
+  zh-TW: "%{code}的淨值"
+value.term_amount:
+  en: "Term deposit amount"
+  zh-CN: "定期金额"
+  zh-TW: "定期金額"
+value.apr:
+  en: "APR"
+  zh-CN: "年化"
+  zh-TW: "年化"
+issue.count:
+  en: "The ledger has %{count} problems"
+  zh-CN: "账本有 %{count} 处问题"
+  zh-TW: "帳本有 %{count} 處問題"
+issue.provident_fund_cny:
+  en: "Provident fund accounts can only hold CNY"
+  zh-CN: "公积金账户只能记人民币（CNY）"
+  zh-TW: "公積金帳戶只能記人民幣（CNY）"
+issue.holding_not_allowed:
+  en: "%{kind} accounts cannot hold %{holding}"
+  zh-CN: "%{kind}账户不能记录%{holding}"
+  zh-TW: "%{kind}帳戶不能記錄%{holding}"
+issue.holding_not_object:
+  en: "A holding must be an object"
+  zh-CN: "持仓应为对象"
+  zh-TW: "持倉應為物件"
+issue.kind_not_string:
+  en: "kind must be a string"
+  zh-CN: "kind 应为字符串"
+  zh-TW: "kind 應為字串"
+issue.kind_missing:
+  en: "kind is missing"
+  zh-CN: "缺少 kind"
+  zh-TW: "缺少 kind"
+issue.kind_unknown:
+  en: "Unknown holding kind “%{kind}”; use fiat, crypto, gold, gold_bar, stock, fund or term_deposit"
+  zh-CN: "未知的持仓类型「%{kind}」，可用 fiat、crypto、gold、gold_bar、stock、fund、term_deposit"
+  zh-TW: "未知的持倉型別「%{kind}」，可用 fiat、crypto、gold、gold_bar、stock、fund、term_deposit"
+issue.account_name_empty:
+  en: "The account name cannot be empty"
+  zh-CN: "账户名不能为空"
+  zh-TW: "帳戶名不能為空"
+issue.account_name_duplicate:
+  en: "The account name “%{name}” is used twice"
+  zh-CN: "账户名「%{name}」重复"
+  zh-TW: "帳戶名「%{name}」重複"
+issue.date_duplicate:
+  en: "Duplicate date: each date can have only one record"
+  zh-CN: "日期重复，每个日期只能有一期快照"
+  zh-TW: "日期重複，每個日期只能有一期快照"
+issue.no_positions:
+  en: "Add at least one holding"
+  zh-CN: "至少要有一项持仓"
+  zh-TW: "至少要有一項持倉"
+issue.account_unknown:
+  en: "The account “%{name}” is not registered"
+  zh-CN: "账户「%{name}」没有登记"
+  zh-TW: "帳戶「%{name}」沒有登記"
+issue.holding_duplicate:
+  en: "%{holding} is recorded twice in the same record"
+  zh-CN: "同一期里重复记录了%{holding}"
+  zh-TW: "同一期裡重複記錄了%{holding}"
+issue.too_large:
+  en: "%{what} is out of range (at most one trillion in absolute value)"
+  zh-CN: "%{what}超出可记录范围（绝对值最多一万亿）"
+  zh-TW: "%{what}超出可記錄範圍（絕對值最多一萬億）"
+issue.negative:
+  en: "%{what} cannot be negative"
+  zh-CN: "%{what}不能为负数"
+  zh-TW: "%{what}不能為負數"
+issue.not_positive:
+  en: "%{what} must be greater than 0"
+  zh-CN: "%{what}必须大于 0"
+  zh-TW: "%{what}必須大於 0"
+issue.crypto_total_too_large:
+  en: "The crypto total cost is out of range"
+  zh-CN: "加密货币总成本超出可记录范围"
+  zh-TW: "加密貨幣總成本超出可記錄範圍"
+issue.crypto_cost_both:
+  en: "Enter either the crypto cost per coin or the total cost, not both"
+  zh-CN: "加密货币的每枚成本价和总成本只能填写一项"
+  zh-TW: "加密貨幣的每枚成本價和總成本只能填寫一項"
+issue.crypto_cost_currency:
+  en: "Enter the crypto cost and its currency together"
+  zh-CN: "加密货币成本和成本币种需要同时填写"
+  zh-TW: "加密貨幣成本和成本幣種需要同時填寫"
+issue.gold_bar_name:
+  en: "The physical gold name cannot be empty"
+  zh-CN: "实物金的名称不能为空"
+  zh-TW: "實物金的名稱不能為空"
+issue.fund_code:
+  en: "The fund code “%{code}” must be 6 digits"
+  zh-CN: "基金代码「%{code}」应为 6 位数字"
+  zh-TW: "基金程式碼「%{code}」應為 6 位數字"
+issue.term_name:
+  en: "The term deposit name cannot be empty"
+  zh-CN: "定期的名称不能为空"
+  zh-TW: "定期的名稱不能為空"
+issue.term_dates:
+  en: "The start date cannot be after the maturity date"
+  zh-CN: "开始日不能晚于到期日"
+  zh-TW: "開始日不能晚於到期日"
+issue.term_start_before:
+  en: "The start date must be before the maturity date"
+  zh-CN: "开始日要早于到期日"
+  zh-TW: "開始日要早於到期日"
+issue.symbol_empty:
+  en: "The stock symbol cannot be empty"
+  zh-CN: "股票代码不能为空"
+  zh-TW: "股票程式碼不能為空"
+issue.symbol_market:
+  en: "Unsupported market “%{code}”; only US, Hong Kong (.HK) and SGX (.SI) are supported"
+  zh-CN: "不支持的市场「%{code}」，只支持美股、港股（.HK）和新交所（.SI）"
+  zh-TW: "不支援的市場「%{code}」，只支援美股、港股（.HK）和新交所（.SI）"
+issue.symbol_malformed:
+  en: "Unrecognized stock symbol “%{code}”; examples: AAPL, BRK-B, 0700.HK, D05.SI"
+  zh-CN: "无法识别的股票代码「%{code}」，写法示例：AAPL、BRK-B、0700.HK、D05.SI"
+  zh-TW: "無法識別的股票程式碼「%{code}」，寫法示例：AAPL、BRK-B、0700.HK、D05.SI"
+issue.account_exists:
+  en: "The account “%{name}” already exists"
+  zh-CN: "账户「%{name}」已经存在"
+  zh-TW: "帳戶「%{name}」已經存在"
+issue.snapshot_missing:
+  en: "There is no record for %{date}"
+  zh-CN: "没有 %{date} 的快照"
+  zh-TW: "沒有 %{date} 的快照"
+issue.last_snapshot:
+  en: "At least one record must remain"
+  zh-CN: "至少要保留一期快照"
+  zh-TW: "至少要保留一期快照"
+issue.field_required:
+  en: "Enter the %{field}"
+  zh-CN: "请填写%{field}"
+  zh-TW: "請填寫%{field}"
+issue.field_not_number:
+  en: "%{field} is not a valid number"
+  zh-CN: "%{field}不是有效的数字"
+  zh-TW: "%{field}不是有效的數字"
+issue.field_date_format:
+  en: "Write %{field} like 2027-01-31"
+  zh-CN: "%{field}要写成 2027-01-31 这样"
+  zh-TW: "%{field}要寫成 2027-01-31 這樣"
+issue.choose_currency:
+  en: "Choose a currency"
+  zh-CN: "请选择币种"
+  zh-TW: "請選擇幣種"
+issue.nav_date_format:
+  en: "Write the NAV date like 2026-12-04"
+  zh-CN: "净值日期要写成 2026-12-04 这样"
+  zh-TW: "淨值日期要寫成 2026-12-04 這樣"
+backup.invalid_json:
+  en: "Not valid JSON: %{error}"
+  zh-CN: "不是合法的 JSON：%{error}"
+  zh-TW: "不是合法的 JSON：%{error}"
+backup.not_backup:
+  en: "Not a Yian Assets backup file (expected “%{format}”)"
+  zh-CN: "不是 Yian Assets 备份文件（应为「%{format}」）"
+  zh-TW: "不是 Yian Assets 備份檔案（應為「%{format}」）"
+backup.version:
+  en: "Unsupported version %{version}; version %{supported} is supported"
+  zh-CN: "不支持的版本 %{version}，当前支持 %{supported}"
+  zh-TW: "不支援的版本 %{version}，當前支援 %{supported}"
+backup.version_missing:
+  en: "The version is missing"
+  zh-CN: "缺少版本号"
+  zh-TW: "缺少版本號"
+backup.symbol_invalid:
+  en: "The symbol cannot be empty or contain spaces"
+  zh-CN: "代码不能为空，也不能含空白"
+  zh-TW: "程式碼不能為空，也不能含空白"
+backup.symbol_duplicate:
+  en: "Duplicate symbol"
+  zh-CN: "代码重复"
+  zh-TW: "程式碼重複"
+backup.name_invalid:
+  en: "The name cannot be empty or contain line breaks"
+  zh-CN: "名称不能为空，也不能含换行"
+  zh-TW: "名稱不能為空，也不能含換行"
+backup.tools_not_object:
+  en: "Must be an object"
+  zh-CN: "必须是对象"
+  zh-TW: "必須是物件"
+backup.tools_not_array:
+  en: "Must be an array (may be empty)"
+  zh-CN: "必须是数组（可以为空）"
+  zh-TW: "必須是陣列（可以為空）"
+backup.unknown_field:
+  en: "Unknown field"
+  zh-CN: "未知字段"
+  zh-TW: "未知欄位"
+labelled:
+  en: "%{label}: %{text}"
+  zh-CN: "%{label}：%{text}"
+  zh-TW: "%{label}：%{text}"

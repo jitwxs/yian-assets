@@ -1,0 +1,353 @@
+_version: 2
+field.limit_label:
+  en: "Credit limit"
+  zh-CN: "额度"
+  zh-TW: "額度"
+field.bill_amount_label:
+  en: "Bill amount"
+  zh-CN: "账单金额"
+  zh-TW: "帳單金額"
+field.minimum_payment_label:
+  en: "Minimum payment"
+  zh-CN: "最低还款"
+  zh-TW: "最低還款"
+liabilities.not_billed:
+  en: "Not billed · statement %{date}"
+  zh-CN: "未出账 · 账单日 %{date}"
+  zh-TW: "未出帳 · 帳單日 %{date}"
+liabilities.needs_bill:
+  en: "Bill needed"
+  zh-CN: "待填账单"
+  zh-TW: "待填帳單"
+liabilities.paid:
+  en: "Paid"
+  zh-CN: "已还"
+  zh-TW: "已還"
+liabilities.overdue:
+  en: "Overdue"
+  zh-CN: "已逾期"
+  zh-TW: "已逾期"
+liabilities.overdue_days:
+  en: "%{count} days overdue"
+  zh-CN: "已逾期 %{count} 天"
+  zh-TW: "已逾期 %{count} 天"
+liabilities.months_format:
+  en: "Write the term as 360 or 30y"
+  zh-CN: "期数写成 360，或 30年"
+  zh-TW: "期數寫成 360，或 30年"
+liabilities.card_placeholder:
+  en: "For example, Chase Sapphire"
+  zh-CN: "例如：招行 经典白"
+  zh-TW: "例如：招行 經典白"
+liabilities.last4:
+  en: "Last 4 digits"
+  zh-CN: "尾号"
+  zh-TW: "尾號"
+liabilities.statement_day_field:
+  en: "Statement day (day of month)"
+  zh-CN: "账单日（每月几号）"
+  zh-TW: "帳單日（每月幾號）"
+liabilities.due_rule:
+  en: "Due date rule"
+  zh-CN: "还款日规则"
+  zh-TW: "還款日規則"
+liabilities.rule.fixed:
+  en: "Fixed day each month"
+  zh-CN: "每月固定日"
+  zh-TW: "每月固定日"
+liabilities.rule.after:
+  en: "N days after statement"
+  zh-CN: "账单日后 N 天"
+  zh-TW: "帳單日後 N 天"
+liabilities.due_day_field:
+  en: "Due day (day of month)"
+  zh-CN: "还款日（每月几号）"
+  zh-TW: "還款日（每月幾號）"
+liabilities.due_days_field:
+  en: "Days after statement"
+  zh-CN: "账单日后几天还款"
+  zh-TW: "帳單日後幾天還款"
+liabilities.auto_pay:
+  en: "Autopay"
+  zh-CN: "自动还款"
+  zh-TW: "自動還款"
+liabilities.due_day:
+  en: "Due day"
+  zh-CN: "还款日"
+  zh-TW: "還款日"
+liabilities.statement_day:
+  en: "Statement day"
+  zh-CN: "账单日"
+  zh-TW: "帳單日"
+liabilities.due_days_invalid:
+  en: "Days after the statement must be a whole number from 1 to 60"
+  zh-CN: "账单日后的天数要填 1 到 60 的整数"
+  zh-TW: "帳單日後的天數要填 1 到 60 的整數"
+liabilities.rent_placeholder:
+  en: "For example, the downtown apartment"
+  zh-CN: "例如：浦东 2 室"
+  zh-TW: "例如：浦東 2 室"
+liabilities.pay_cycle:
+  en: "Payment cycle"
+  zh-CN: "付款周期"
+  zh-TW: "付款週期"
+liabilities.pay_day_field:
+  en: "Payment day (day of period)"
+  zh-CN: "付款日（每期几号）"
+  zh-TW: "付款日（每期幾號）"
+liabilities.lease_start:
+  en: "Lease start"
+  zh-CN: "租约开始"
+  zh-TW: "租約開始"
+liabilities.lease_end:
+  en: "Lease end"
+  zh-CN: "租约结束"
+  zh-TW: "租約結束"
+liabilities.deposit:
+  en: "Deposit"
+  zh-CN: "押金"
+  zh-TW: "押金"
+liabilities.auto_debit:
+  en: "Auto-debit"
+  zh-CN: "自动扣款"
+  zh-TW: "自動扣款"
+liabilities.pay_day:
+  en: "Payment day"
+  zh-CN: "付款日"
+  zh-TW: "付款日"
+liabilities.loan_placeholder:
+  en: "For example, the home mortgage"
+  zh-CN: "例如：浦东房贷"
+  zh-TW: "例如：浦東房貸"
+liabilities.group:
+  en: "Combined loan group"
+  zh-CN: "组合贷组名"
+  zh-TW: "組合貸組名"
+liabilities.group_placeholder:
+  en: "Use the same name for loans that belong together; optional"
+  zh-CN: "商贷和公积金写同一个名字；可不填"
+  zh-TW: "商貸和公積金寫同一個名字；可不填"
+liabilities.rate_field:
+  en: "Annual rate (%)"
+  zh-CN: "年利率（%）"
+  zh-TW: "年利率（%）"
+liabilities.rate:
+  en: "Annual rate"
+  zh-CN: "年利率"
+  zh-TW: "年利率"
+liabilities.months:
+  en: "Months"
+  zh-CN: "期数"
+  zh-TW: "期數"
+liabilities.months_placeholder:
+  en: "360 or 30y"
+  zh-CN: "360 或 30年"
+  zh-TW: "360 或 30年"
+liabilities.method:
+  en: "Repayment method"
+  zh-CN: "还款方式"
+  zh-TW: "還款方式"
+liabilities.first_payment:
+  en: "First payment"
+  zh-CN: "首次还款日"
+  zh-TW: "首次還款日"
+liabilities.edit_card:
+  en: "Edit credit card"
+  zh-CN: "编辑信用卡"
+  zh-TW: "編輯信用卡"
+liabilities.add_card:
+  en: "Add credit card"
+  zh-CN: "添加信用卡"
+  zh-TW: "新增信用卡"
+liabilities.edit_rent:
+  en: "Edit rent"
+  zh-CN: "编辑房租"
+  zh-TW: "編輯房租"
+liabilities.add_rent:
+  en: "Add rent"
+  zh-CN: "添加房租"
+  zh-TW: "新增房租"
+liabilities.edit_loan:
+  en: "Edit loan"
+  zh-CN: "编辑贷款"
+  zh-TW: "編輯貸款"
+liabilities.add_loan:
+  en: "Add loan"
+  zh-CN: "添加贷款"
+  zh-TW: "新增貸款"
+liabilities.loan_preview:
+  en: "Monthly payment %{payment}, total interest %{interest}"
+  zh-CN: "月供 %{payment}，总利息 %{interest}"
+  zh-TW: "月供 %{payment}，總利息 %{interest}"
+liabilities.bill_title:
+  en: "Enter the bill for “%{name}”"
+  zh-CN: "填写「%{name}」账单"
+  zh-TW: "填寫「%{name}」帳單"
+liabilities.not_card:
+  en: "Not a credit card"
+  zh-CN: "不是信用卡"
+  zh-TW: "不是信用卡"
+liabilities.nothing_due:
+  en: "This card has nothing due"
+  zh-CN: "这张卡没有要还的一期"
+  zh-TW: "這張卡沒有要還的一期"
+liabilities.nothing_to_mark:
+  en: "Nothing to mark"
+  zh-CN: "没有要标记的一期"
+  zh-TW: "沒有要標記的一期"
+liabilities.loan_auto:
+  en: "Loans are paid automatically on schedule"
+  zh-CN: "贷款按计划自动扣款"
+  zh-TW: "貸款按計劃自動扣款"
+liabilities.fill_bill:
+  en: "Enter this bill…"
+  zh-CN: "填写本期账单…"
+  zh-TW: "填寫本期帳單…"
+liabilities.mark_paid:
+  en: "Mark paid"
+  zh-CN: "标记已还"
+  zh-TW: "標記已還"
+liabilities.mark_paid_rent:
+  en: "Mark paid"
+  zh-CN: "标记已付"
+  zh-TW: "標記已付"
+liabilities.delete_title:
+  en: "Delete “%{name}”?"
+  zh-CN: "删除「%{name}」？"
+  zh-TW: "刪除「%{name}」？"
+liabilities.actions:
+  en: "Liability actions"
+  zh-CN: "负债操作"
+  zh-TW: "負債操作"
+liabilities.loans:
+  en: "Loans"
+  zh-CN: "贷款"
+  zh-TW: "貸款"
+liabilities.empty.title:
+  en: "No liabilities yet"
+  zh-CN: "还没有负债"
+  zh-TW: "還沒有負債"
+liabilities.empty.description:
+  en: "Note credit cards, rent and loans and get reminded before they are due"
+  zh-CN: "记下信用卡、房租和贷款，到期前提醒你"
+  zh-TW: "記下信用卡、房租和貸款，到期前提醒你"
+liabilities.total:
+  en: "Total liabilities"
+  zh-CN: "负债总额"
+  zh-TW: "負債總額"
+liabilities.due_this_month:
+  en: "Due this month"
+  zh-CN: "本月应还"
+  zh-TW: "本月應還"
+liabilities.next:
+  en: "Next"
+  zh-CN: "下一笔"
+  zh-TW: "下一筆"
+liabilities.ledger_total:
+  en: "Liabilities in the latest ledger record (%{date}): %{amount}"
+  zh-CN: "账本最新一期（%{date}）记的负债 %{amount}"
+  zh-TW: "帳本最新一期（%{date}）記的負債 %{amount}"
+liabilities.ledger_tip:
+  en: "This page projects from the repayment plans; the ledger uses balances as recorded, so the two can differ"
+  zh-CN: "这里按还款计划推算，账本按记录时的余额，二者可能不同"
+  zh-TW: "這裡按還款計劃推算，帳本按記錄時的餘額，二者可能不同"
+liabilities.next_30_days:
+  en: "Next 30 days"
+  zh-CN: "近 30 天"
+  zh-TW: "近 30 天"
+liabilities.due:
+  en: "Due"
+  zh-CN: "待还"
+  zh-TW: "待還"
+liabilities.monthly_payment_short:
+  en: "Loan payment"
+  zh-CN: "月供"
+  zh-TW: "月供"
+liabilities.more:
+  en: "%{count} more"
+  zh-CN: "还有 %{count} 笔"
+  zh-TW: "還有 %{count} 筆"
+liabilities.best_card:
+  en: "Use %{name} today for %{days} interest-free days"
+  zh-CN: "今天刷 %{name}，免息 %{days} 天"
+  zh-TW: "今天刷 %{name}，免息 %{days} 天"
+liabilities.owed:
+  en: "%{amount} due"
+  zh-CN: "待还 %{amount}"
+  zh-TW: "待還 %{amount}"
+liabilities.due_on_days:
+  en: "Due %{date} · %{days}"
+  zh-CN: "还款日 %{date} · %{days}"
+  zh-TW: "還款日 %{date} · %{days}"
+liabilities.due_on:
+  en: "Due %{date}"
+  zh-CN: "还款日 %{date}"
+  zh-TW: "還款日 %{date}"
+liabilities.card_detail:
+  en: "Limit %{limit} · %{usage}% used · Spend today, pay by %{deadline}: %{days} interest-free days"
+  zh-CN: "额度 %{limit} · 使用率 %{usage}% · 今天刷卡最晚 %{deadline} 还款，免息 %{days} 天"
+  zh-TW: "額度 %{limit} · 使用率 %{usage}% · 今天刷卡最晚 %{deadline} 還款，免息 %{days} 天"
+liabilities.recent_bills:
+  en: "Last 6 bills"
+  zh-CN: "近 6 期账单"
+  zh-TW: "近 6 期帳單"
+liabilities.no_amount:
+  en: "No amount"
+  zh-CN: "未填金额"
+  zh-TW: "未填金額"
+liabilities.no_bills:
+  en: "No bills yet"
+  zh-CN: "还没有账单"
+  zh-TW: "還沒有帳單"
+liabilities.rent_monthly:
+  en: "%{amount} a month"
+  zh-CN: "月均 %{amount}"
+  zh-TW: "月均 %{amount}"
+liabilities.rent_deposit:
+  en: "· Deposit %{amount}"
+  zh-CN: "· 押金 %{amount}"
+  zh-TW: "· 押金 %{amount}"
+liabilities.lease_open:
+  en: "The lease has no end date"
+  zh-CN: "租约无结束日"
+  zh-TW: "租約無結束日"
+liabilities.lease_until:
+  en: "Lease until %{date}"
+  zh-CN: "租约到 %{date}"
+  zh-TW: "租約到 %{date}"
+liabilities.payments:
+  en: "Payments"
+  zh-CN: "付款记录"
+  zh-TW: "付款記錄"
+liabilities.no_payments:
+  en: "No payments yet"
+  zh-CN: "还没有付款记录"
+  zh-TW: "還沒有付款記錄"
+liabilities.rent_subtitle:
+  en: "%{cycle} · day %{day}"
+  zh-CN: "%{cycle} · 每期 %{day} 日"
+  zh-TW: "%{cycle} · 每期 %{day} 日"
+liabilities.overdue_on:
+  en: "%{date} overdue"
+  zh-CN: "%{date} 逾期"
+  zh-TW: "%{date} 逾期"
+liabilities.loan_subtitle:
+  en: "%{kind} · %{method} · payment %{period} of %{months}"
+  zh-CN: "%{kind} · %{method} · 第 %{period}/%{months} 期"
+  zh-TW: "%{kind} · %{method} · 第 %{period}/%{months} 期"
+liabilities.loan_detail:
+  en: "Payment %{payment} · Principal left %{principal} · Interest paid %{interest} · %{left} payments left · Paid off %{maturity}"
+  zh-CN: "月供 %{payment} · 剩余本金 %{principal} · 已还利息 %{interest} · 剩余 %{left} 期 · 预计结清 %{maturity}"
+  zh-TW: "月供 %{payment} · 剩餘本金 %{principal} · 已還利息 %{interest} · 剩餘 %{left} 期 · 預計結清 %{maturity}"
+liabilities.unsupported:
+  en: "Rate changes and early repayment are not supported yet"
+  zh-CN: "暂不支持利率调整和提前还款"
+  zh-TW: "暫不支援利率調整和提前還款"
+liabilities.remaining:
+  en: "%{amount} left"
+  zh-CN: "剩余 %{amount}"
+  zh-TW: "剩餘 %{amount}"
+liabilities.monthly_payment:
+  en: "%{amount} a month"
+  zh-CN: "月供 %{amount}"
+  zh-TW: "月供 %{amount}"

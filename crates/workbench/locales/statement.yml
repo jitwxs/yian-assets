@@ -1,0 +1,405 @@
+_version: 2
+notice.term:
+  en: "Term deposit matures"
+  zh-CN: "定期存单到期"
+  zh-TW: "定期存單到期"
+notice.card_due:
+  en: "Credit card payment"
+  zh-CN: "信用卡还款"
+  zh-TW: "信用卡還款"
+notice.rent_due:
+  en: "Rent"
+  zh-CN: "房租"
+  zh-TW: "房租"
+notice.loan_due:
+  en: "Loan payment"
+  zh-CN: "贷款月供"
+  zh-TW: "貸款月供"
+notice.sub_renewal:
+  en: "Subscription renews"
+  zh-CN: "订阅续费"
+  zh-TW: "訂閱續費"
+notice.sub_expiry:
+  en: "Subscription ends"
+  zh-CN: "订阅到期"
+  zh-TW: "訂閱到期"
+notice.lease_end:
+  en: "Lease ends"
+  zh-CN: "租约到期"
+  zh-TW: "租約到期"
+notice.warranty:
+  en: "Warranty ends"
+  zh-CN: "保修到期"
+  zh-TW: "保修到期"
+notice.plan_deadline:
+  en: "Savings plan deadline"
+  zh-CN: "攒钱计划截止"
+  zh-TW: "攢錢計劃截止"
+plan.status.not_started:
+  en: "Not started"
+  zh-CN: "未开始"
+  zh-TW: "未開始"
+plan.status.active:
+  en: "In progress"
+  zh-CN: "进行中"
+  zh-TW: "進行中"
+plan.status.achieved:
+  en: "Achieved"
+  zh-CN: "已达成"
+  zh-TW: "已達成"
+plan.status.missed:
+  en: "Missed"
+  zh-CN: "未达成"
+  zh-TW: "未達成"
+plan.status.no_record:
+  en: "No records"
+  zh-CN: "无记录"
+  zh-TW: "無記錄"
+item.status.in_use:
+  en: "In use"
+  zh-CN: "使用中"
+  zh-TW: "使用中"
+item.status.idle:
+  en: "Idle"
+  zh-CN: "闲置"
+  zh-TW: "閒置"
+item.status.sold:
+  en: "Sold"
+  zh-CN: "已出售"
+  zh-TW: "已出售"
+item.status.used:
+  en: "Used up"
+  zh-CN: "已用完"
+  zh-TW: "已用完"
+subscription.state.renewing:
+  en: "Auto-renews"
+  zh-CN: "自动续费"
+  zh-TW: "自動續費"
+subscription.state.ending:
+  en: "Ends %{date}"
+  zh-CN: "%{date} 到期"
+  zh-TW: "%{date} 到期"
+subscription.state.ended:
+  en: "Ended"
+  zh-CN: "已结束"
+  zh-TW: "已結束"
+liability.credit_card:
+  en: "Credit card"
+  zh-CN: "信用卡"
+  zh-TW: "信用卡"
+liability.rent:
+  en: "Rent"
+  zh-CN: "房租"
+  zh-TW: "房租"
+pdf.brand:
+  en: "Yian Assets"
+  zh-CN: "屹安资产"
+  zh-TW: "屹安資產"
+pdf.title:
+  en: "Asset Statement"
+  zh-CN: "资产结单"
+  zh-TW: "資產結單"
+pdf.as_of:
+  en: "As of %{date}"
+  zh-CN: "截至 %{date}"
+  zh-TW: "截至 %{date}"
+pdf.generated_at:
+  en: "Generated %{time}"
+  zh-CN: "生成于 %{time}"
+  zh-TW: "生成於 %{time}"
+pdf.no_records:
+  en: "The ledger has no records yet. Add a record first"
+  zh-CN: "账本里还没有记录，先新增一期记录"
+  zh-TW: "帳本里還沒有記錄，先新增一期記錄"
+pdf.total_liabilities:
+  en: "Total liabilities"
+  zh-CN: "总负债"
+  zh-TW: "總負債"
+pdf.record_count:
+  en: "Records"
+  zh-CN: "记录期数"
+  zh-TW: "記錄期數"
+pdf.account_count:
+  en: "Accounts"
+  zh-CN: "账户数"
+  zh-TW: "帳戶數"
+pdf.summary.missing:
+  en: "%{missing} holdings lack quotes or exchange rates and are not in the totals; %{cost_based} more are valued at cost."
+  zh-CN: "有 %{missing} 项持仓缺少行情或汇率，没有计入合计；另有 %{cost_based} 项退回按成本估值。"
+  zh-TW: "有 %{missing} 項持倉缺少行情或匯率，沒有計入合計；另有 %{cost_based} 項退回按成本估值。"
+pdf.section.summary:
+  en: "Summary"
+  zh-CN: "摘要"
+  zh-TW: "摘要"
+pdf.section.net_worth:
+  en: "Net Worth"
+  zh-CN: "净资产走势"
+  zh-TW: "淨資產走勢"
+pdf.recent_records:
+  en: "Last 12 records"
+  zh-CN: "最近 12 期"
+  zh-TW: "最近 12 期"
+pdf.column.date:
+  en: "Date"
+  zh-CN: "日期"
+  zh-TW: "日期"
+pdf.by_class:
+  en: "By asset class"
+  zh-CN: "按资产类别"
+  zh-TW: "按資產類別"
+pdf.by_region:
+  en: "By region"
+  zh-CN: "按地区"
+  zh-TW: "按地區"
+pdf.by_currency:
+  en: "By currency"
+  zh-CN: "按币种"
+  zh-TW: "按幣種"
+pdf.section.allocation:
+  en: "Allocation"
+  zh-CN: "资产配置"
+  zh-TW: "資產配置"
+pdf.column.account:
+  en: "Account"
+  zh-CN: "账户"
+  zh-TW: "帳戶"
+pdf.column.type:
+  en: "Type"
+  zh-CN: "类型"
+  zh-TW: "型別"
+pdf.column.share:
+  en: "Share of net worth"
+  zh-CN: "占净资产"
+  zh-TW: "佔淨資產"
+pdf.total:
+  en: "Total"
+  zh-CN: "合计"
+  zh-TW: "合計"
+pdf.note.missing:
+  en: "No price"
+  zh-CN: "缺价"
+  zh-TW: "缺價"
+pdf.note.cost:
+  en: "At cost"
+  zh-CN: "按成本"
+  zh-TW: "按成本"
+pdf.section.positions:
+  en: "Holdings (%{date})"
+  zh-CN: "持仓明细（%{date}）"
+  zh-TW: "持倉明細（%{date}）"
+pdf.column.holding:
+  en: "Holding"
+  zh-CN: "持仓"
+  zh-TW: "持倉"
+pdf.column.note:
+  en: "Note"
+  zh-CN: "备注"
+  zh-TW: "備註"
+pdf.no_rate:
+  en: "No rate"
+  zh-CN: "缺汇率"
+  zh-TW: "缺匯率"
+pdf.dividend_stocks:
+  en: "Dividend stocks"
+  zh-CN: "有分红的股票"
+  zh-TW: "有分紅的股票"
+pdf.column.symbol:
+  en: "Symbol"
+  zh-CN: "代码"
+  zh-TW: "程式碼"
+pdf.column.shares:
+  en: "Shares"
+  zh-CN: "持有股数"
+  zh-TW: "持有股數"
+pdf.column.per_share:
+  en: "Per share (12 mo)"
+  zh-CN: "近 12 个月每股"
+  zh-TW: "近 12 個月每股"
+pdf.dividends.note:
+  en: "Estimated from ex-dividend payouts in the 365 days before %{today} × shares in the latest record (%{recorded}), converted at the latest rates, before tax."
+  zh-CN: "按 %{today} 往前 365 天的除权分红 × 最新一期记录（%{recorded}）的股数估算，按最新汇率折算，未扣税。"
+  zh-TW: "按 %{today} 往前 365 天的除權分紅 × 最新一期記錄（%{recorded}）的股數估算，按最新匯率折算，未扣稅。"
+pdf.dividends.missing:
+  en: " %{count} more lack exchange rates and are not in the total."
+  zh-CN: "另有 %{count} 只缺汇率，没有计入合计。"
+  zh-TW: "另有 %{count} 只缺匯率，沒有計入合計。"
+pdf.section.dividends:
+  en: "Dividends"
+  zh-CN: "股息"
+  zh-TW: "股息"
+pdf.term.days_left:
+  en: "%{days} days left"
+  zh-CN: "剩 %{days} 天"
+  zh-TW: "剩 %{days} 天"
+pdf.term.days_past:
+  en: "Matured %{days} days ago"
+  zh-CN: "已到期 %{days} 天"
+  zh-TW: "已到期 %{days} 天"
+pdf.section.terms:
+  en: "Term Deposits"
+  zh-CN: "定期存单"
+  zh-TW: "定期存單"
+pdf.column.remaining:
+  en: "Remaining"
+  zh-CN: "剩余"
+  zh-TW: "剩餘"
+pdf.review.years:
+  en: "Years"
+  zh-CN: "年度"
+  zh-TW: "年度"
+pdf.review.months:
+  en: "Last 12 months"
+  zh-CN: "最近 12 个月"
+  zh-TW: "最近 12 個月"
+pdf.section.plans:
+  en: "Savings Plans"
+  zh-CN: "攒钱计划"
+  zh-TW: "攢錢計劃"
+pdf.column.plan:
+  en: "Plan"
+  zh-CN: "计划"
+  zh-TW: "計劃"
+pdf.column.goal:
+  en: "Goal"
+  zh-CN: "目标"
+  zh-TW: "目標"
+pdf.column.saved:
+  en: "Saved"
+  zh-CN: "已攒"
+  zh-TW: "已攢"
+pdf.column.progress:
+  en: "Progress"
+  zh-CN: "进度"
+  zh-TW: "進度"
+pdf.column.status:
+  en: "Status"
+  zh-CN: "状态"
+  zh-TW: "狀態"
+pdf.item_count:
+  en: "Items"
+  zh-CN: "物品数"
+  zh-TW: "物品數"
+pdf.net_spent:
+  en: "Net spent"
+  zh-CN: "净花费"
+  zh-TW: "淨花費"
+pdf.daily_cost_in_use:
+  en: "Daily cost of items in use"
+  zh-CN: "在用物品日均成本"
+  zh-TW: "在用物品日均成本"
+pdf.column.item:
+  en: "Item"
+  zh-CN: "物品"
+  zh-TW: "物品"
+pdf.column.first_purchase:
+  en: "First bought"
+  zh-CN: "首次购买"
+  zh-TW: "首次購買"
+pdf.column.purchases:
+  en: "Purchases"
+  zh-CN: "购买次数"
+  zh-TW: "購買次數"
+pdf.column.daily_cost:
+  en: "Daily cost"
+  zh-CN: "日均成本"
+  zh-TW: "日均成本"
+pdf.column.warranty:
+  en: "Warranty until"
+  zh-CN: "保修至"
+  zh-TW: "保修至"
+pdf.items.missing:
+  en: "%{count} lack exchange rates and are not in the totals."
+  zh-CN: "%{count} 项缺汇率，未计入汇总。"
+  zh-TW: "%{count} 項缺匯率，未計入彙總。"
+pdf.subs.monthly:
+  en: "Active subscriptions per month"
+  zh-CN: "有效订阅月均"
+  zh-TW: "有效訂閱月均"
+pdf.subs.yearly:
+  en: "Active subscriptions per year"
+  zh-CN: "有效订阅年合计"
+  zh-TW: "有效訂閱年合計"
+pdf.column.subscription:
+  en: "Subscription"
+  zh-CN: "订阅"
+  zh-TW: "訂閱"
+pdf.column.platform:
+  en: "Platform"
+  zh-CN: "平台"
+  zh-TW: "平臺"
+pdf.column.amount_cycle:
+  en: "Amount / cycle"
+  zh-CN: "金额 / 周期"
+  zh-TW: "金額 / 週期"
+pdf.column.next_charge:
+  en: "Next charge"
+  zh-CN: "下次扣费"
+  zh-TW: "下次扣費"
+pdf.liability.limit:
+  en: "Limit %{amount}"
+  zh-CN: "额度 %{amount}"
+  zh-TW: "額度 %{amount}"
+pdf.liability.loan:
+  en: "%{method} · %{months} months"
+  zh-CN: "%{method} · %{months} 期"
+  zh-TW: "%{method} · %{months} 期"
+pdf.column.detail:
+  en: "Details"
+  zh-CN: "说明"
+  zh-TW: "說明"
+pdf.column.owed:
+  en: "Owed / principal left"
+  zh-CN: "待还 / 剩余本金"
+  zh-TW: "待還 / 剩餘本金"
+pdf.column.next_payment:
+  en: "Next payment"
+  zh-CN: "下次还款"
+  zh-TW: "下次還款"
+pdf.liabilities.note:
+  en: "The liabilities tool keeps its own records and does not change the ledger; \"Total liabilities\" above comes from the latest ledger record."
+  zh-CN: "负债工具独立记录，不修改账本；上方「总负债」取自账本最新一期。"
+  zh-TW: "負債工具獨立記錄，不修改帳本；上方「總負債」取自帳本最新一期。"
+pdf.section.upcoming:
+  en: "Upcoming"
+  zh-CN: "近期事项"
+  zh-TW: "近期事項"
+pdf.column.event:
+  en: "Event"
+  zh-CN: "事项"
+  zh-TW: "事項"
+pdf.section.notes:
+  en: "Notes"
+  zh-CN: "说明"
+  zh-TW: "說明"
+pdf.notes:
+  en: "1. This statement is generated by Yian Assets from the local ledger and tools data. It is for personal records only and is not investment or financial advice.\n2. Holdings are converted to %{currency} at each record date's closing prices and exchange rates; when a quote is missing, the cost is used or the holding is left out, as marked in the details.\n3. \"Change\" compares with the previous record; \"Unrealized P&L\" covers only holdings with a cost; \"Today's P&L\" covers only instruments with quotes today.\n4. Items, subscriptions and liabilities are converted to the display currency at the latest rates; entries without a rate are left out.\n5. Returns in \"Return and risk\" are time-weighted over the records, so deposits and withdrawals do not affect them; returns are annualized only for ranges of at least half a year, volatility is annualized from the record intervals, and the Sharpe ratio uses a risk-free rate of 0.\n6. Dividends come from Yahoo Finance and are estimates.\n7. The data is entered by hand; rely on the official statements from your financial institutions."
+  zh-CN: "1. 本结单由屹安资产根据本机账本和工具数据生成，仅供个人记录，不构成任何投资或财务建议。\n2. 持仓按快照当日收盘价折算为 %{currency}，汇率取同日汇率；行情缺失时退回成本或不计入，已在明细中标注。\n3. 「较上期」指与上一期记录相比；「持仓盈亏」只统计有成本的持仓；「今日盈亏」只统计有当日行情的品种。\n4. 物品、订阅、负债的汇总按最新汇率折算为计价货币；缺汇率的条目不计入。\n5. 「收益与风险」的收益率按记录期时间加权，存取款不影响结果；区间满半年才折算年化，年化波动按记录间隔折算，夏普比率按无风险利率 0 计算。\n6. 分红与股息来自 Yahoo Finance，为估算值。\n7. 数据来自用户手动记录，请以金融机构的正式对账单为准。"
+  zh-TW: "1. 本結單由屹安資產根據本機帳本和工具資料生成，僅供個人記錄，不構成任何投資或財務建議。\n2. 持倉按快照當日收盤價折算為 %{currency}，匯率取同日匯率；行情缺失時退回成本或不計入，已在明細中標註。\n3. 「較上期」指與上一期記錄相比；「持倉盈虧」只統計有成本的持倉；「今日盈虧」只統計有當日行情的品種。\n4. 物品、訂閱、負債的彙總按最新匯率折算為計價貨幣；缺匯率的條目不計入。\n5. 「收益與風險」的收益率按記錄期時間加權，存取款不影響結果；區間滿半年才折算年化，年化波動按記錄間隔折算，夏普比率按無風險利率 0 計算。\n6. 分紅與股息來自 Yahoo Finance，為估算值。\n7. 資料來自使用者手動記錄，請以金融機構的正式對帳單為準。"
+pdf.meta.range:
+  en: "Record range"
+  zh-CN: "记录区间"
+  zh-TW: "記錄區間"
+pdf.meta.valuation_date:
+  en: "Valuation date"
+  zh-CN: "估值日期"
+  zh-TW: "估值日期"
+pdf.meta.source:
+  en: "Data source"
+  zh-CN: "数据来源"
+  zh-TW: "資料來源"
+pdf.risk.too_short:
+  en: "Under half a year"
+  zh-CN: "区间不足半年"
+  zh-TW: "區間不足半年"
+pdf.risk.metric:
+  en: "Metric"
+  zh-CN: "指标"
+  zh-TW: "指標"
+pdf.risk.range:
+  en: "From %{from} to %{to}, over all records."
+  zh-CN: "区间 %{from} 至 %{to}，按全部记录期计算。"
+  zh-TW: "區間 %{from} 至 %{to}，按全部記錄期計算。"
+pdf.risk.drawdown:
+  en: " The portfolio's max drawdown fell from the peak on %{peak} to the trough on %{trough}, %{recovered}."
+  zh-CN: "组合最大回撤从 %{peak} 的高点跌到 %{trough} 的低点，%{recovered}。"
+  zh-TW: "組合最大回撤從 %{peak} 的高點跌到 %{trough} 的低點，%{recovered}。"

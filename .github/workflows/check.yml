@@ -1,0 +1,23 @@
+# 每次推送和拉取请求都跑一遍 `./scripts/build.sh check`：格式、clippy（警告即失败）和全部测试。
+# 应用主要在 macOS 上用，GPUI 的 Metal 后端也只在 macOS 上编译，所以用 macOS 运行器。
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: ./scripts/build.sh check
