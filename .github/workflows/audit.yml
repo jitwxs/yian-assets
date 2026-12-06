@@ -1,0 +1,29 @@
+name: dependency audit
+
+on:
+  schedule:
+    - cron: '23 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      # This repository uses SHA-256 Git objects.
+      - name: Check out SHA-256 repository
+        env:
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          git init --object-format=sha256 "$GITHUB_WORKSPACE"
+          git remote add origin "$REPOSITORY_URL"
+          git fetch --no-tags --depth=1 origin "$COMMIT_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install cargo-audit
+        run: cargo install cargo-audit --locked
+      - name: Audit Cargo.lock
+        run: cargo audit

@@ -41,3 +41,19 @@
 ## 数据与隐私
 
 账本、设置和行情缓存保存在本机 SQLite 中。行情查询会向行情提供方发送标的代码、日期或搜索关键词，不发送持仓数量和金额。JSON 备份可能包含财务数据，请妥善保管。详见[数据与隐私](docs/product.zh-CN.md#设置数据与隐私)。
+
+### 指定构建目标
+
+`./scripts/build.sh build` 默认构建当前主机。也可显式指定 Rust 目标，例如：
+
+```sh
+rustup target add aarch64-apple-darwin
+./scripts/build.sh build --target aarch64-apple-darwin
+./scripts/build.sh build --target x86_64-pc-windows-gnu
+./scripts/build.sh build --target x86_64-unknown-linux-gnu
+./scripts/build.sh build --target all
+```
+
+在 macOS 上，`all` 依次构建当前 Mac 架构的 macOS、Windows x86_64 GNU 和 Linux x86_64 GNU 包。构建前会检查三个 Rust 目标是否已安装，任一构建失败即停止。Apple Silicon 可通过 `rustup target add aarch64-apple-darwin x86_64-pc-windows-gnu x86_64-unknown-linux-gnu` 安装目标；Intel Mac 将第一个目标换成 `x86_64-apple-darwin`。
+
+产物位于 `dist/`，显式目标的文件名包含完整 target triple。交叉构建前需安装相应 Rust target、C/C++ 交叉编译器、链接器和目标系统的原生依赖及 sysroot，并按工具链配置 Cargo 和 pkg-config；脚本不会自动安装这些工具。尤其是 Windows MSVC 目标需要 Windows SDK 和 MSVC 工具链。macOS 应用打包需要 macOS 的 `codesign`。跨平台构建与运行尚未验证；建议在目标系统测试产物。

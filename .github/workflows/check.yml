@@ -29,4 +29,9 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+      - name: Check shell scripts
+        run: |
+          command -v shellcheck >/dev/null || brew install shellcheck
+          bash -n scripts/build.sh scripts/generate-icons.sh
+          shellcheck scripts/build.sh scripts/generate-icons.sh
       - run: ./scripts/build.sh check
