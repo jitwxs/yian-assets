@@ -49,11 +49,9 @@ The ledger, settings and market cache are stored locally in SQLite. Market looku
 ```sh
 rustup target add aarch64-apple-darwin
 ./scripts/build.sh build --target aarch64-apple-darwin
-./scripts/build.sh build --target x86_64-pc-windows-gnu
 ./scripts/build.sh build --target x86_64-unknown-linux-gnu
-./scripts/build.sh build --target all
 ```
 
-On macOS, `all` builds macOS for the host architecture, Windows x86_64 GNU and Linux x86_64 GNU in sequence. It checks that all three Rust targets are installed before building and stops on the first failure. Install the targets with `rustup target add aarch64-apple-darwin x86_64-pc-windows-gnu x86_64-unknown-linux-gnu` on Apple Silicon (use `x86_64-apple-darwin` on Intel Macs).
+For all three desktop packages, open **Actions → build desktop packages → Run workflow** on GitHub. The manually triggered workflow builds macOS ARM64, Windows x64 and Linux x64 on their respective hosted runners. Download the archives from the completed run's Artifacts section within seven days. These are unsigned portable builds (the macOS app has an ad hoc signature), not installers; test each on its target system before distribution.
 
 Archives are written to `dist/`; explicit targets include the complete target triple in the name. Cross-compiling also requires the matching Rust target, C/C++ compiler, linker, target native libraries and sysroot, and appropriate Cargo and pkg-config configuration. The script does not install these. Windows MSVC targets require the Windows SDK and MSVC toolchain; packaging a macOS app requires macOS `codesign`. Cross-platform builds and execution have not yet been verified; test packages on their target systems.

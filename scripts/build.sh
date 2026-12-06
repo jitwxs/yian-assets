@@ -4,7 +4,7 @@
 #   ./scripts/build.sh          编译并启动（debug，默认）
 #   ./scripts/build.sh run      同上
 #   ./scripts/build.sh release  编译并启动 release 版本
-#   ./scripts/build.sh build [--target <Rust target|all>]  构建并打包到 dist/
+#   ./scripts/build.sh build [--target <Rust target>]  构建并打包到 dist/
 #   ./scripts/build.sh test     运行全部测试
 #   ./scripts/build.sh check    格式、clippy 和测试，提交前跑一遍
 #   ./scripts/build.sh clean    清理 target/ 和 dist/
@@ -30,6 +30,12 @@ die() { printf '\033[1;31m错误：\033[0m %s\n' "$*" >&2; exit 1; }
 
 require() {
   command -v "$1" > /dev/null 2>&1 || die "找不到 $1，请先安装（https://rustup.rs）"
+}
+
+check_windows_gnu_tools() {
+  if ! command -v x86_64-w64-mingw32-dlltool >/dev/null 2>&1; then
+    die '缺少 x86_64-w64-mingw32-dlltool；在 macOS 上请先运行 brew install mingw-w64，并确保 Homebrew 的 bin 目录在 PATH 中。'
+  fi
 }
 
 # 从 [workspace.package] 读版本号。
@@ -85,34 +91,8 @@ cmd_build() {
   local ver name dir target target_os target_arch binary_dir entry
   target=""
   if [[ $# -gt 0 ]]; then
-    [[ $# == 2 && $1 == --target && -n $2 ]] || die '用法：build [--target <Rust target|all>]'
+    [[ $# == 2 && $1 == --target && -n $2 ]] || die '用法：build [--target <Rust target>]'
     target=$2
-  fi
-  if [[ $target == all ]]; then
-    [[ $OS == macos ]] || die 'all 需要在 macOS 上执行，以便构建和签名 macOS 应用'
-    require rustup
-    local mac_target missing installed item
-    case "$ARCH" in
-      arm64|aarch64) mac_target=aarch64-apple-darwin ;;
-      x86_64) mac_target=x86_64-apple-darwin ;;
-      *) die "不支持的 macOS 架构：$ARCH" ;;
-    esac
-    local targets=("$mac_target" x86_64-pc-windows-gnu x86_64-unknown-linux-gnu)
-    installed=$(rustup target list --installed)
-    missing=''
-    for item in "${targets[@]}"; do
-      if ! grep -Fxq "$item" <<< "$installed"; then
-        missing="$missing $item"
-      fi
-    done
-    if [[ -n $missing ]]; then
-      die "缺少 Rust 目标：${missing}。请运行 rustup target add${missing}，并配置对应的交叉编译器、链接器和目标系统依赖。"
-    fi
-    log '构建 macOS（当前架构）、Windows x86_64 和 Linux x86_64'
-    for item in "${targets[@]}"; do
-      cmd_build --target "$item"
-    done
-    return
   fi
   target_os=$OS
   target_arch=$ARCH
@@ -124,6 +104,10 @@ cmd_build() {
       x86_64-unknown-linux-gnu|aarch64-unknown-linux-gnu) target_os=linux ;;
       *) die "不支持的目标：$target" ;;
     esac
+    if [[ $target_os == windows && $OS != windows ]]; then
+      die '当前 GPUI Windows release 着色器只能在 Windows 主机生成，暂不支持跨平台构建 Windows 包。'
+    fi
+    [[ $target != x86_64-pc-windows-gnu ]] || check_windows_gnu_tools
     target_arch=${target%%-*}
     [[ $target_arch == aarch64 && $target_os == macos ]] && target_arch=arm64
     binary_dir="$TARGET_DIR/$target/release"

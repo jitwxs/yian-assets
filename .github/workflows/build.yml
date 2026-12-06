@@ -1,0 +1,79 @@
+name: build desktop packages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS ARM64
+            runner: macos-15
+            artifact: yian-assets-macos-arm64
+            archive: dist/*.tar.gz
+          - name: Windows x64
+            runner: windows-2022
+            artifact: yian-assets-windows-x64
+            archive: dist/*.zip
+          - name: Linux x64
+            runner: ubuntu-24.04
+            artifact: yian-assets-linux-x64
+            archive: dist/*.tar.gz
+    steps:
+      - name: Check out SHA-256 repository
+        shell: bash
+        env:
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          git init --object-format=sha256 "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" remote add origin "$REPOSITORY_URL"
+          git -C "$GITHUB_WORKSPACE" fetch --no-tags --depth=1 origin "$COMMIT_SHA"
+          git -C "$GITHUB_WORKSPACE" checkout --detach FETCH_HEAD
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc g++ clang pkg-config libfontconfig-dev libwayland-dev \
+            libwebkit2gtk-4.1-dev libxkbcommon-x11-dev libx11-xcb-dev \
+            libssl-dev libzstd-dev libasound2-dev vulkan-validationlayers libvulkan1
+      - name: Build and package macOS and Linux
+        if: runner.os != 'Windows'
+        shell: bash
+        run: ./scripts/build.sh build
+      - name: Build and package Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          rustc -vV
+          if (-not ((rustc -vV) -match '^host: x86_64-pc-windows-msvc$')) {
+            throw 'The Windows build requires the x86_64 MSVC Rust toolchain.'
+          }
+          cargo build --release --locked --bin yian-assets
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $metadata = cargo metadata --no-deps --locked --format-version 1 | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $version = ($metadata.packages | Where-Object { $_.name -eq 'yian-assets' }).version
+          if (-not $version) { throw 'Cannot determine application version.' }
+          $name = "yian-assets-$version-windows-x86_64"
+          New-Item -ItemType Directory -Force "dist/$name" | Out-Null
+          Copy-Item target/release/yian-assets.exe "dist/$name/"
+          Copy-Item README.md "dist/$name/"
+          Compress-Archive -Path "dist/$name" -DestinationPath "dist/$name.zip" -Force
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.archive }}
+          if-no-files-found: error
+          retention-days: 7

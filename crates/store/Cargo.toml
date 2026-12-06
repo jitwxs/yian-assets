@@ -8,7 +8,7 @@ rust-i18n = "4.2"
 ledger = { path = "../ledger" }
 market = { path = "../market" }
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
-rusqlite = { version = "0.37", features = ["bundled"] }
+rusqlite = { version = "0.41", features = ["bundled"] }
 rust_decimal = "1"
 dirs = "6"
 

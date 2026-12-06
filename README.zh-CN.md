@@ -49,11 +49,9 @@
 ```sh
 rustup target add aarch64-apple-darwin
 ./scripts/build.sh build --target aarch64-apple-darwin
-./scripts/build.sh build --target x86_64-pc-windows-gnu
 ./scripts/build.sh build --target x86_64-unknown-linux-gnu
-./scripts/build.sh build --target all
 ```
 
-在 macOS 上，`all` 依次构建当前 Mac 架构的 macOS、Windows x86_64 GNU 和 Linux x86_64 GNU 包。构建前会检查三个 Rust 目标是否已安装，任一构建失败即停止。Apple Silicon 可通过 `rustup target add aarch64-apple-darwin x86_64-pc-windows-gnu x86_64-unknown-linux-gnu` 安装目标；Intel Mac 将第一个目标换成 `x86_64-apple-darwin`。
+构建三端应用包可在 GitHub 打开 **Actions → build desktop packages → Run workflow**。手动触发后，工作流分别在对应的 GitHub 托管运行器上构建 macOS ARM64、Windows x64 和 Linux x64，并在运行详情的 Artifacts 中提供下载，保留 7 天。这些是未正式签名的便携包（macOS 使用临时签名），不是安装程序；对外分发前应在目标系统验证。
 
 产物位于 `dist/`，显式目标的文件名包含完整 target triple。交叉构建前需安装相应 Rust target、C/C++ 交叉编译器、链接器和目标系统的原生依赖及 sysroot，并按工具链配置 Cargo 和 pkg-config；脚本不会自动安装这些工具。尤其是 Windows MSVC 目标需要 Windows SDK 和 MSVC 工具链。macOS 应用打包需要 macOS 的 `codesign`。跨平台构建与运行尚未验证；建议在目标系统测试产物。
