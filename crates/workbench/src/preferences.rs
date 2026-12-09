@@ -235,6 +235,15 @@ pub struct Preferences {
 impl EventEmitter<PreferencesEvent> for Preferences {}
 
 impl Preferences {
+    pub(crate) fn reload(&mut self, cx: &mut Context<Self>) {
+        *self = Self::new(self.storage.clone());
+        cx.emit(PreferencesEvent::AppearanceChanged);
+        cx.emit(PreferencesEvent::LanguageChanged);
+        cx.emit(PreferencesEvent::CurrencyChanged);
+        cx.emit(PreferencesEvent::PrivacyChanged);
+        cx.emit(PreferencesEvent::OptionsChanged);
+        cx.notify();
+    }
     pub fn new(storage: Storage) -> Self {
         let read = |key: &str| {
             storage
@@ -289,21 +298,6 @@ impl Preferences {
         self.benchmark = symbol;
         cx.emit(PreferencesEvent::OptionsChanged);
         cx.notify();
-    }
-
-    /// 备份用：关注列表和对比基准。
-    pub(crate) fn watchlist(&self) -> ledger::backup::Watchlist {
-        ledger::backup::Watchlist {
-            followed: self
-                .followed_quotes
-                .iter()
-                .map(|quote| ledger::backup::WatchedQuote {
-                    symbol: quote.symbol.clone(),
-                    name: quote.name.clone(),
-                })
-                .collect(),
-            benchmark: self.benchmark.clone(),
-        }
     }
 
     /// 导入备份时整体换掉关注列表和对比基准。

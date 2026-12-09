@@ -2951,8 +2951,12 @@ fn backups_carry_the_watchlist_and_restore_it_on_import(cx: &mut TestAppContext)
         .update(|cx| shell.read(cx).backup_json(cx))
         .expect("a saved ledger exports");
     assert_eq!(
-        ledger::import_backup(&exported).unwrap().watchlist,
-        Some(watchlist)
+        store::Store::stage_full_json(&exported)
+            .unwrap()
+            .1
+            .setting("benchmark")
+            .unwrap(),
+        watchlist.benchmark
     );
 
     // 旧备份没有这一段，导入后保留本机原来的设置。
@@ -2969,4 +2973,50 @@ fn backups_carry_the_watchlist_and_restore_it_on_import(cx: &mut TestAppContext)
         setting("followed_quotes").as_deref(),
         Some("CNY=X\tUSD/CNY")
     );
+}
+
+#[gpui_kit::test]
+fn full_backup_restores_tools_and_settings_without_a_ledger(cx: &mut TestAppContext) {
+    let storage = Storage::in_memory(None);
+    let (handle, shell) = open_shell_with(cx, storage.clone());
+    let tools = tools_model(cx);
+    let subscription = tools::demo::collection(chrono::Local::now().date_naive(), &[])
+        .subscriptions
+        .into_iter()
+        .next()
+        .unwrap()
+        .value;
+    cx.update(|cx| {
+        tools.update(cx, |model, cx| {
+            model.add_subscription(subscription, cx).unwrap();
+        });
+        Preferences::global(cx).update(cx, |model, cx| model.set_appearance(Appearance::Dark, cx));
+    });
+    let json = cx.update(|cx| shell.read(cx).backup_json(cx)).unwrap();
+    cx.update(|cx| {
+        shell.update(cx, |shell, cx| shell.start_demo(cx));
+    });
+    cx.run_until_parked();
+    let demo_export = cx.update(|cx| shell.read(cx).backup_json(cx)).unwrap();
+    let (_, staged) = Store::stage_full_json(&demo_export).unwrap();
+    assert!(staged.load_ledger().unwrap().is_empty());
+    assert_eq!(staged.tool_items("subscriptions").unwrap().len(), 1);
+    cx.update(|cx| {
+        Preferences::global(cx).update(cx, |model, cx| model.set_appearance(Appearance::Light, cx))
+    });
+    cx.update_window(handle, |_, window, cx| {
+        shell.update(cx, |shell, cx| {
+            shell.run_import("backup.json", &json, window, cx)
+        });
+    })
+    .unwrap();
+    cx.run_until_parked();
+    cx.update(|cx| {
+        assert_eq!(LedgerModel::global(cx).read(cx).source(), DataSource::Empty);
+        assert_eq!(tools.read(cx).data().subscriptions.len(), 1);
+        assert_eq!(
+            Preferences::global(cx).read(cx).appearance(),
+            Appearance::Dark
+        );
+    });
 }

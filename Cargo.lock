@@ -7210,6 +7210,8 @@ dependencies = [
  "rusqlite",
  "rust-i18n",
  "rust_decimal",
+ "serde",
+ "serde_json",
  "tempfile",
 ]
 

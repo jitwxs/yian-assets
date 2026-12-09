@@ -37,6 +37,7 @@ pub struct ImportSummary {
     pub snapshots: usize,
     /// 备份里的关注列表和对比基准；旧备份没有。
     pub watchlist: Option<backup::Watchlist>,
+    pub full: bool,
 }
 
 const KEPT_BACKUPS: usize = 5;
@@ -145,6 +146,45 @@ impl LedgerModel {
         text: &str,
         cx: &mut Context<Self>,
     ) -> Result<ImportSummary, ImportError> {
+        if serde_json::from_str::<serde_json::Value>(text)
+            .ok()
+            .and_then(|value| {
+                value
+                    .get("format")
+                    .and_then(|v| v.as_str())
+                    .map(str::to_owned)
+            })
+            .as_deref()
+            == Some("yian-full-backup")
+        {
+            let (backup, staged) = store::Store::stage_full_json(text)
+                .map_err(|error| ImportError::InvalidTools(error.to_string()))?;
+            let imported = staged
+                .load_ledger()
+                .map_err(|error| ImportError::InvalidTools(error.to_string()))?;
+            let summary = ImportSummary {
+                accounts: imported.accounts().len(),
+                snapshots: imported.snapshots().len(),
+                watchlist: None,
+                full: true,
+            };
+            if let Some(problem) = &self.problem {
+                return Err(ImportError::Storage(problem.clone()));
+            }
+            let backup_dir = self.storage.backup_dir().map(ToOwned::to_owned);
+            self.storage
+                .with(|store| {
+                    if let Some(directory) = &backup_dir {
+                        store.rotate_backup(directory, KEPT_BACKUPS)?;
+                    }
+                    store.apply_full(&backup)
+                })
+                .ok_or_else(|| ImportError::Storage(t!("error.storage_unavailable").to_string()))?
+                .map_err(|error| ImportError::Storage(error.to_string()))?;
+            self.saved = imported;
+            self.demo = None;
+            return Ok(summary);
+        }
         let backup = ledger::import_backup(text).map_err(ImportError::Invalid)?;
         let tools = PreparedTools::new(&backup.tools).map_err(ImportError::InvalidTools)?;
         let imported = backup.ledger;
@@ -152,12 +192,27 @@ impl LedgerModel {
             accounts: imported.accounts().len(),
             snapshots: imported.snapshots().len(),
             watchlist: backup.watchlist,
+            full: false,
         };
         self.commit(imported, Some(&tools))
             .map_err(ImportError::Storage)?;
         self.demo = None;
         self.changed(cx);
         Ok(summary)
+    }
+
+    pub(crate) fn finish_full_import(&mut self, cx: &mut Context<Self>) {
+        self.changed(cx);
+    }
+
+    pub(crate) fn export_full(&self) -> Result<String, String> {
+        if let Some(problem) = &self.problem {
+            return Err(problem.clone());
+        }
+        self.storage
+            .with(|store| store.export_full_json())
+            .ok_or_else(|| t!("error.storage_unavailable").to_string())?
+            .map_err(|error| error.to_string())
     }
 
     /// 保存编辑后的账本。演示数据只在内存里，不能保存。
@@ -178,13 +233,14 @@ impl LedgerModel {
         Ok(())
     }
 
-    /// 导出本机账本，连同工具数据和关注列表。没有本机账本时返回 `None`。
+    /// 导出本机账本，连同工具数据和关注列表；空账本也可备份。
     pub fn export(
         &self,
         tools: &serde_json::Value,
         watchlist: &backup::Watchlist,
     ) -> Option<String> {
-        self.has_saved_ledger()
+        self.problem
+            .is_none()
             .then(|| backup::to_json_full(&self.saved, tools, Some(watchlist)))
     }
 

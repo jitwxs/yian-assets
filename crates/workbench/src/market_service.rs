@@ -92,6 +92,13 @@ pub struct MarketService {
 impl EventEmitter<MarketEvent> for MarketService {}
 
 impl MarketService {
+    pub(crate) fn reload(&mut self, cx: &mut Context<Self>) {
+        let revision = self.book_revision.wrapping_add(1);
+        *self = Self::new(self.storage.clone(), self.fetcher.clone());
+        self.book_revision = revision;
+        cx.emit(MarketEvent::PricesChanged);
+        cx.notify();
+    }
     pub fn new(storage: Storage, fetcher: Arc<dyn Fetcher>) -> Self {
         // 先读缓存，没有网络也能估值。
         let book = storage

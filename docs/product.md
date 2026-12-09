@@ -81,7 +81,7 @@ Choose English, Simplified Chinese or Traditional Chinese (or follow the system)
 
 ![Settings](images/settings.png)
 
-The ledger, settings, market cache and tool data are stored locally in SQLite. Market data and symbol search requests include instrument codes, dates or search terms, not holding amounts or quantities. Update checks contact GitHub and do not include ledger data. JSON backups use the current version 3 format and include tool data and the watchlist. Backups may contain financial information: store them securely.
+The ledger, settings, market cache and tool data are stored locally in SQLite. Market data and symbol search requests include instrument codes, dates or search terms, not holding amounts or quantities. Update checks contact GitHub and do not include ledger data. JSON exports contain all saved local data, including the ledger, tools, settings, watchlist, notification history and market cache. Demo data and unsaved edits are excluded. Importing a full backup replaces the saved data and keeps a local database copy first. Full backups require the same database schema version; existing version 3 backups remain importable. JSON backups are unencrypted and may contain financial information: store them securely.
 
 ## Keyboard shortcuts
 

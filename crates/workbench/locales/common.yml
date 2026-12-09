@@ -80,9 +80,9 @@ data.replace.title:
   zh-CN: "替换本机数据？"
   zh-TW: "替換本機資料？"
 data.replace.description:
-  en: "Importing “%{name}” replaces the ledger and the savings, items, subscriptions and liabilities data (%{snapshots} records now). A copy of the local data is kept before replacing."
-  zh-CN: "导入「%{name}」将替换账本和攒钱、物品、订阅、负债数据（现有 %{snapshots} 期记录）。替换前会自动保留一份本机数据副本。"
-  zh-TW: "匯入「%{name}」將替換帳本和攢錢、物品、訂閱、負債資料（現有 %{snapshots} 期記錄）。替換前會自動保留一份本機資料副本。"
+  en: "Importing “%{name}” replaces local data (currently %{snapshots} ledger records). A full backup also replaces settings, notices and cached prices. A local copy is kept before replacing."
+  zh-CN: "导入「%{name}」将替换本机数据（现有 %{snapshots} 期账本记录）。完整备份还会替换设置、通知和行情缓存。替换前会保留一份本机数据副本。"
+  zh-TW: "匯入「%{name}」將替換本機資料（現有 %{snapshots} 期帳本記錄）。完整備份還會替換設定、通知和行情快取。替換前會保留一份本機資料副本。"
 data.replace.ok:
   en: "Replace"
   zh-CN: "替换"
@@ -104,9 +104,9 @@ data.save_failed:
   zh-CN: "无法保存到本机"
   zh-TW: "無法儲存到本機"
 data.export.nothing:
-  en: "No ledger to export"
-  zh-CN: "没有可导出的账本"
-  zh-TW: "沒有可匯出的帳本"
+  en: "Cannot export backup"
+  zh-CN: "无法导出备份"
+  zh-TW: "無法匯出備份"
 data.export.no_ledger:
   en: "There is no ledger on this computer yet."
   zh-CN: "本机还没有账本。"
@@ -120,9 +120,9 @@ data.export.title:
   zh-CN: "导出备份？"
   zh-TW: "匯出備份？"
 data.export.description:
-  en: "The backup file contains unencrypted ledger data."
-  zh-CN: "备份文件包含明文账本数据。"
-  zh-TW: "備份檔案包含明文帳本資料。"
+  en: "The unencrypted backup contains all saved data, including settings, notices and market cache. Demo data and unsaved edits are excluded."
+  zh-CN: "备份未加密，包含全部已保存数据，包括设置、通知和行情缓存。不包含演示数据和未保存的编辑。"
+  zh-TW: "備份未加密，包含全部已儲存資料，包括設定、通知和行情快取。不包含演示資料和未儲存的編輯。"
 data.export.ok:
   en: "Choose Location…"
   zh-CN: "选择位置…"

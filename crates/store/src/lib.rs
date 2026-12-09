@@ -6,6 +6,7 @@
 rust_i18n::i18n!("locales", fallback = "en");
 
 mod error;
+mod full_backup;
 mod notices;
 mod prices;
 mod rows;
@@ -23,6 +24,7 @@ use rusqlite::{Connection, OptionalExtension as _, params};
 use rows::HoldingRow;
 
 pub use error::StoreError;
+pub use full_backup::FullBackup;
 pub use notices::NoticeRow;
 pub use schema::LATEST_VERSION;
 

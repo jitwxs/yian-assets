@@ -61,6 +61,11 @@ fn from_row(row: NoticeRow) -> Option<Notice> {
 }
 
 impl NoticesModel {
+    pub(crate) fn reload(&mut self, cx: &mut Context<Self>) {
+        *self = Self::new(self.storage.clone());
+        cx.emit(NoticesEvent::Changed);
+        cx.notify();
+    }
     pub fn new(storage: Storage) -> Self {
         let notices = storage
             .with(|store| store.notices())

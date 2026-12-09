@@ -66,9 +66,14 @@ impl Shell {
             .read(cx)
             .data()
             .is_empty();
+        let full = serde_json::from_str::<serde_json::Value>(&text)
+            .ok()
+            .and_then(|v| v.get("format").and_then(|v| v.as_str()).map(str::to_owned))
+            .as_deref()
+            == Some("yian-full-backup");
         let existing = {
             let model = self.ledger.read(cx);
-            (model.has_saved_ledger() || has_tools).then(|| model.saved().snapshots().len())
+            (full || model.has_saved_ledger() || has_tools).then(|| model.saved().snapshots().len())
         };
         let Some(snapshots) = existing else {
             self.run_import(name, &text, window, cx);
@@ -116,24 +121,34 @@ impl Shell {
             Ok(summary) => {
                 crate::tools_model::ToolsModel::global(cx)
                     .update(cx, |model, cx| model.reloaded(cx));
-                // 通知是派生记录：换了数据，历史从此重新累积。
-                crate::notices_model::NoticesModel::global(cx)
-                    .update(cx, |notices, cx| notices.clear(cx));
-                // 备份里带了关注列表就换成它的；旧备份没有，保留本机的。
-                if let Some(watchlist) = summary.watchlist.clone() {
-                    let saved = self.preferences.update(cx, |preferences, cx| {
-                        preferences.replace_watchlist(watchlist, cx)
-                    });
-                    if let Err(error) = saved {
-                        window.push_notification(
-                            Notification::warning(t!(
-                                "data.import.watchlist_failed",
-                                error = error
-                            )),
-                            cx,
-                        );
+                if summary.full {
+                    self.preferences.update(cx, |model, cx| model.reload(cx));
+                    crate::notices_model::NoticesModel::global(cx)
+                        .update(cx, |model, cx| model.reload(cx));
+                    crate::market_service::MarketService::global(cx)
+                        .update(cx, |model, cx| model.reload(cx));
+                    self.ledger
+                        .update(cx, |model, cx| model.finish_full_import(cx));
+                } else {
+                    // 通知是派生记录：换了数据，历史从此重新累积。
+                    crate::notices_model::NoticesModel::global(cx)
+                        .update(cx, |notices, cx| notices.clear(cx));
+                    // 备份里带了关注列表就换成它的；旧备份没有，保留本机的。
+                    if let Some(watchlist) = summary.watchlist.clone() {
+                        let saved = self.preferences.update(cx, |preferences, cx| {
+                            preferences.replace_watchlist(watchlist, cx)
+                        });
+                        if let Err(error) = saved {
+                            window.push_notification(
+                                Notification::warning(t!(
+                                    "data.import.watchlist_failed",
+                                    error = error
+                                )),
+                                cx,
+                            );
+                        }
+                        self.refresh_market(false, cx);
                     }
-                    self.refresh_market(false, cx);
                 }
                 window.push_notification(
                     Notification::success(t!(
@@ -168,13 +183,8 @@ impl Shell {
     }
 
     pub fn export_backup(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if !self.ledger.read(cx).has_saved_ledger() {
-            return show_problem(
-                window,
-                cx,
-                t!("data.export.nothing").to_string(),
-                t!("data.export.no_ledger").to_string(),
-            );
+        if let Err(reason) = self.ledger.read(cx).export_full() {
+            return show_problem(window, cx, t!("data.export.nothing").to_string(), reason);
         }
         let shell = cx.weak_entity();
         window.open_alert_dialog(cx, move |dialog, _, _| {
@@ -197,23 +207,18 @@ impl Shell {
         });
     }
 
-    /// 选一个位置，把本机账本导出为 JSON。
-    /// 备份文件的内容：本机账本、工具数据、关注列表。没有本机账本时为 `None`。
+    /// 导出全部持久化数据；演示数据和未保存的编辑不在数据库里。
     pub fn backup_json(&self, cx: &gpui_kit::App) -> Option<String> {
-        let tools = crate::tools_model::ToolsModel::global(cx).read(cx).export();
-        let watchlist = self.preferences.read(cx).watchlist();
-        self.ledger.read(cx).export(&tools, &watchlist)
+        self.ledger.read(cx).export_full().ok()
     }
 
     fn write_backup(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(json) = self.backup_json(cx) else {
-            show_problem(
-                window,
-                cx,
-                t!("data.export.nothing").to_string(),
-                t!("data.export.demo").to_string(),
-            );
-            return;
+        let json = match self.ledger.read(cx).export_full() {
+            Ok(json) => json,
+            Err(reason) => {
+                show_problem(window, cx, t!("data.export.nothing").to_string(), reason);
+                return;
+            }
         };
         let directory = dirs_home().unwrap_or_else(|| Path::new(".").to_owned());
         let suggested = format!("yian-backup-{}.json", chrono::Local::now().format("%Y%m%d"));

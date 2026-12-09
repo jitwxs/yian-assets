@@ -152,7 +152,7 @@ impl Shell {
             let shell = shell.clone();
             let model = ledger.read(cx);
             let last_backup = model.last_backup();
-            let enabled = model.has_saved_ledger();
+            let enabled = self.ledger.read(cx).problem().is_none();
             setting_row(t!("settings.export")).child(
                 h_flex()
                     .gap_2()
