@@ -67,6 +67,8 @@ Track providers, monthly or annual billing and automatic renewal. The page summa
 
 Track credit cards, rent and mortgages. Credit cards include statement and payment dates; mortgages include a repayment schedule. Upcoming payments can be marked paid, and the page shows liability progress and details.
 
+Open the 90-day cash flow calendar on the Liabilities page and select cash accounts to see scheduled payments, the lowest projected balance, and the day 90 balance. The projection starts with cash from the latest snapshot and uses the latest available exchange rates. Card-linked subscriptions appear on the card payment date unless an existing bill covers them. You can opt in to counting deposit principal as available cash at maturity. The stepped chart shows projected daily balances, and the bars show net cash flow per seven-day period. Hover for dates and amounts. With amounts hidden, the chart shows the weekly number of scheduled movements.
+
 ![Liabilities](images/liabilities.png)
 
 ## Statement, sharing and notifications

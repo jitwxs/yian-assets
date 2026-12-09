@@ -5,6 +5,7 @@
 
 rust_i18n::i18n!("locales", fallback = "en");
 
+mod cash_flow;
 mod data;
 pub mod demo;
 mod items;
@@ -13,6 +14,7 @@ mod notices;
 mod savings;
 mod subscriptions;
 
+pub use cash_flow::{CashMovement, cash_movements};
 pub use data::{Collection, Data, Stored};
 pub use items::{Cost, Item, Purchase, Repurchase, Status as ItemStatus};
 pub use liabilities::{

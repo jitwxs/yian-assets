@@ -1690,6 +1690,41 @@ fn the_liabilities_page_totals_what_is_owed(cx: &mut TestAppContext) {
     assert!(exists(cx, handle, "liabilities-cards"));
 }
 
+#[gpui_kit::test]
+fn cash_flow_charts_follow_amount_privacy(cx: &mut TestAppContext) {
+    let (handle, shell) = open_demo(cx);
+    let model = tools_model(cx);
+    cx.update(|cx| {
+        let today = chrono::Local::now().date_naive();
+        let mut sub = tools::demo::collection(today, &[]).subscriptions[0]
+            .value
+            .clone();
+        sub.payment = None;
+        sub.first_charge = today;
+        sub.reopen();
+        model.update(cx, |model, cx| model.add_subscription(sub, cx).unwrap());
+    });
+    show(cx, &shell, Destination::Liabilities);
+    click(cx, handle, "cash-flow-calendar");
+    assert!(exists(cx, handle, "cash-flow-count-plot"));
+    assert!(!exists(cx, handle, "cash-flow-balance-plot"));
+    click(cx, handle, "sidebar-privacy");
+    assert!(exists(cx, handle, "cash-flow-balance-plot"));
+    assert!(!exists(cx, handle, "cash-flow-count-plot"));
+}
+
+#[gpui_kit::test]
+fn cash_flow_calendar_opens_without_liabilities(cx: &mut TestAppContext) {
+    let (handle, shell) = open_shell(cx);
+    show(cx, &shell, Destination::Liabilities);
+    assert!(exists(cx, handle, "liabilities-empty"));
+    assert!(!exists(cx, handle, "cash-flow-agenda"));
+    click(cx, handle, "cash-flow-calendar");
+    assert!(exists(cx, handle, "cash-flow-agenda"));
+    click(cx, handle, "cash-flow-calendar");
+    assert!(!exists(cx, handle, "cash-flow-agenda"));
+}
+
 fn tools_model_in(cx: &mut gpui_kit::App) -> gpui_kit::Entity<workbench::ToolsModel> {
     workbench::ToolsModel::global(cx)
 }

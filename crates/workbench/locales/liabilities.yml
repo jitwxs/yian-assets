@@ -351,3 +351,87 @@ liabilities.monthly_payment:
   en: "%{amount} a month"
   zh-CN: "月供 %{amount}"
   zh-TW: "月供 %{amount}"
+cash_flow.title:
+  en: "90-day cash flow"
+  zh-CN: "未来 90 天现金流日历"
+  zh-TW: "未來 90 天現金流日曆"
+cash_flow.collapse:
+  en: "Hide cash flow calendar"
+  zh-CN: "收起现金流日历"
+  zh-TW: "收起現金流日曆"
+cash_flow.accounts:
+  en: "Accounts used for opening cash"
+  zh-CN: "计入期初现金的账户"
+  zh-TW: "計入期初現金的帳戶"
+cash_flow.assumptions:
+  en: "Starts today with the selected snapshot cash. Includes recorded obligations and scheduled renewals using the latest available exchange rates. Overdue items shown here are assumed payable today."
+  zh-CN: "从今天起算，以所选账户的快照现金为起点，按最新可用汇率折算已记录的应付款和计划续费。列出的逾期款项按今天支付估算。"
+  zh-TW: "從今天起算，以所選帳戶的快照現金為起點，按最新可用匯率換算已記錄的應付款和預定續費。列出的逾期款項按今天支付估算。"
+cash_flow.terms:
+  en: "Release maturing deposit principal to cash"
+  zh-CN: "存单到期后将本金计入现金"
+  zh-TW: "存單到期後將本金計入現金"
+cash_flow.unknown:
+  en: "Amount pending"
+  zh-CN: "金额待定"
+  zh-TW: "金額待定"
+cash_flow.partial:
+  en: "%{count} entries have unknown amounts or missing exchange rates. Balances reflect available data only."
+  zh-CN: "有 %{count} 项金额待定或缺少汇率，余额仅按可用数据估算。"
+  zh-TW: "有 %{count} 項金額待定或缺少匯率，餘額僅按可用資料估算。"
+cash_flow.balance:
+  en: "End-of-day balance %{amount}"
+  zh-CN: "日末余额 %{amount}"
+  zh-TW: "日末餘額 %{amount}"
+cash_flow.opening:
+  en: "Opening cash %{amount} · snapshot %{date}"
+  zh-CN: "期初现金 %{amount} · 快照 %{date}"
+  zh-TW: "期初現金 %{amount} · 快照 %{date}"
+cash_flow.minimum:
+  en: "Lowest projected balance %{amount} · %{date}"
+  zh-CN: "预计最低余额 %{amount} · %{date}"
+  zh-TW: "預計最低餘額 %{amount} · %{date}"
+cash_flow.ending:
+  en: "Day 90 projected balance %{amount}"
+  zh-CN: "第 90 天预计余额 %{amount}"
+  zh-TW: "第 90 天預計餘額 %{amount}"
+cash_flow.no_cash:
+  en: "Select an account with a positive cash balance to project balances."
+  zh-CN: "选择有正现金余额的账户，即可预测余额。"
+  zh-TW: "選擇有正現金餘額的帳戶，即可預測餘額。"
+cash_flow.empty:
+  en: "No scheduled cash movements in the next 90 days."
+  zh-CN: "未来 90 天暂无已知收付款。"
+  zh-TW: "未來 90 天暫無已知收付款。"
+cash_flow.start_label:
+  en: "Opening cash"
+  zh-CN: "期初现金"
+  zh-TW: "期初現金"
+cash_flow.low_label:
+  en: "Lowest balance"
+  zh-CN: "预计最低余额"
+  zh-TW: "預計最低餘額"
+cash_flow.end_label:
+  en: "Closing balance"
+  zh-CN: "期末余额"
+  zh-TW: "期末餘額"
+cash_flow.low_series:
+  en: "Balance"
+  zh-CN: "余额"
+  zh-TW: "餘額"
+cash_flow.trend:
+  en: "Projected daily balance · %{currency}"
+  zh-CN: "预计日末余额 · %{currency}"
+  zh-TW: "預計日末餘額 · %{currency}"
+cash_flow.weekly:
+  en: "Weekly net cash flow · %{currency}"
+  zh-CN: "每周净现金流 · %{currency}"
+  zh-TW: "每週淨現金流 · %{currency}"
+cash_flow.agenda:
+  en: "Scheduled movements"
+  zh-CN: "收付款明细"
+  zh-TW: "收付款明細"
+cash_flow.counts:
+  en: "Scheduled payments and receipts per week"
+  zh-CN: "每周收付款笔数"
+  zh-TW: "每週收付款筆數"
