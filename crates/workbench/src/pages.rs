@@ -21,6 +21,7 @@ impl Shell {
             Destination::Items => self.items_page(window, cx),
             Destination::Subscriptions => self.subscriptions_page(window, cx),
             Destination::Liabilities => self.liabilities_page(window, cx),
+            Destination::CashFlow => self.cash_flow_page(window, cx),
             Destination::Statement => div()
                 .size_full()
                 .children(self.statement_preview.clone())

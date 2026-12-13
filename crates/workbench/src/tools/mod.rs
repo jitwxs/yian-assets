@@ -1,4 +1,4 @@
-//! 工具：攒钱、物品、订阅、负债四个页面，和它们产生的到期通知。
+//! 工具：攒钱、物品、订阅、负债、现金流五个页面，和它们产生的到期通知。
 
 use rust_i18n::t;
 use std::collections::HashSet;
@@ -15,6 +15,7 @@ use crate::notices_model::NoticesModel;
 use crate::shell::Shell;
 use crate::tools_model::ToolsModel;
 
+mod cash_flow;
 pub(crate) mod common;
 mod items;
 mod liabilities;
@@ -51,7 +52,7 @@ impl Target {
     }
 }
 
-/// 四个页面的界面状态。
+/// 工具页面的界面状态。
 pub(crate) struct ToolsState {
     /// 当前展开的行，每页至多一行。
     pub expanded: Option<(Destination, i64)>,
@@ -61,6 +62,7 @@ pub(crate) struct ToolsState {
     pub items_filter: items::Filter,
     pub subscriptions_view: subscriptions::View,
     pub liabilities_filter: liabilities::Filter,
+    pub cash_flow: cash_flow::View,
     pub bell_open: bool,
     pub items_search: Entity<InputState>,
     pub subscriptions_search: Entity<InputState>,
@@ -89,6 +91,7 @@ impl ToolsState {
             items_filter: items::Filter::default(),
             subscriptions_view: subscriptions::View::default(),
             liabilities_filter: liabilities::Filter::default(),
+            cash_flow: cash_flow::View::default(),
             bell_open: false,
             items_search,
             subscriptions_search,

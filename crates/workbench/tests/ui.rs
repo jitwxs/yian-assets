@@ -1691,7 +1691,7 @@ fn the_liabilities_page_totals_what_is_owed(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
-fn cash_flow_charts_follow_amount_privacy(cx: &mut TestAppContext) {
+fn the_cash_flow_page_projects_balances_and_opens_each_source(cx: &mut TestAppContext) {
     let (handle, shell) = open_demo(cx);
     let model = tools_model(cx);
     cx.update(|cx| {
@@ -1704,25 +1704,40 @@ fn cash_flow_charts_follow_amount_privacy(cx: &mut TestAppContext) {
         sub.reopen();
         model.update(cx, |model, cx| model.add_subscription(sub, cx).unwrap());
     });
-    show(cx, &shell, Destination::Liabilities);
-    click(cx, handle, "cash-flow-calendar");
-    assert!(exists(cx, handle, "cash-flow-count-plot"));
+    click(cx, handle, "nav-cash-flow");
+    assert_eq!(
+        cx.update(|cx| shell.read(cx).destination()),
+        Destination::CashFlow
+    );
+    assert!(exists(cx, handle, "cash-flow-summary"));
+    assert!(exists(cx, handle, "cash-flow-list"));
+    // 金额隐藏时不画余额曲线。
     assert!(!exists(cx, handle, "cash-flow-balance-plot"));
     click(cx, handle, "sidebar-privacy");
     assert!(exists(cx, handle, "cash-flow-balance-plot"));
-    assert!(!exists(cx, handle, "cash-flow-count-plot"));
+
+    click(cx, handle, "cash-flow-30");
+    assert!(exists(cx, handle, "cash-flow-row-0"));
+    click(cx, handle, "cash-flow-sources-button");
+    assert!(exists(cx, handle, "cash-flow-sources-content"));
+    click(cx, handle, "cash-flow-terms");
+
+    click(cx, handle, "cash-flow-row-0");
+    assert_ne!(
+        cx.update(|cx| shell.read(cx).destination()),
+        Destination::CashFlow
+    );
 }
 
 #[gpui_kit::test]
-fn cash_flow_calendar_opens_without_liabilities(cx: &mut TestAppContext) {
+fn the_cash_flow_page_works_without_snapshots_or_liabilities(cx: &mut TestAppContext) {
     let (handle, shell) = open_shell(cx);
     show(cx, &shell, Destination::Liabilities);
     assert!(exists(cx, handle, "liabilities-empty"));
-    assert!(!exists(cx, handle, "cash-flow-agenda"));
-    click(cx, handle, "cash-flow-calendar");
-    assert!(exists(cx, handle, "cash-flow-agenda"));
-    click(cx, handle, "cash-flow-calendar");
-    assert!(!exists(cx, handle, "cash-flow-agenda"));
+    assert!(!exists(cx, handle, "cash-flow-list"));
+    show(cx, &shell, Destination::CashFlow);
+    assert!(exists(cx, handle, "cash-flow-no-snapshot"));
+    assert!(exists(cx, handle, "cash-flow-empty"));
 }
 
 fn tools_model_in(cx: &mut gpui_kit::App) -> gpui_kit::Entity<workbench::ToolsModel> {

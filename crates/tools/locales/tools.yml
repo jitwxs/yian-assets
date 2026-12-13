@@ -152,9 +152,9 @@ rent.pay_day:
   zh-CN: "付款日要在 1 到 31 之间"
   zh-TW: "付款日要在 1 到 31 之間"
 rent.end_before_start:
-  en: "The lease end cannot be before its start"
-  zh-CN: "租约结束日不能早于开始日"
-  zh-TW: "租約結束日不能早於開始日"
+  en: "The end date cannot be before the start date"
+  zh-CN: "结束日期不能早于开始日期"
+  zh-TW: "結束日期不能早於開始日期"
 rent.deposit_negative:
   en: "The deposit cannot be negative"
   zh-CN: "押金不能为负数"
@@ -200,17 +200,17 @@ notice.title.card:
   zh-CN: "%{name} 还款"
   zh-TW: "%{name} 還款"
 notice.title.rent:
-  en: "%{name} rent"
-  zh-CN: "%{name} 房租"
-  zh-TW: "%{name} 房租"
+  en: "%{name} payment"
+  zh-CN: "%{name} 缴费"
+  zh-TW: "%{name} 繳費"
 notice.title.loan:
   en: "%{name} payment"
   zh-CN: "%{name} 月供"
   zh-TW: "%{name} 月供"
 notice.title.lease_end:
-  en: "%{name} lease ends"
-  zh-CN: "%{name} 租约到期"
-  zh-TW: "%{name} 租約到期"
+  en: "%{name} payments end"
+  zh-CN: "%{name} 缴费结束"
+  zh-TW: "%{name} 繳費結束"
 notice.title.renewal:
   en: "%{name} renews"
   zh-CN: "%{name} 续费"

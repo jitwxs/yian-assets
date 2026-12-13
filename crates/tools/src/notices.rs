@@ -186,7 +186,7 @@ pub fn candidates(
         for due in stored.value.dues(today) {
             let (kind, suffix) = match due.kind {
                 DueKind::Card => (NoticeKind::CardDue, "notice.title.card"),
-                DueKind::Rent => (NoticeKind::RentDue, "notice.title.rent"),
+                DueKind::Recurring => (NoticeKind::RentDue, "notice.title.rent"),
                 DueKind::Loan => (NoticeKind::LoanDue, "notice.title.loan"),
             };
             out.push(Candidate {
@@ -199,13 +199,13 @@ pub fn candidates(
                 resolved: due.settled,
             });
         }
-        if let Liability::Rent(rent) = &stored.value
-            && let Some(end) = rent.lease_end
+        if let Liability::Recurring(recurring) = &stored.value
+            && let Some(end) = recurring.end
         {
             out.push(Candidate {
                 kind: NoticeKind::LeaseEnd,
                 source,
-                title: t!("notice.title.lease_end", name = rent.name).into_owned(),
+                title: t!("notice.title.lease_end", name = recurring.name).into_owned(),
                 amount: None,
                 currency: None,
                 due: end,

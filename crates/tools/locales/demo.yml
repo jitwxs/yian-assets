@@ -111,6 +111,10 @@ demo.parking:
   en: "Parking space"
   zh-CN: "小区车位"
   zh-TW: "小區車位"
+demo.social_insurance:
+  en: "Social insurance"
+  zh-CN: "社保"
+  zh-TW: "社保"
 demo.loan.car:
   en: "Car loan"
   zh-CN: "车贷"

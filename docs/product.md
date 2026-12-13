@@ -65,11 +65,13 @@ Track providers, monthly or annual billing and automatic renewal. The page summa
 
 ## Liabilities
 
-Track credit cards, rent and mortgages. Credit cards include statement and payment dates; mortgages include a repayment schedule. Upcoming payments can be marked paid, and the page shows liability progress and details.
-
-Open the 90-day cash flow calendar on the Liabilities page and select cash accounts to see scheduled payments, the lowest projected balance, and the day 90 balance. The projection starts with cash from the latest snapshot and uses the latest available exchange rates. Card-linked subscriptions appear on the card payment date unless an existing bill covers them. You can opt in to counting deposit principal as available cash at maturity. The stepped chart shows projected daily balances, and the bars show net cash flow per seven-day period. Hover for dates and amounts. With amounts hidden, the chart shows the weekly number of scheduled movements.
+Track credit cards, recurring payments and loans. Recurring payments cover anything paid on a fixed cycle, such as rent, social insurance or property fees, with a cycle, payment day, start and end dates, and auto-debit. Credit cards include statement and payment dates; mortgages include a repayment schedule. Upcoming payments can be marked paid, and the page shows liability progress and details.
 
 ![Liabilities](images/liabilities.png)
+
+## Cash flow
+
+Starting from cash in the latest snapshot, project daily balances over the next 30 days, 90 days, 6 months or year from card payments, recurring payments, loan payments, subscription renewals and maturing deposits. The top of the page shows opening cash, the lowest balance and when it occurs, the closing balance, and the net change; a stepped chart plots each end-of-day balance with a zero line. Under Cash, choose which accounts count as opening cash and whether maturing deposit principal becomes cash. Scheduled movements are listed by date with each amount and the end-of-day balance; overdue items are assumed payable today. Select a row to open the liability, subscription or deposit behind it. Entries with unknown amounts or missing exchange rates are called out. With amounts hidden, the chart is not shown.
 
 ## Statement, sharing and notifications
 

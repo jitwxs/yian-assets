@@ -7,6 +7,7 @@ use gpui_kit::{AssetSource, Result, SharedString};
 icon_assets!(
     AppIcons,
     [
+        ArrowRightLeft,
         Bell,
         Bitcoin,
         CalendarClock,

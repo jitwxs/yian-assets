@@ -14,12 +14,12 @@ mod notices;
 mod savings;
 mod subscriptions;
 
-pub use cash_flow::{CashMovement, cash_movements};
+pub use cash_flow::{CashKind, CashMovement, CashSource, cash_movements};
 pub use data::{Collection, Data, Stored};
 pub use items::{Cost, Item, Purchase, Repurchase, Status as ItemStatus};
 pub use liabilities::{
     Bill, CardState, CardStatus, CreditCard, Due, DueKind, DueRule, Installment, Liability, Loan,
-    LoanKind, Payment, Rent, RentCycle, Repayment,
+    LoanKind, Payment, PaymentCycle, Recurring, Repayment,
 };
 pub use notices::{
     Candidate, Notice, NoticeKind, TermDue, apply, candidates, sources, sync, unresolved_count,

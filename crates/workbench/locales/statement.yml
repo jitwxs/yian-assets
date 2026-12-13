@@ -8,9 +8,9 @@ notice.card_due:
   zh-CN: "信用卡还款"
   zh-TW: "信用卡還款"
 notice.rent_due:
-  en: "Rent"
-  zh-CN: "房租"
-  zh-TW: "房租"
+  en: "Recurring payment"
+  zh-CN: "定期缴费"
+  zh-TW: "定期繳費"
 notice.loan_due:
   en: "Loan payment"
   zh-CN: "贷款月供"
@@ -24,9 +24,9 @@ notice.sub_expiry:
   zh-CN: "订阅到期"
   zh-TW: "訂閱到期"
 notice.lease_end:
-  en: "Lease ends"
-  zh-CN: "租约到期"
-  zh-TW: "租約到期"
+  en: "Payments end"
+  zh-CN: "缴费结束"
+  zh-TW: "繳費結束"
 notice.warranty:
   en: "Warranty ends"
   zh-CN: "保修到期"
@@ -88,9 +88,9 @@ liability.credit_card:
   zh-CN: "信用卡"
   zh-TW: "信用卡"
 liability.rent:
-  en: "Rent"
-  zh-CN: "房租"
-  zh-TW: "房租"
+  en: "Recurring payments"
+  zh-CN: "定期缴费"
+  zh-TW: "定期繳費"
 pdf.brand:
   en: "Yian Assets"
   zh-CN: "屹安资产"

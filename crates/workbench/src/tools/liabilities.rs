@@ -1,14 +1,13 @@
-//! 负债：还款日历在先，信用卡、房租、贷款三类分区。
+//! 负债：还款日历在先，信用卡、定期缴费、贷款三类分区。
 
 use rust_i18n::t;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use chrono::{Datelike, NaiveDate};
 use gpui_kit::component::{
     ActiveTheme as _, IconName,
     button::{Button, ButtonVariants as _},
-    chart::{AreaChart, BarChart},
     h_flex,
     progress::Progress,
     v_flex,
@@ -21,8 +20,8 @@ use gpui_kit::{
 use ledger::Fiat;
 use rust_decimal::{Decimal, prelude::ToPrimitive as _};
 use tools::{
-    CardStatus, CreditCard, Due, DueKind, DueRule, Liability, Loan, LoanKind, Rent, RentCycle,
-    Repayment, Stored,
+    CardStatus, CreditCard, Due, DueKind, DueRule, Liability, Loan, LoanKind, PaymentCycle,
+    Recurring, Repayment, Stored,
 };
 
 use super::common::{
@@ -40,9 +39,6 @@ use crate::ui;
 pub(crate) struct Filter {
     /// 日历是否展开全部。
     pub calendar_all: bool,
-    cash_flow_open: bool,
-    cash_flow_terms: bool,
-    cash_flow_excluded: BTreeSet<String>,
 }
 
 const CALENDAR_ROWS: usize = 8;
@@ -235,10 +231,10 @@ fn card_from_form(
     Ok(card)
 }
 
-fn rent_fields(
+fn recurring_fields(
     window: &mut Window,
     cx: &mut gpui_kit::App,
-    base: Option<&Rent>,
+    base: Option<&Recurring>,
     hidden: bool,
 ) -> Vec<Field> {
     let today = today();
@@ -271,8 +267,8 @@ fn rent_fields(
         Field::choice(
             "cycle",
             t!("liabilities.pay_cycle"),
-            RentCycle::ALL.map(|c| c.label()),
-            base.and_then(|r| RentCycle::ALL.iter().position(|c| *c == r.cycle))
+            PaymentCycle::ALL.map(|c| c.label()),
+            base.and_then(|r| PaymentCycle::ALL.iter().position(|c| *c == r.cycle))
                 .unwrap_or(0),
         ),
         Field::text(
@@ -288,7 +284,7 @@ fn rent_fields(
             cx,
             "lease_start",
             t!("liabilities.lease_start"),
-            base.map_or(today, |r| r.lease_start).to_string(),
+            base.map_or(today, |r| r.start).to_string(),
         )
         .half(),
         Field::date(
@@ -296,7 +292,7 @@ fn rent_fields(
             cx,
             "lease_end",
             t!("liabilities.lease_end"),
-            base.and_then(|r| r.lease_end)
+            base.and_then(|r| r.end)
                 .map(|d| d.to_string())
                 .unwrap_or_default(),
         )
@@ -327,25 +323,29 @@ fn rent_fields(
     ]
 }
 
-fn rent_from_form(form: &Form, cx: &gpui_kit::App, base: Option<&Rent>) -> Result<Rent, String> {
-    let rent = Rent {
+fn recurring_from_form(
+    form: &Form,
+    cx: &gpui_kit::App,
+    base: Option<&Recurring>,
+) -> Result<Recurring, String> {
+    let recurring = Recurring {
         name: form.text("name", cx),
         currency: Fiat::ALL[form.choice("currency")],
         amount: parse_decimal(&form.text("amount", cx), &t!("tools.period_amount"))?,
-        cycle: RentCycle::ALL[form.choice("cycle")],
+        cycle: PaymentCycle::ALL[form.choice("cycle")],
         pay_day: parse_day(&form.text("pay_day", cx), &t!("liabilities.pay_day"))?,
-        lease_start: parse_date(
+        start: parse_date(
             &form.text("lease_start", cx),
             &t!("liabilities.lease_start"),
         )?,
-        lease_end: parse_optional_date(&form.text("lease_end", cx), &t!("liabilities.lease_end"))?,
+        end: parse_optional_date(&form.text("lease_end", cx), &t!("liabilities.lease_end"))?,
         deposit: parse_optional_decimal(&form.text("deposit", cx), &t!("liabilities.deposit"))?,
         auto_pay: form.on("auto_pay"),
         payments: base.map_or_else(Vec::new, |r| r.payments.clone()),
         note: optional_text(form.text("note", cx)),
     };
-    Liability::Rent(rent.clone()).validate()?;
-    Ok(rent)
+    Liability::Recurring(recurring.clone()).validate()?;
+    Ok(recurring)
 }
 
 fn loan_fields(
@@ -459,7 +459,7 @@ fn loan_from_form(form: &Form, cx: &gpui_kit::App) -> Result<Loan, String> {
 #[derive(Clone, Copy)]
 enum Kind {
     Card,
-    Rent,
+    Recurring,
     Loan,
 }
 
@@ -485,15 +485,15 @@ impl Shell {
                 "card",
                 card_fields(window, cx, None, hidden),
             ),
-            (Kind::Rent, Some(Liability::Rent(r))) => (
+            (Kind::Recurring, Some(Liability::Recurring(r))) => (
                 t!("liabilities.edit_rent"),
                 "rent",
-                rent_fields(window, cx, Some(r), hidden),
+                recurring_fields(window, cx, Some(r), hidden),
             ),
-            (Kind::Rent, _) => (
+            (Kind::Recurring, _) => (
                 t!("liabilities.add_rent"),
                 "rent",
-                rent_fields(window, cx, None, hidden),
+                recurring_fields(window, cx, None, hidden),
             ),
             (Kind::Loan, Some(Liability::Loan(l))) => (
                 t!("liabilities.edit_loan"),
@@ -536,11 +536,11 @@ impl Shell {
                                 _ => None,
                             },
                         )?),
-                        Kind::Rent => Liability::Rent(rent_from_form(
+                        Kind::Recurring => Liability::Recurring(recurring_from_form(
                             form,
                             cx,
                             match &base {
-                                Some(Liability::Rent(r)) => Some(r),
+                                Some(Liability::Recurring(r)) => Some(r),
                                 _ => None,
                             },
                         )?),
@@ -661,15 +661,15 @@ impl Shell {
                         Err(t!("liabilities.nothing_due").into_owned())
                     }
                 }
-                Liability::Rent(rent) => {
+                Liability::Recurring(recurring) => {
                     let index = if due_date < today {
-                        rent.overdue_period(today)
+                        recurring.overdue_period(today)
                     } else {
-                        rent.next_period(today)
+                        recurring.next_period(today)
                     };
                     match index {
                         Some(index) => {
-                            rent.mark_paid(index, today);
+                            recurring.mark_paid(index, today);
                             Ok(())
                         }
                         None => Err(t!("liabilities.nothing_to_mark").into_owned()),
@@ -725,8 +725,10 @@ impl Shell {
                     );
                 }
             }
-            Liability::Rent(rent) => {
-                if rent.overdue_period(today()).is_some() || rent.next_period(today()).is_some() {
+            Liability::Recurring(recurring) => {
+                if recurring.overdue_period(today()).is_some()
+                    || recurring.next_period(today()).is_some()
+                {
                     let pay_shell = shell.clone();
                     actions.insert(
                         0,
@@ -790,7 +792,7 @@ impl Shell {
             };
             vec![
                 make(t!("liability.credit_card"), Kind::Card),
-                make(t!("liability.rent"), Kind::Rent),
+                make(t!("liability.rent"), Kind::Recurring),
                 make(t!("liabilities.loans"), Kind::Loan),
             ]
         };
@@ -805,7 +807,6 @@ impl Shell {
             cx,
         );
 
-        let cash_flow = self.cash_flow_calendar(&data, today, display, hidden, &convert, cx);
         if data.liabilities.is_empty() {
             let body = empty_note(
                 "liabilities-empty",
@@ -813,11 +814,7 @@ impl Shell {
                 t!("liabilities.empty.description"),
                 cx,
             );
-            return page(
-                "liabilities-page",
-                header,
-                v_flex().gap_5().child(cash_flow).child(body),
-            );
+            return page("liabilities-page", header, body);
         }
 
         // 汇总与日历
@@ -987,7 +984,7 @@ impl Shell {
                     let overdue = row.due.overdue(today);
                     let kind = match row.due.kind {
                         DueKind::Card => t!("liabilities.due"),
-                        DueKind::Rent => t!("liability.rent"),
+                        DueKind::Recurring => t!("liabilities.recurring_short"),
                         DueKind::Loan => t!("liabilities.monthly_payment_short"),
                     };
                     let status = if overdue {
@@ -1073,10 +1070,10 @@ impl Shell {
             .iter()
             .filter(|s| matches!(s.value, Liability::CreditCard(_)))
             .collect();
-        let rents: Vec<&Stored<Liability>> = data
+        let recurring_items: Vec<&Stored<Liability>> = data
             .liabilities
             .iter()
-            .filter(|s| matches!(s.value, Liability::Rent(_)))
+            .filter(|s| matches!(s.value, Liability::Recurring(_)))
             .collect();
         let loans: Vec<&Stored<Liability>> = data
             .liabilities
@@ -1122,13 +1119,13 @@ impl Shell {
                 .child(h_flex().gap_3().flex_wrap().items_start().children(tiles))
                 .children(detail)
         });
-        let rent_section = (!rents.is_empty()).then(|| {
-            let rows: Vec<AnyElement> = rents
+        let recurring_section = (!recurring_items.is_empty()).then(|| {
+            let rows: Vec<AnyElement> = recurring_items
                 .iter()
-                .map(|s| self.rent_row(s, expanded == Some(s.id), display, hidden, today, cx))
+                .map(|s| self.recurring_row(s, expanded == Some(s.id), display, hidden, today, cx))
                 .collect();
             v_flex()
-                .id("liabilities-rents")
+                .id("liabilities-recurring")
                 .test_support()
                 .gap_1()
                 .child(
@@ -1170,351 +1167,11 @@ impl Shell {
             .pb_6()
             .children(unreadable_notice(unreadable, cx))
             .child(summary)
-            .child(cash_flow)
             .children(calendar_view)
             .children(card_section)
-            .children(rent_section)
+            .children(recurring_section)
             .children(loan_section);
         page("liabilities-page", header, body)
-    }
-
-    fn cash_flow_calendar(
-        &self,
-        data: &tools::Collection,
-        today: NaiveDate,
-        display: Fiat,
-        hidden: bool,
-        convert: &impl Fn(Decimal, Fiat) -> Option<Decimal>,
-        cx: &mut Context<Self>,
-    ) -> AnyElement {
-        let filter = &self.tools.liabilities_filter;
-        let toggle = Button::new("cash-flow-calendar")
-            .ghost()
-            .icon(if filter.cash_flow_open {
-                IconName::ChevronDown
-            } else {
-                IconName::ChevronRight
-            })
-            .label(t!("cash_flow.title"))
-            .on_click(cx.listener(|this, _, _, cx| {
-                this.tools.liabilities_filter.cash_flow_open ^= true;
-                cx.notify();
-            }));
-        let mut section =
-            ui::card(cx).child(h_flex().justify_between().child(toggle).child(ui::info_tip(
-                "cash-flow-assumptions",
-                t!("cash_flow.assumptions").into_owned(),
-            )));
-        if !filter.cash_flow_open {
-            return section.into_any_element();
-        }
-
-        let mut cash = BTreeMap::<String, Vec<_>>::new();
-        let snapshot = self.ledger.read(cx).ledger().latest();
-        if let Some(snapshot) = snapshot {
-            for position in snapshot.positions() {
-                if let ledger::Holding::Fiat(balance) = position.holding()
-                    && balance.amount() > Decimal::ZERO
-                {
-                    cash.entry(position.account().to_owned())
-                        .or_default()
-                        .push((balance.amount(), balance.currency()));
-                }
-            }
-        }
-        let mut opening = Decimal::ZERO;
-        let mut missing = 0;
-        let mut selected = 0;
-        let mut accounts = h_flex().gap_2().flex_wrap();
-        for (account, balances) in cash {
-            let included = !filter.cash_flow_excluded.contains(&account);
-            if included {
-                selected += 1;
-                for (amount, currency) in balances {
-                    if let Some(value) = convert(amount, currency) {
-                        opening += value;
-                    } else {
-                        missing += 1;
-                    }
-                }
-            }
-            accounts = accounts.child(
-                gpui_kit::component::checkbox::Checkbox::new(SharedString::from(format!(
-                    "cash-account:{account}"
-                )))
-                .label(account.clone())
-                .checked(included)
-                .on_click(cx.listener(move |this, checked, _, cx| {
-                    let excluded = &mut this.tools.liabilities_filter.cash_flow_excluded;
-                    if *checked {
-                        excluded.remove(&account);
-                    } else {
-                        excluded.insert(account.clone());
-                    }
-                    cx.notify();
-                })),
-            );
-        }
-
-        let terms = if filter.cash_flow_terms {
-            self.term_dues(cx)
-        } else {
-            Vec::new()
-        };
-        let movements = tools::cash_movements(data, &terms, today);
-        let mut days = BTreeMap::<NaiveDate, Vec<_>>::new();
-        for movement in movements {
-            days.entry(movement.date()).or_default().push(movement);
-        }
-        let no_movements = days.is_empty();
-        let mut balance = opening;
-        let mut lowest = (today, opening);
-        let mut daily_net = [Decimal::ZERO; 90];
-        let mut weekly_counts = [0usize; 13];
-        let mut agenda = v_flex()
-            .id("cash-flow-agenda")
-            .test_support()
-            .w_full()
-            .gap_3();
-        for (date, movements) in days {
-            weekly_counts[(date - today).num_days() as usize / 7] += movements.len();
-            let mut entries = v_flex().gap_1();
-            for movement in movements {
-                let amount = movement.amount();
-                if let Some(value) = amount.and_then(|amount| convert(amount, movement.currency()))
-                {
-                    balance += value;
-                    daily_net[(date - today).num_days() as usize] += value;
-                } else {
-                    missing += 1;
-                }
-                entries = entries.child(
-                    h_flex()
-                        .text_sm()
-                        .gap_3()
-                        .justify_between()
-                        .child(div().child(movement.name().to_owned()))
-                        .child(ui::number(amount.map_or_else(
-                            || t!("cash_flow.unknown").into_owned(),
-                            |amount| ui::money(amount, movement.currency(), hidden),
-                        ))),
-                );
-            }
-            if balance < lowest.1 || date == today {
-                lowest = (date, balance);
-            }
-            agenda = agenda.child(
-                v_flex()
-                    .w_full()
-                    .gap_1()
-                    .pt_2()
-                    .border_t_1()
-                    .border_color(cx.theme().border)
-                    .child(
-                        h_flex()
-                            .justify_between()
-                            .gap_3()
-                            .child(div().child(date.to_string()))
-                            .when(selected > 0, |row| {
-                                row.child(div().child(t!(
-                                    "cash_flow.balance",
-                                    amount = ui::money(balance, display, hidden)
-                                )))
-                            }),
-                    )
-                    .child(entries),
-            );
-        }
-        let controls = v_flex()
-            .gap_2()
-            .child(ui::caption(t!("cash_flow.accounts"), cx))
-            .child(accounts)
-            .child(
-                gpui_kit::component::checkbox::Checkbox::new("cash-flow-terms")
-                    .label(t!("cash_flow.terms").into_owned())
-                    .checked(filter.cash_flow_terms)
-                    .on_click(cx.listener(|this, checked, _, cx| {
-                        this.tools.liabilities_filter.cash_flow_terms = *checked;
-                        cx.notify();
-                    })),
-            );
-        if missing > 0 {
-            section = section.child(ui::caption(t!("cash_flow.partial", count = missing), cx));
-        }
-        if let Some(snapshot) = snapshot.filter(|_| selected > 0) {
-            let end = today + chrono::Duration::days(89);
-            let metric = |label, value, date: NaiveDate| {
-                v_flex()
-                    .flex_1()
-                    .gap_1()
-                    .child(ui::caption(label, cx))
-                    .child(
-                        ui::number(ui::money(value, display, hidden))
-                            .text_left()
-                            .text_xl(),
-                    )
-                    .child(ui::caption(date.to_string(), cx))
-            };
-            section = section.child(ui::stat_grid(
-                3,
-                [
-                    metric(t!("cash_flow.start_label"), opening, snapshot.date()),
-                    metric(t!("cash_flow.low_label"), lowest.1, lowest.0),
-                    metric(t!("cash_flow.end_label"), balance, end),
-                ],
-            ));
-            if !hidden {
-                let mut running = opening;
-                let series: Vec<_> = daily_net
-                    .iter()
-                    .enumerate()
-                    .map(|(index, change)| {
-                        running += change;
-                        (today + chrono::Duration::days(index as i64), running)
-                    })
-                    .collect();
-                let scale = crate::format::NiceScale::new(
-                    series
-                        .iter()
-                        .map(|p| p.1)
-                        .min()
-                        .unwrap_or(opening)
-                        .to_f64()
-                        .unwrap_or_default(),
-                    series
-                        .iter()
-                        .map(|p| p.1)
-                        .max()
-                        .unwrap_or(opening)
-                        .to_f64()
-                        .unwrap_or_default(),
-                    4,
-                );
-                let color = cx.theme().chart_1;
-                section = section
-                    .child(ui::caption(
-                        t!("cash_flow.trend", currency = display.code()),
-                        cx,
-                    ))
-                    .child(
-                        div()
-                            .id("cash-flow-balance-plot")
-                            .test_support()
-                            .w_full()
-                            .h(px(190.))
-                            .child(
-                                AreaChart::new(series)
-                                    .id("cash-flow-balance-area")
-                                    .name(t!("cash_flow.low_series"))
-                                    .accessibility_label(t!(
-                                        "cash_flow.trend",
-                                        currency = display.code()
-                                    ))
-                                    .x(|p| p.0.format("%m/%d").to_string())
-                                    .y(|p| p.1.to_f64().unwrap_or_default())
-                                    .tooltip_title(|p| p.0.to_string().into())
-                                    .tooltip_value(move |p, _, _| {
-                                        ui::money(p.1, display, false).into()
-                                    })
-                                    .stroke(color)
-                                    .fill(color.opacity(0.12))
-                                    .step_after()
-                                    .point_count(90)
-                                    .y_axis(true)
-                                    .y_domain(scale.low, scale.high)
-                                    .y_tick_count(4)
-                                    .x_tick_count(5)
-                                    .grid(true)
-                                    .grid_dashed(true)
-                                    .appear(false),
-                            ),
-                    );
-            }
-        } else {
-            section = section.child(ui::caption(t!("cash_flow.no_cash"), cx));
-        }
-        if !hidden && daily_net.iter().any(|value| !value.is_zero()) {
-            let weeks: Vec<_> = daily_net
-                .chunks(7)
-                .enumerate()
-                .map(|(index, days)| {
-                    let start = today + chrono::Duration::days((index * 7) as i64);
-                    (
-                        start,
-                        start + chrono::Duration::days(days.len() as i64 - 1),
-                        days.iter().sum::<Decimal>(),
-                    )
-                })
-                .collect();
-            let (positive, negative) = crate::format::rise_fall(cx);
-            section = section
-                .child(ui::caption(
-                    t!("cash_flow.weekly", currency = display.code()),
-                    cx,
-                ))
-                .child(
-                    div().w_full().h(px(120.)).child(
-                        BarChart::new(weeks)
-                            .id("cash-flow-weekly-bars")
-                            .accessibility_label(t!("cash_flow.weekly", currency = display.code()))
-                            .band(|p| p.0.format("%m/%d").to_string())
-                            .value(|p| p.2.to_f64().unwrap_or_default())
-                            .fill(move |p, _, _, _| {
-                                if p.2.is_sign_negative() {
-                                    negative
-                                } else {
-                                    positive
-                                }
-                            })
-                            .tooltip_title(|p| format!("{} – {}", p.0, p.1).into())
-                            .tooltip_value(move |p, _| ui::money(p.2, display, false).into())
-                            .band_count(13)
-                            .band_tick_count(5)
-                            .value_axis(true)
-                            .value_tick_count(3)
-                            .max_band_width(px(26.))
-                            .grid(true)
-                            .appear(false),
-                    ),
-                );
-        }
-        if hidden && !no_movements {
-            let counts = weekly_counts
-                .into_iter()
-                .enumerate()
-                .map(|(index, count)| (today + chrono::Duration::weeks(index as i64), count))
-                .collect::<Vec<_>>();
-            let color = cx.theme().chart_1;
-            section = section
-                .child(ui::caption(t!("cash_flow.counts"), cx))
-                .child(
-                    div()
-                        .id("cash-flow-count-plot")
-                        .test_support()
-                        .w_full()
-                        .h(px(120.))
-                        .child(
-                            BarChart::new(counts)
-                                .id("cash-flow-week-counts")
-                                .accessibility_label(t!("cash_flow.counts"))
-                                .name(t!("cash_flow.counts"))
-                                .band(|p| p.0.format("%m/%d").to_string())
-                                .value(|p| p.1 as f64)
-                                .fill(move |_, _, _, _| color)
-                                .band_count(13)
-                                .band_tick_count(5)
-                                .max_band_width(px(26.))
-                                .appear(false),
-                        ),
-                );
-        }
-        section = section
-            .child(controls)
-            .child(ui::caption(t!("cash_flow.agenda"), cx));
-        if no_movements {
-            section = section.child(ui::caption(t!("cash_flow.empty"), cx));
-        }
-        section.child(agenda).into_any_element()
     }
 
     fn card_tile(
@@ -1719,7 +1376,7 @@ impl Shell {
             .into_any_element()
     }
 
-    fn rent_row(
+    fn recurring_row(
         &self,
         stored: &Stored<Liability>,
         expanded: bool,
@@ -1728,7 +1385,7 @@ impl Shell {
         today: NaiveDate,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let Liability::Rent(rent) = &stored.value else {
+        let Liability::Recurring(recurring) = &stored.value else {
             return div().into_any_element();
         };
         let _ = display;
@@ -1738,13 +1395,15 @@ impl Shell {
             cx.theme().warning,
             cx.theme().danger,
         );
-        let overdue = rent.overdue_period(today).map(|i| rent.pay_date(i));
-        let next = overdue.or_else(|| rent.next_payment(today));
-        let lease_soon = rent
-            .lease_end
+        let overdue = recurring
+            .overdue_period(today)
+            .map(|i| recurring.pay_date(i));
+        let next = overdue.or_else(|| recurring.next_payment(today));
+        let lease_soon = recurring
+            .end
             .is_some_and(|end| end >= today && (end - today).num_days() <= 30);
         let detail = expanded.then(|| {
-            let mut payments = rent.payments.clone();
+            let mut payments = recurring.payments.clone();
             payments.sort_by_key(|p| std::cmp::Reverse(p.date));
             v_flex()
                 .id(SharedString::from(format!("rent-detail-{id}")))
@@ -1757,13 +1416,13 @@ impl Shell {
                 .child(div().text_sm().child({
                     let mut text = t!(
                         "liabilities.rent_monthly",
-                        amount = ui::money(rent.per_month(), rent.currency, hidden)
+                        amount = ui::money(recurring.per_month(), recurring.currency, hidden)
                     )
                     .into_owned();
-                    if let Some(deposit) = rent.deposit {
+                    if let Some(deposit) = recurring.deposit {
                         text.push_str(&t!(
                             "liabilities.rent_deposit",
-                            amount = ui::money(deposit, rent.currency, hidden)
+                            amount = ui::money(deposit, recurring.currency, hidden)
                         ));
                     }
                     text
@@ -1772,7 +1431,7 @@ impl Shell {
                     div()
                         .text_sm()
                         .text_color(if lease_soon { warning } else { muted })
-                        .child(rent.lease_end.map_or_else(
+                        .child(recurring.end.map_or_else(
                             || t!("liabilities.lease_open"),
                             |end| t!("liabilities.lease_until", date = end),
                         )),
@@ -1787,7 +1446,7 @@ impl Shell {
                                 .text_sm()
                                 .child(div().w(px(96.)).child(p.date.to_string()))
                                 .child(ui::number(p.amount.map_or("—".to_owned(), |amount| {
-                                    ui::money(amount, rent.currency, hidden)
+                                    ui::money(amount, recurring.currency, hidden)
                                 })))
                         }))
                         .when(payments.is_empty(), |c| {
@@ -1823,15 +1482,15 @@ impl Shell {
                         v_flex()
                             .flex_1()
                             .min_w_0()
-                            .child(div().text_sm().child(rent.name.clone()))
+                            .child(div().text_sm().child(recurring.name.clone()))
                             .child(div().text_xs().text_color(muted).child({
                                 let mut text = t!(
                                     "liabilities.rent_subtitle",
-                                    cycle = rent.cycle.label(),
-                                    day = rent.pay_day
+                                    cycle = recurring.cycle.label(),
+                                    day = recurring.pay_day
                                 )
                                 .into_owned();
-                                if let Some(end) = rent.lease_end {
+                                if let Some(end) = recurring.end {
                                     text.push_str(" · ");
                                     text.push_str(&t!("liabilities.lease_until", date = end));
                                 }
@@ -1839,8 +1498,8 @@ impl Shell {
                             })),
                     )
                     .child(div().w(px(120.)).child(ui::number(ui::money(
-                        rent.amount,
-                        rent.currency,
+                        recurring.amount,
+                        recurring.currency,
                         hidden,
                     ))))
                     .child(
@@ -1858,7 +1517,7 @@ impl Shell {
                                 }
                             })),
                     )
-                    .child(self.liability_menu(stored, Kind::Rent, cx)),
+                    .child(self.liability_menu(stored, Kind::Recurring, cx)),
             )
             .children(detail)
             .into_any_element()

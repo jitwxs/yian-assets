@@ -3,7 +3,7 @@
 //! 覆盖每种状态：攒钱计划的未开始 / 进行中（领先、落后）/ 已达成 / 未达成，以及引用了
 //! 已删除账户的计划；物品的使用中 / 闲置 / 卖出 / 用完、复购、保修将到期、外币价格；
 //! 订阅的各个平台、月付 / 年付、自动续费 / 到期为止 / 已结束、绑定信用卡；
-//! 信用卡的未出账 / 待填账单 / 待还 / 已还 / 逾期，月付和季付房租（逾期、租约将到期），
+//! 信用卡的未出账 / 待填账单 / 待还 / 已还 / 逾期，定期缴费的季付房租（逾期）、月付车位（将结束）和自动扣款的社保，
 //! 等额本息的组合房贷、等额本金的车贷和其他贷款。
 
 use chrono::{Datelike, Duration, NaiveDate};
@@ -15,7 +15,8 @@ use crate::add_months;
 use crate::data::{Collection, Stored};
 use crate::items::{Item, Purchase, Status as ItemStatus};
 use crate::liabilities::{
-    Bill, CreditCard, DueRule, Liability, Loan, LoanKind, Payment, Rent, RentCycle, Repayment,
+    Bill, CreditCard, DueRule, Liability, Loan, LoanKind, Payment, PaymentCycle, Recurring,
+    Repayment,
 };
 use crate::savings::{Goal, Plan, Scope};
 use crate::subscriptions::{Cycle, Platform, Subscription};
@@ -498,36 +499,51 @@ pub fn collection(today: NaiveDate, accounts: &[&str]) -> Collection {
 
     // 房租：季付，上一期两天前到期、还没付。
     let lease_start = add_months(days(-2), -6, days(-2).day());
-    let mut rent = Rent {
+    let mut recurring = Recurring {
         name: t!("demo.rent").into_owned(),
         currency: Fiat::Cny,
         amount: number(15_600),
-        cycle: RentCycle::Quarterly,
+        cycle: PaymentCycle::Quarterly,
         pay_day: lease_start.day(),
-        lease_start,
-        lease_end: Some(add_months(lease_start, 18, lease_start.day())),
+        start: lease_start,
+        end: Some(add_months(lease_start, 18, lease_start.day())),
         deposit: Some(number(5_200)),
         auto_pay: false,
         payments: Vec::new(),
         note: None,
     };
     for index in 0..2 {
-        let date = rent.pay_date(index);
-        rent.payments.push(Payment {
+        let date = recurring.pay_date(index);
+        recurring.payments.push(Payment {
             date,
-            amount: Some(rent.amount),
+            amount: Some(recurring.amount),
         });
     }
-    // 车位：月付、自动扣款，租约 25 天后到期。
+    // 车位：月付、自动扣款，25 天后结束。
     let parking_start = months(-11, days(25));
-    let parking = Rent {
+    let parking = Recurring {
         name: t!("demo.parking").into_owned(),
         currency: Fiat::Cny,
         amount: number(600),
-        cycle: RentCycle::Monthly,
+        cycle: PaymentCycle::Monthly,
         pay_day: parking_start.day(),
-        lease_start: parking_start,
-        lease_end: Some(days(25)),
+        start: parking_start,
+        end: Some(days(25)),
+        deposit: None,
+        auto_pay: true,
+        payments: Vec::new(),
+        note: None,
+    };
+    // 社保：灵活就业按月自动扣缴，没有结束日。
+    let insurance_start = months(-20, days(12));
+    let insurance = Recurring {
+        name: t!("demo.social_insurance").into_owned(),
+        currency: Fiat::Cny,
+        amount: number(1_850),
+        cycle: PaymentCycle::Monthly,
+        pay_day: insurance_start.day(),
+        start: insurance_start,
+        end: None,
         deposit: None,
         auto_pay: true,
         payments: Vec::new(),
@@ -581,8 +597,8 @@ pub fn collection(today: NaiveDate, accounts: &[&str]) -> Collection {
         stored(paid_id, Liability::CreditCard(paid_card)),
         stored(needs_id, Liability::CreditCard(needs_card)),
         stored(overdue_id, Liability::CreditCard(overdue_card)),
-        stored(46, Liability::Rent(rent)),
-        stored(47, Liability::Rent(parking)),
+        stored(46, Liability::Recurring(recurring)),
+        stored(47, Liability::Recurring(parking)),
         stored(
             48,
             Liability::Loan(mortgage(
@@ -601,6 +617,7 @@ pub fn collection(today: NaiveDate, accounts: &[&str]) -> Collection {
         ),
         stored(50, Liability::Loan(car_loan)),
         stored(51, Liability::Loan(renovation)),
+        stored(52, Liability::Recurring(insurance)),
     ];
 
     Collection {

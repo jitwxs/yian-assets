@@ -411,6 +411,7 @@ impl Shell {
             Destination::Items => Some("7"),
             Destination::Subscriptions => Some("8"),
             Destination::Liabilities => Some("9"),
+            Destination::CashFlow => None,
             Destination::Statement => None,
             Destination::Settings => Some(","),
         };

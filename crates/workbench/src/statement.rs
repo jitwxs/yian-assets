@@ -859,12 +859,12 @@ impl Shell {
                             )
                             .into_owned(),
                         ),
-                        tools::Liability::Rent(rent) => (
+                        tools::Liability::Recurring(recurring) => (
                             t!("liability.rent"),
                             format!(
                                 "{} {}",
-                                rent.cycle.label(),
-                                ui::money(rent.amount, rent.currency, false)
+                                recurring.cycle.label(),
+                                ui::money(recurring.amount, recurring.currency, false)
                             ),
                         ),
                         tools::Liability::Loan(loan) => (

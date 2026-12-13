@@ -1,4 +1,4 @@
-//! 负债：信用卡、房租、贷款。独立记录，不改账本。
+//! 负债：信用卡、定期缴费、贷款。独立记录，不改账本。
 
 use chrono::{Datelike, Duration, NaiveDate};
 use ledger::Fiat;
@@ -343,19 +343,19 @@ impl CreditCard {
     }
 }
 
-// ---------------------------------------------------------------- 房租
+// ---------------------------------------------------------------- 定期缴费
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum RentCycle {
+pub enum PaymentCycle {
     Monthly,
     Quarterly,
     HalfYearly,
     Yearly,
 }
 
-impl RentCycle {
-    pub const ALL: [RentCycle; 4] = [
+impl PaymentCycle {
+    pub const ALL: [PaymentCycle; 4] = [
         Self::Monthly,
         Self::Quarterly,
         Self::HalfYearly,
@@ -382,16 +382,18 @@ impl RentCycle {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Rent {
+pub struct Recurring {
     pub name: String,
     pub currency: Fiat,
     /// 每次付的金额（季付即三个月总额）。
     pub amount: Decimal,
-    pub cycle: RentCycle,
+    pub cycle: PaymentCycle,
     pub pay_day: u32,
-    pub lease_start: NaiveDate,
-    #[serde(default)]
-    pub lease_end: Option<NaiveDate>,
+    /// 第一期所在的月份从这天算起；存储里沿用房租时代的字段名。
+    #[serde(rename = "lease_start")]
+    pub start: NaiveDate,
+    #[serde(default, rename = "lease_end")]
+    pub end: Option<NaiveDate>,
     /// 押金，只展示，不计入负债。
     #[serde(default)]
     pub deposit: Option<Decimal>,
@@ -402,15 +404,15 @@ pub struct Rent {
     pub note: Option<String>,
 }
 
-impl Rent {
-    /// 第 `index` 次付款日；`index` 可为负数（租约开始前）。
+impl Recurring {
+    /// 第 `index` 次付款日；`index` 可为负数（开始日之前）。
     pub fn pay_date(&self, index: i32) -> NaiveDate {
-        let anchor = clamp_day(self.lease_start.year(), self.lease_start.month(), 1);
+        let anchor = clamp_day(self.start.year(), self.start.month(), 1);
         add_months(anchor, self.cycle.months() * index, self.pay_day)
     }
 
     fn exists(&self, index: i32) -> bool {
-        index >= 0 && self.lease_end.is_none_or(|end| self.pay_date(index) <= end)
+        index >= 0 && self.end.is_none_or(|end| self.pay_date(index) <= end)
     }
 
     /// 第一个不早于 `today` 的付款序号。
@@ -455,7 +457,7 @@ impl Rent {
     /// 最近要处理的一期：先看未付的逾期期，再看下一期。
     fn dues(&self, today: NaiveDate) -> Vec<Due> {
         let Some(next) = self.next_index(today) else {
-            // 租约已结束：只留最后一期。
+            // 已过结束日：只留最后一期。
             let last = (0..5_000).rfind(|index| self.exists(*index));
             return last
                 .map(|index| vec![self.due(index, today)])
@@ -473,7 +475,7 @@ impl Rent {
             date: self.pay_date(index),
             amount: Some(self.amount),
             currency: self.currency,
-            kind: DueKind::Rent,
+            kind: DueKind::Recurring,
             settled: self.is_paid(index, today),
             auto: self.auto_pay,
             markable: !self.auto_pay && !self.is_paid(index, today),
@@ -506,7 +508,7 @@ impl Rent {
         if !(1..=31).contains(&self.pay_day) {
             return Err(t!("rent.pay_day").into_owned());
         }
-        if self.lease_end.is_some_and(|end| end < self.lease_start) {
+        if self.end.is_some_and(|end| end < self.start) {
             return Err(t!("rent.end_before_start").into_owned());
         }
         if self.deposit.is_some_and(|deposit| deposit < Decimal::ZERO) {
@@ -733,7 +735,7 @@ impl Loan {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DueKind {
     Card,
-    Rent,
+    Recurring,
     Loan,
 }
 
@@ -764,7 +766,9 @@ impl Due {
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Liability {
     CreditCard(CreditCard),
-    Rent(Rent),
+    /// 房租、社保、物业费这类按固定周期缴纳的款项。存储里的标签仍是 `recurring`。
+    #[serde(rename = "rent")]
+    Recurring(Recurring),
     Loan(Loan),
 }
 
@@ -772,7 +776,7 @@ impl Liability {
     pub fn name(&self) -> &str {
         match self {
             Self::CreditCard(card) => &card.name,
-            Self::Rent(rent) => &rent.name,
+            Self::Recurring(recurring) => &recurring.name,
             Self::Loan(loan) => &loan.name,
         }
     }
@@ -780,7 +784,7 @@ impl Liability {
     pub fn currency(&self) -> Fiat {
         match self {
             Self::CreditCard(card) => card.currency,
-            Self::Rent(rent) => rent.currency,
+            Self::Recurring(recurring) => recurring.currency,
             Self::Loan(loan) => loan.currency,
         }
     }
@@ -788,16 +792,16 @@ impl Liability {
     pub fn validate(&self) -> Result<(), String> {
         match self {
             Self::CreditCard(card) => card.validate(),
-            Self::Rent(rent) => rent.validate(),
+            Self::Recurring(recurring) => recurring.validate(),
             Self::Loan(loan) => loan.validate(),
         }
     }
 
-    /// 计入负债总额的金额：信用卡待还、贷款剩余本金；房租不算。
+    /// 计入负债总额的金额：信用卡待还、贷款剩余本金；定期缴费不算。
     pub fn owed(&self, today: NaiveDate) -> Decimal {
         match self {
             Self::CreditCard(card) => card.state(today).owed,
-            Self::Rent(_) => Decimal::ZERO,
+            Self::Recurring(_) => Decimal::ZERO,
             Self::Loan(loan) => loan.remaining_principal(today),
         }
     }
@@ -806,7 +810,7 @@ impl Liability {
     pub fn dues(&self, today: NaiveDate) -> Vec<Due> {
         match self {
             Self::CreditCard(card) => card.dues(today),
-            Self::Rent(rent) => rent.dues(today),
+            Self::Recurring(recurring) => recurring.dues(today),
             Self::Loan(loan) => loan.dues(today),
         }
     }
@@ -1008,45 +1012,61 @@ mod tests {
         assert_eq!(card.grace_days(day("2026-12-13")), 57);
     }
 
+    /// 改名前存下的房租仍能读出，写回去也还是原来的格式。
     #[test]
-    fn rent_payment_dates_and_paid_flags() {
-        let mut rent = Rent {
+    fn stored_rent_reads_as_a_recurring_payment() {
+        let stored = r#"{"kind":"rent","name":"Flat","currency":"CNY","amount":"3000","cycle":"monthly","pay_day":5,"lease_start":"2026-01-05","lease_end":"2026-12-31","auto_pay":false}"#;
+        let liability: Liability = serde_json::from_str(stored).unwrap();
+        let Liability::Recurring(payment) = &liability else {
+            panic!("expected a recurring payment");
+        };
+        assert_eq!(payment.start, day("2026-01-05"));
+        assert_eq!(payment.end, Some(day("2026-12-31")));
+        let written = serde_json::to_value(&liability).unwrap();
+        assert_eq!(written["kind"], "rent");
+        assert_eq!(written["lease_start"], "2026-01-05");
+        assert_eq!(written["lease_end"], "2026-12-31");
+    }
+
+    #[test]
+    fn recurring_payment_dates_and_paid_flags() {
+        let mut recurring = Recurring {
             name: "浦东 2 室".into(),
             currency: Fiat::Cny,
             amount: dec("15600"),
-            cycle: RentCycle::Quarterly,
+            cycle: PaymentCycle::Quarterly,
             pay_day: 3,
-            lease_start: day("2026-09-01"),
-            lease_end: Some(day("2027-06-30")),
+            start: day("2026-09-01"),
+            end: Some(day("2027-06-30")),
             deposit: Some(dec("5200")),
             auto_pay: false,
             payments: Vec::new(),
             note: None,
         };
-        assert_eq!(rent.pay_date(0), day("2026-09-03"));
-        assert_eq!(rent.pay_date(1), day("2026-12-03"));
+        assert_eq!(recurring.pay_date(0), day("2026-09-03"));
+        assert_eq!(recurring.pay_date(1), day("2026-12-03"));
         assert_eq!(
-            rent.next_payment(day("2026-12-05")),
+            recurring.next_payment(day("2026-12-05")),
             Some(day("2027-03-03"))
         );
         assert_eq!(
-            rent.next_payment(day("2027-03-03")),
+            recurring.next_payment(day("2027-03-03")),
             Some(day("2027-03-03"))
         );
         // 租约到 2027-06-30：6-03 之后没有下一期了。
-        assert_eq!(rent.next_payment(day("2027-06-04")), None);
-        assert_eq!(rent.per_month(), dec("5200"));
+        assert_eq!(recurring.next_payment(day("2027-06-04")), None);
+        assert_eq!(recurring.per_month(), dec("5200"));
 
         // 12-05：12-03 那期没付，算逾期。
-        assert_eq!(rent.overdue_period(day("2026-12-05")), Some(1));
-        rent.mark_paid(1, day("2026-12-05"));
-        assert_eq!(rent.overdue_period(day("2026-12-05")), None);
-        assert!(rent.is_paid(1, day("2026-12-05")));
-        assert!(!rent.is_paid(2, day("2026-12-05")));
+        assert_eq!(recurring.overdue_period(day("2026-12-05")), Some(1));
+        recurring.mark_paid(1, day("2026-12-05"));
+        assert_eq!(recurring.overdue_period(day("2026-12-05")), None);
+        assert!(recurring.is_paid(1, day("2026-12-05")));
+        assert!(!recurring.is_paid(2, day("2026-12-05")));
         // 自动扣款：到了付款日就算已付。
-        rent.auto_pay = true;
-        assert!(rent.is_paid(2, day("2027-03-03")));
-        assert!(!rent.is_paid(2, day("2027-03-02")));
+        recurring.auto_pay = true;
+        assert!(recurring.is_paid(2, day("2027-03-03")));
+        assert!(!recurring.is_paid(2, day("2027-03-02")));
     }
 
     #[test]
