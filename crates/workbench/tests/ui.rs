@@ -1693,8 +1693,10 @@ fn a_subscription_is_added_and_summarised(cx: &mut TestAppContext) {
 fn a_gift_creates_its_person_and_the_next_one_can_follow(cx: &mut TestAppContext) {
     let (handle, shell) = open_shell(cx);
     show(cx, &shell, Destination::Gifts);
+    // 空白时中间只有说明，没有按钮；左上角的按钮直接打开表单。
     assert!(exists(cx, handle, "gifts-empty"));
-    click(cx, handle, "gifts-empty-add");
+    assert!(!exists(cx, handle, "gifts-empty-add"));
+    click(cx, handle, "gift-new");
     type_into(cx, handle, "gift-contact", "张三");
     // 新人员：要选关系，并提示保存时建档。
     assert!(exists(cx, handle, "gift-relation"));

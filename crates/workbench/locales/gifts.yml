@@ -11,14 +11,6 @@ gifts.edit:
   en: "Edit gift"
   zh-CN: "编辑往来"
   zh-TW: "編輯往來"
-gifts.new_given:
-  en: "Gift given"
-  zh-CN: "记送礼"
-  zh-TW: "記送禮"
-gifts.new_received:
-  en: "Gift received"
-  zh-CN: "记收礼"
-  zh-TW: "記收禮"
 gifts.save_and_next:
   en: "Save and add another"
   zh-CN: "保存并再记一笔"

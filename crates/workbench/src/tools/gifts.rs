@@ -24,9 +24,9 @@ use tools::{
 };
 
 use super::common::{
-    Field, Form, FormSpec, MenuAction, Submit, confirm_delete, decimal_text, empty_state,
-    menu_button, open_form, open_form_with, optional_text, page, page_header, parse_date,
-    parse_decimal, parse_optional_decimal, report, row_menu, unreadable_notice,
+    Field, Form, FormSpec, MenuAction, Submit, confirm_delete, decimal_text, empty_note, open_form,
+    open_form_with, optional_text, page, page_header, parse_date, parse_decimal,
+    parse_optional_decimal, report, row_menu, unreadable_notice,
 };
 use super::{converter, today};
 use crate::navigation::Destination;
@@ -592,37 +592,20 @@ impl Shell {
         let today = today();
         let view = &self.tools.gifts_view;
 
-        let given = |direction| Preset {
-            direction: Some(direction),
-            ..Preset::default()
-        };
-        let add_actions = vec![
-            MenuAction::new(
-                t!("gifts.new_given"),
-                self.gift_opener(given(Direction::Given), cx),
-            ),
-            MenuAction::new(
-                t!("gifts.new_received"),
-                self.gift_opener(given(Direction::Received), cx),
-            ),
-        ];
-        let header_button = Button::new("gift-new")
+        let add = Button::new("gift-new")
             .primary()
             .icon(IconName::Plus)
-            .label(t!("gifts.new"));
-        let header = page_header(
-            t!("nav.gifts"),
-            None,
-            menu_button(header_button, add_actions),
-            cx,
-        );
+            .label(t!("gifts.new"))
+            .on_click({
+                let open = self.gift_opener(Preset::default(), cx);
+                move |_, window, cx| open(window, cx)
+            });
+        let header = page_header(t!("nav.gifts"), None, add, cx);
         if data.gifts.is_empty() && data.contacts.is_empty() {
-            let body = empty_state(
+            let body = empty_note(
                 "gifts-empty",
                 t!("gifts.empty.title"),
                 t!("gifts.empty.description"),
-                t!("gifts.new"),
-                self.gift_opener(Preset::default(), cx),
                 cx,
             );
             return page("gifts-page", header, body);
