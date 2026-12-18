@@ -1681,7 +1681,11 @@ fn a_gift_creates_its_person_and_the_next_one_can_follow(cx: &mut TestAppContext
     // 新人员：要选关系，并提示保存时建档。
     assert!(exists(cx, handle, "gift-relation"));
     assert!(exists(cx, handle, "gift-preview"));
+    // 事项类型必填，没有预设。
     type_into(cx, handle, "gift-amount", "800");
+    click(cx, handle, "gift-save");
+    assert!(exists(cx, handle, "gift-error"));
+    type_into(cx, handle, "gift-occasion", "婚礼");
     click(cx, handle, "gift-again");
     let model = tools_model(cx);
     let (contacts, gifts) = cx.update(|cx| {
@@ -1693,6 +1697,7 @@ fn a_gift_creates_its_person_and_the_next_one_can_follow(cx: &mut TestAppContext
     assert_eq!(gifts.len(), 1);
     assert_eq!(gifts[0].value.contact, contacts[0].id);
     assert_eq!(gifts[0].value.direction, tools::Direction::Given);
+    assert_eq!(gifts[0].value.occasion, "婚礼");
 
     // 「再记一笔」打开了新表单：点建议里的人员，不再要求选关系。
     assert!(exists(cx, handle, "gift-form"));
@@ -1707,6 +1712,8 @@ fn a_gift_creates_its_person_and_the_next_one_can_follow(cx: &mut TestAppContext
     assert_eq!(contacts, 1);
     assert_eq!(gifts.len(), 2);
     assert_eq!(gifts[1].value.contact, gifts[0].value.contact);
+    // 「再记一笔」沿用了事项类型。
+    assert_eq!(gifts[1].value.occasion, "婚礼");
     assert!(exists(cx, handle, "gifts-summary"));
     assert!(exists(cx, handle, "gifts-people"));
 }
@@ -1790,7 +1797,7 @@ fn gifts_and_their_people_survive_a_backup(cx: &mut TestAppContext) {
                 .map(|gift| {
                     (
                         data.contact(gift.value.contact).unwrap().name.clone(),
-                        gift.value.event_name(),
+                        gift.value.occasion.clone(),
                     )
                 })
                 .collect()

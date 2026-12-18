@@ -151,38 +151,18 @@ demo.contact.aunt:
   en: "Aunt Lin"
   zh-CN: "林姑妈"
   zh-TW: "林姑媽"
-demo.gift.our_wedding:
-  en: "Our wedding"
-  zh-CN: "我们的婚礼"
-  zh-TW: "我們的婚禮"
 demo.gift.gift_box:
   en: "Dried fruit gift box"
   zh-CN: "红枣桂圆礼盒"
   zh-TW: "紅棗桂圓禮盒"
-demo.gift.new_year:
-  en: "Lunar New Year red envelope"
-  zh-CN: "春节红包"
-  zh-TW: "春節紅包"
-demo.gift.colleague_wedding:
-  en: "Mia’s wedding"
-  zh-CN: "刘洋结婚"
-  zh-TW: "劉洋結婚"
 demo.gift.hospital:
   en: "Mrs. Zhao in hospital"
   zh-CN: "赵阿姨住院"
   zh-TW: "趙阿姨住院"
-demo.gift.baby:
-  en: "Ethan’s baby turns one month"
-  zh-CN: "陈晨宝宝满月"
-  zh-TW: "陳晨寶寶滿月"
 demo.gift.perfume:
   en: "Perfume"
   zh-CN: "香水"
   zh-TW: "香水"
-demo.gift.housewarming:
-  en: "Leo’s new home"
-  zh-CN: "王磊乔迁"
-  zh-TW: "王磊喬遷"
 demo.gift.robot_vacuum:
   en: "Robot vacuum"
   zh-CN: "扫地机器人"
@@ -191,3 +171,27 @@ demo.gift.roommate_note:
   en: "College roommate"
   zh-CN: "大学室友"
   zh-TW: "大學室友"
+demo.occasion.wedding:
+  en: "Wedding"
+  zh-CN: "婚礼"
+  zh-TW: "婚禮"
+demo.occasion.new_year:
+  en: "Lunar New Year"
+  zh-CN: "春节"
+  zh-TW: "春節"
+demo.occasion.visit:
+  en: "Hospital visit"
+  zh-CN: "探望"
+  zh-TW: "探望"
+demo.occasion.baby:
+  en: "Baby’s first month"
+  zh-CN: "满月"
+  zh-TW: "滿月"
+demo.occasion.birthday:
+  en: "Birthday"
+  zh-CN: "生日"
+  zh-TW: "生日"
+demo.occasion.housewarming:
+  en: "Housewarming"
+  zh-CN: "乔迁"
+  zh-TW: "喬遷"

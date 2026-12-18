@@ -228,7 +228,7 @@ impl Data {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{Direction, Occasion, Present, Relation};
+    use crate::{Direction, Present, Relation};
     use ledger::Fiat;
 
     fn contact(name: &str) -> Contact {
@@ -243,8 +243,7 @@ mod tests {
         Gift {
             direction: Direction::Received,
             date: "2026-01-01".parse().unwrap(),
-            occasion: Occasion::Wedding,
-            title: None,
+            occasion: "婚礼".into(),
             contact,
             present: Present::Cash {
                 amount: 100.into(),

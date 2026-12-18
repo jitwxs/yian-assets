@@ -14,7 +14,7 @@ use rust_i18n::t;
 
 use crate::add_months;
 use crate::data::{Collection, Stored};
-use crate::gifts::{Contact, Direction, Gift, Occasion, Present, Relation};
+use crate::gifts::{Contact, Direction, Gift, Present, Relation};
 use crate::items::{Item, Purchase, Status as ItemStatus};
 use crate::liabilities::{
     Bill, CreditCard, DueRule, Liability, Loan, LoanKind, Payment, PaymentCycle, Recurring,
@@ -669,113 +669,70 @@ fn gifts(today: NaiveDate) -> (Vec<Stored<Contact>>, Vec<Stored<Gift>>) {
         currency: Fiat::Cny,
     };
     let wedding = months(-14);
-    let ours = Some(t!("demo.gift.our_wedding").into_owned());
-    let entry = |direction: Direction,
-                 date: NaiveDate,
-                 occasion: Occasion,
-                 title: Option<String>,
-                 contact: i64,
-                 present: Present| Gift {
-        direction,
-        date,
-        occasion,
-        title,
-        contact,
-        present,
-        note: None,
-    };
+    let entry =
+        |direction: Direction, date: NaiveDate, occasion: &str, contact: i64, present: Present| {
+            Gift {
+                direction,
+                date,
+                occasion: t!(occasion).into_owned(),
+                contact,
+                present,
+                note: None,
+            }
+        };
     use Direction::{Given, Received};
+    let married = "demo.occasion.wedding";
     let mut list = vec![
+        entry(Received, wedding, married, cousin, cash(2000)),
+        entry(Received, wedding, married, roommate, cash(1000)),
+        entry(Received, wedding, married, colleague, cash(600)),
         entry(
             Received,
             wedding,
-            Occasion::Wedding,
-            ours.clone(),
-            cousin,
-            cash(2000),
-        ),
-        entry(
-            Received,
-            wedding,
-            Occasion::Wedding,
-            ours.clone(),
-            roommate,
-            cash(1000),
-        ),
-        entry(
-            Received,
-            wedding,
-            Occasion::Wedding,
-            ours.clone(),
-            colleague,
-            cash(600),
-        ),
-        entry(
-            Received,
-            wedding,
-            Occasion::Wedding,
-            ours.clone(),
+            married,
             neighbor,
             goods("demo.gift.gift_box", None),
         ),
-        entry(
-            Received,
-            wedding,
-            Occasion::Wedding,
-            ours.clone(),
-            friend,
-            cash(1000),
-        ),
-        entry(Received, wedding, Occasion::Wedding, ours, aunt, cash(3000)),
+        entry(Received, wedding, married, friend, cash(1000)),
+        entry(Received, wedding, married, aunt, cash(3000)),
         entry(
             Given,
             months(-10),
-            Occasion::Festival,
-            Some(t!("demo.gift.new_year").into_owned()),
+            "demo.occasion.new_year",
             aunt,
             cash(500),
         ),
-        entry(
-            Given,
-            months(-5),
-            Occasion::Wedding,
-            Some(t!("demo.gift.colleague_wedding").into_owned()),
-            colleague,
-            cash(800),
-        ),
+        entry(Given, months(-5), married, colleague, cash(800)),
         entry(
             Given,
             months(-3),
-            Occasion::Visit,
-            Some(t!("demo.gift.hospital").into_owned()),
+            "demo.occasion.visit",
             neighbor,
             cash(300),
         ),
         entry(
             Given,
             months(-2),
-            Occasion::Baby,
-            Some(t!("demo.gift.baby").into_owned()),
+            "demo.occasion.baby",
             roommate,
             cash(1000),
         ),
         entry(
             Given,
             today - Duration::days(40),
-            Occasion::Birthday,
-            None,
+            "demo.occasion.birthday",
             friend,
             goods("demo.gift.perfume", Some(650)),
         ),
         entry(
             Given,
             today - Duration::days(20),
-            Occasion::Housewarming,
-            Some(t!("demo.gift.housewarming").into_owned()),
+            "demo.occasion.housewarming",
             cousin,
             goods("demo.gift.robot_vacuum", Some(1999)),
         ),
     ];
+    list[8].note = Some(t!("demo.gift.hospital").into_owned());
     list[1].note = Some(t!("demo.gift.roommate_note").into_owned());
     let gifts = list
         .into_iter()

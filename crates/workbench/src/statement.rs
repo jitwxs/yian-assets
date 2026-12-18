@@ -996,7 +996,10 @@ impl Shell {
                             data.contact(gift.contact)
                                 .map_or_else(String::new, |c| c.name.clone()),
                         ),
-                        Cell::from(gift.event_name()),
+                        Cell::from(match &gift.note {
+                            Some(note) => format!("{} · {note}", gift.occasion()),
+                            None => gift.occasion().to_owned(),
+                        }),
                         Cell::from(present),
                     ]
                 })
@@ -1027,7 +1030,7 @@ impl Shell {
                         Column::left(t!("pdf.column.date"), 1.1),
                         Column::left(t!("gifts.direction"), 0.8),
                         Column::left(t!("gifts.contact"), 1.4),
-                        Column::left(t!("gifts.title"), 1.8),
+                        Column::left(t!("gifts.occasion"), 1.8),
                         Column::right(t!("pdf.gifts.present"), 1.8),
                     ],
                     recent_rows,

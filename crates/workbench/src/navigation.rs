@@ -112,3 +112,21 @@ impl Destination {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gpui_kit::AssetSource as _;
+
+    /// 图标不在应用自带的图标里，也不在组件库默认打包的图标里，侧栏就是空白。
+    #[test]
+    fn every_destination_icon_is_bundled() {
+        for destination in Destination::ALL {
+            let path = destination.icon().path();
+            assert!(
+                crate::Assets.load(&path).unwrap().is_some(),
+                "{destination:?}: {path}"
+            );
+        }
+    }
+}

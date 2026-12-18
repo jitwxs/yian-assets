@@ -1,7 +1,8 @@
 //! 礼金：人情往来。每笔记下收或送、日期、事项、人员，以及现金或物品（估值）。
 //!
-//! 人员单独建档，往来记录按 id 引用。汇总按人（收、送、差额）和按事项（同一天、同一类型、
-//! 同一说明的记录归为一场）。物品没有估值的不计入金额，只计件数。
+//! 人员单独建档，往来记录按 id 引用。事项类型是用户自己写的文字（婚礼、满月……），不预设。
+//! 汇总按人（收、送、差额）和按事项（同一天、同一类型的记录归为一场）。物品没有估值的不计入
+//! 金额，只计件数。
 
 use std::collections::BTreeMap;
 
@@ -91,53 +92,6 @@ impl Direction {
     }
 }
 
-/// 事项类型。
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Occasion {
-    Wedding,
-    Birthday,
-    /// 满月、百日、周岁。
-    Baby,
-    Housewarming,
-    /// 升学、毕业。
-    Study,
-    Funeral,
-    /// 探望病人、看望长辈。
-    Visit,
-    /// 春节红包、压岁钱等节日往来。
-    Festival,
-    Other,
-}
-
-impl Occasion {
-    pub const ALL: [Occasion; 9] = [
-        Self::Wedding,
-        Self::Birthday,
-        Self::Baby,
-        Self::Housewarming,
-        Self::Study,
-        Self::Funeral,
-        Self::Visit,
-        Self::Festival,
-        Self::Other,
-    ];
-
-    pub fn label(self) -> std::borrow::Cow<'static, str> {
-        match self {
-            Self::Wedding => t!("occasion.wedding"),
-            Self::Birthday => t!("occasion.birthday"),
-            Self::Baby => t!("occasion.baby"),
-            Self::Housewarming => t!("occasion.housewarming"),
-            Self::Study => t!("occasion.study"),
-            Self::Funeral => t!("occasion.funeral"),
-            Self::Visit => t!("occasion.visit"),
-            Self::Festival => t!("occasion.festival"),
-            Self::Other => t!("occasion.other"),
-        }
-    }
-}
-
 /// 礼的形式：现金，或物品（估值可不填）。
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -180,19 +134,21 @@ impl Present {
 pub struct Gift {
     pub direction: Direction,
     pub date: NaiveDate,
-    pub occasion: Occasion,
-    /// 事项说明，例如「表弟结婚」。
-    #[serde(default)]
-    pub title: Option<String>,
+    /// 事项类型，例如「婚礼」「满月」，自己填写。
+    pub occasion: String,
     /// 人员：`Contact` 的 id（备份里是人员列表的下标）。
     pub contact: i64,
     pub present: Present,
+    /// 说明，例如「表弟结婚」「大学室友」。
     #[serde(default)]
     pub note: Option<String>,
 }
 
 impl Gift {
     pub fn validate(&self) -> Result<(), String> {
+        if self.occasion.trim().is_empty() {
+            return Err(t!("gift.occasion_required").into_owned());
+        }
         match &self.present {
             Present::Cash { amount, .. } => {
                 crate::within_limit(*amount, &t!("field.gift_amount"))?;
@@ -215,11 +171,9 @@ impl Gift {
         Ok(())
     }
 
-    /// 事项的名字：有说明用说明，没有用类型。
-    pub fn event_name(&self) -> String {
-        self.title
-            .clone()
-            .unwrap_or_else(|| self.occasion.label().into_owned())
+    /// 事项类型，去掉首尾空白。
+    pub fn occasion(&self) -> &str {
+        self.occasion.trim()
     }
 }
 
@@ -345,12 +299,11 @@ pub fn returned(gift: &Gift, gifts: &[Stored<Gift>]) -> bool {
         })
 }
 
-/// 一场事项：同一天、同一类型、同一说明的往来。
+/// 一场事项：同一天、同一类型的往来。
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Event {
     pub date: NaiveDate,
-    pub occasion: Occasion,
-    pub title: Option<String>,
+    pub occasion: String,
     /// 往来记录的 id，按添加顺序。
     pub gifts: Vec<i64>,
     pub totals: Totals,
@@ -359,25 +312,28 @@ pub struct Event {
 }
 
 impl Event {
-    pub fn name(&self) -> String {
-        self.title
-            .clone()
-            .unwrap_or_else(|| self.occasion.label().into_owned())
-    }
-
     /// 稳定的键，界面展开时用。
     pub fn key(&self) -> String {
-        format!(
-            "{}:{:?}:{}",
-            self.date,
-            self.occasion,
-            self.title.as_deref().unwrap_or("")
-        )
+        format!("{}:{}", self.date, self.occasion)
     }
 }
 
-/// 事项的归组键：日期、类型、说明。
-type EventKey = (NaiveDate, Occasion, Option<String>);
+/// 用过的事项类型，最近用过的在前，不重复。表单里做建议。
+pub fn occasions(gifts: &[Stored<Gift>]) -> Vec<String> {
+    let mut sorted: Vec<&Stored<Gift>> = gifts.iter().collect();
+    sorted.sort_by_key(|gift| std::cmp::Reverse((gift.value.date, gift.id)));
+    let mut seen = Vec::<String>::new();
+    for gift in sorted {
+        let occasion = gift.value.occasion();
+        if !occasion.is_empty() && !seen.iter().any(|known| known == occasion) {
+            seen.push(occasion.to_owned());
+        }
+    }
+    seen
+}
+
+/// 事项的归组键：日期、类型。
+type EventKey = (NaiveDate, String);
 
 /// 按事项归组，最近的在前。
 pub fn events(
@@ -387,24 +343,17 @@ pub fn events(
 ) -> Vec<Event> {
     let mut groups: BTreeMap<EventKey, Vec<&Stored<Gift>>> = BTreeMap::new();
     for stored in gifts.iter().filter(|s| period.contains(s.value.date)) {
-        let title = stored
-            .value
-            .title
-            .as_ref()
-            .map(|title| title.trim().to_owned())
-            .filter(|title| !title.is_empty());
         groups
-            .entry((stored.value.date, stored.value.occasion, title))
+            .entry((stored.value.date, stored.value.occasion().to_owned()))
             .or_default()
             .push(stored);
     }
     groups
         .into_iter()
         .rev()
-        .map(|((date, occasion, title), members)| Event {
+        .map(|((date, occasion), members)| Event {
             date,
             occasion,
-            title,
             gifts: members.iter().map(|stored| stored.id).collect(),
             totals: totals(members.iter().map(|stored| &stored.value), convert),
             returned: members
@@ -442,8 +391,7 @@ mod tests {
             value: Gift {
                 direction,
                 date: day(date),
-                occasion: Occasion::Wedding,
-                title: None,
+                occasion: "婚礼".into(),
                 contact,
                 present,
                 note: None,
@@ -533,23 +481,22 @@ mod tests {
     }
 
     #[test]
-    fn events_group_by_date_occasion_and_title() {
+    fn events_group_by_date_and_occasion() {
         let mut gifts = vec![
             gift(1, Direction::Received, "2025-10-01", 1, cash(1000)),
             gift(2, Direction::Received, "2025-10-01", 2, cash(500)),
             gift(3, Direction::Given, "2026-05-01", 1, cash(1000)),
             gift(4, Direction::Given, "2026-05-01", 2, cash(300)),
         ];
-        gifts[0].value.title = Some(" 我的婚礼 ".into());
-        gifts[1].value.title = Some("我的婚礼".into());
-        gifts[3].value.occasion = Occasion::Birthday;
+        gifts[0].value.occasion = " 婚礼 ".into();
+        gifts[3].value.occasion = "生日".into();
         let grouped = events(&gifts, Period::All, &same);
         assert_eq!(grouped.len(), 3);
-        // 最近的在前；同一天的按类型排。
-        assert_eq!(grouped[0].occasion, Occasion::Birthday);
-        assert_eq!(grouped[1].occasion, Occasion::Wedding);
+        // 最近的在前；同一天的按类型排，类型去掉首尾空白再比。
+        assert_eq!(grouped[0].occasion, "生日");
+        assert_eq!(grouped[1].occasion, "婚礼");
         let wedding = &grouped[2];
-        assert_eq!(wedding.name(), "我的婚礼");
+        assert_eq!(wedding.occasion, "婚礼");
         assert_eq!(wedding.gifts, [1, 2]);
         assert_eq!(wedding.totals.received, Decimal::from(1500));
         assert_eq!(wedding.returned, 2);
@@ -557,8 +504,24 @@ mod tests {
     }
 
     #[test]
+    fn occasions_are_listed_most_recent_first_without_repeats() {
+        let mut gifts = vec![
+            gift(1, Direction::Received, "2025-10-01", 1, cash(1000)),
+            gift(2, Direction::Given, "2026-05-01", 1, cash(1000)),
+            gift(3, Direction::Given, "2026-06-01", 2, cash(300)),
+        ];
+        gifts[1].value.occasion = "满月".into();
+        gifts[2].value.occasion = "婚礼 ".into();
+        assert_eq!(occasions(&gifts), ["婚礼", "满月"]);
+    }
+
+    #[test]
     fn validation() {
-        let mut bad = gift(1, Direction::Given, "2026-01-01", 1, cash(0)).value;
+        let mut bad = gift(1, Direction::Given, "2026-01-01", 1, cash(100)).value;
+        bad.occasion = " ".into();
+        assert!(bad.validate().is_err());
+        bad.occasion = "婚礼".into();
+        bad.present = cash(0);
         assert!(bad.validate().is_err());
         bad.present = Present::Goods {
             name: " ".into(),

@@ -347,39 +347,7 @@ relation.other:
   en: "Other"
   zh-CN: "其他"
   zh-TW: "其他"
-occasion.wedding:
-  en: "Wedding"
-  zh-CN: "婚礼"
-  zh-TW: "婚禮"
-occasion.birthday:
-  en: "Birthday"
-  zh-CN: "生日"
-  zh-TW: "生日"
-occasion.baby:
-  en: "New baby"
-  zh-CN: "满月百日"
-  zh-TW: "滿月百日"
-occasion.housewarming:
-  en: "Housewarming"
-  zh-CN: "乔迁"
-  zh-TW: "喬遷"
-occasion.study:
-  en: "School"
-  zh-CN: "升学"
-  zh-TW: "升學"
-occasion.funeral:
-  en: "Funeral"
-  zh-CN: "丧事"
-  zh-TW: "喪事"
-occasion.visit:
-  en: "Visit"
-  zh-CN: "探望"
-  zh-TW: "探望"
-occasion.festival:
-  en: "Holiday"
-  zh-CN: "节日"
-  zh-TW: "節日"
-occasion.other:
-  en: "Other"
-  zh-CN: "其他"
-  zh-TW: "其他"
+gift.occasion_required:
+  en: "Enter the occasion"
+  zh-CN: "请填写事项类型"
+  zh-TW: "請填寫事項類型"

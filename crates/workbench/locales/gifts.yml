@@ -87,14 +87,18 @@ gifts.occasion:
   en: "Occasion"
   zh-CN: "事项类型"
   zh-TW: "事項類型"
-gifts.title:
-  en: "Event"
-  zh-CN: "事项说明"
-  zh-TW: "事項說明"
-gifts.title_placeholder:
-  en: "Optional, e.g. Leo’s wedding"
-  zh-CN: "选填，如表弟结婚"
-  zh-TW: "選填，如表弟結婚"
+gifts.occasion_placeholder:
+  en: "e.g. Wedding, Baby’s first month, Housewarming"
+  zh-CN: "如婚礼、满月、乔迁"
+  zh-TW: "如婚禮、滿月、喬遷"
+gifts.note:
+  en: "Note"
+  zh-CN: "说明"
+  zh-TW: "說明"
+gifts.note_placeholder:
+  en: "Optional, e.g. Leo’s wedding, college roommate"
+  zh-CN: "选填，如表弟结婚、大学室友"
+  zh-TW: "選填，如表弟結婚、大學室友"
 gifts.kind:
   en: "Form"
   zh-CN: "形式"

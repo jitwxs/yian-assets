@@ -18,6 +18,7 @@ icon_assets!(
         ChartLine,
         ChartCandlestick,
         Gem,
+        Gift,
         Landmark,
         NotebookTabs,
         Package,

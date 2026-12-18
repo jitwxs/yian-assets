@@ -20,8 +20,7 @@ use gpui_kit::{
 use ledger::Fiat;
 use rust_decimal::Decimal;
 use tools::{
-    Balance, Collection, Contact, Direction, Event, Gift, Occasion, Period, Present, Relation,
-    Stored,
+    Balance, Collection, Contact, Direction, Event, Gift, Period, Present, Relation, Stored,
 };
 
 use super::common::{
@@ -96,8 +95,7 @@ pub(crate) struct Preset {
     pub direction: Option<Direction>,
     pub date: Option<NaiveDate>,
     pub contact: Option<String>,
-    pub occasion: Option<Occasion>,
-    pub title: Option<String>,
+    pub occasion: Option<String>,
 }
 
 /// 礼的文字：现金写金额，物品写名称和估值。
@@ -223,7 +221,7 @@ fn summaries(
                         "gifts.summary_last",
                         date = last.value.date,
                         direction = last.value.direction.label(),
-                        event = last.value.event_name(),
+                        event = last.value.occasion(),
                         present = present_text(&last.value.present, hidden)
                     ));
                 }
@@ -256,12 +254,8 @@ fn gift_fields(
         .or_else(|| preset.contact.clone())
         .unwrap_or_default();
     let occasion = existing
-        .map(|gift| gift.occasion)
-        .or(preset.occasion)
-        .unwrap_or(Occasion::Wedding);
-    let title = existing
-        .and_then(|gift| gift.title.clone())
-        .or_else(|| preset.title.clone())
+        .map(|gift| gift.occasion.clone())
+        .or_else(|| preset.occasion.clone())
         .unwrap_or_default();
     let (kind, amount, goods, value, currency) = match existing.map(|gift| &gift.present) {
         Some(Present::Cash { amount, currency }) => (
@@ -325,22 +319,14 @@ fn gift_fields(
             let name = form.text("contact", cx);
             !name.is_empty() && !known.contains(&name)
         }),
-        Field::choice(
-            "occasion",
-            t!("gifts.occasion"),
-            Occasion::ALL.map(|o| o.label()),
-            Occasion::ALL
-                .iter()
-                .position(|o| *o == occasion)
-                .unwrap_or(0),
-        ),
-        Field::text(
+        Field::suggest(
             window,
             cx,
-            "title",
-            t!("gifts.title"),
-            title,
-            t!("gifts.title_placeholder"),
+            "occasion",
+            t!("gifts.occasion"),
+            occasion,
+            t!("gifts.occasion_placeholder"),
+            tools::occasions(&data.gifts),
         ),
         Field::choice(
             "kind",
@@ -374,9 +360,9 @@ fn gift_fields(
             window,
             cx,
             "note",
-            t!("pdf.column.note"),
+            t!("gifts.note"),
             note,
-            t!("tools.optional"),
+            t!("gifts.note_placeholder"),
         ),
     ]
 }
@@ -409,8 +395,7 @@ fn gift_from_form(form: &Form, cx: &App) -> Result<Parsed, String> {
     let gift = Gift {
         direction: Direction::ALL[form.choice("direction")],
         date: parse_date(&form.text("date", cx), &t!("gifts.date"))?,
-        occasion: Occasion::ALL[form.choice("occasion")],
-        title: optional_text(form.text("title", cx)),
+        occasion: form.text("occasion", cx),
         contact: 0,
         present,
         note: optional_text(form.text("note", cx)),
@@ -515,7 +500,6 @@ impl Shell {
                     date: Some(parsed.gift.date),
                     contact: None,
                     occasion: Some(parsed.gift.occasion),
-                    title: parsed.gift.title,
                 };
                 let shell = shell.clone();
                 window.defer(cx, move |window, cx| {
@@ -1118,11 +1102,7 @@ impl Shell {
     ) -> AnyElement {
         let events: Vec<Event> = tools::events(&data.gifts, period, convert)
             .into_iter()
-            .filter(|event| {
-                query.is_empty()
-                    || event.name().to_lowercase().contains(query)
-                    || event.occasion.label().to_lowercase().contains(query)
-            })
+            .filter(|event| query.is_empty() || event.occasion.to_lowercase().contains(query))
             .collect();
         if events.is_empty() {
             return ui::caption(t!("gifts.no_match"), cx).into_any_element();
@@ -1154,7 +1134,18 @@ impl Shell {
     ) -> AnyElement {
         let muted = cx.theme().muted_foreground;
         let totals = &event.totals;
-        let mut subtitle = vec![event.occasion.label().into_owned()];
+        let mut subtitle = Vec::new();
+        // 人少时直接列出是谁，例如送给某人的一份礼。
+        if event.gifts.len() <= 3 {
+            let names: Vec<String> = event
+                .gifts
+                .iter()
+                .filter_map(|id| data.gifts.iter().find(|gift| gift.id == *id))
+                .filter_map(|gift| data.contact(gift.value.contact))
+                .map(|contact| contact.name.clone())
+                .collect();
+            subtitle.push(names.join(" / "));
+        }
         if totals.received_count > 0 {
             subtitle.push(t!("gifts.received_count", count = totals.received_count).into_owned());
             subtitle.push(
@@ -1204,8 +1195,7 @@ impl Shell {
                                             .map(|gift| gift.value.direction),
                                         date: Some(event.date),
                                         contact: None,
-                                        occasion: Some(event.occasion),
-                                        title: event.title.clone(),
+                                        occasion: Some(event.occasion.clone()),
                                     },
                                     cx,
                                 );
@@ -1254,7 +1244,7 @@ impl Shell {
                         v_flex()
                             .flex_1()
                             .min_w_0()
-                            .child(div().text_sm().child(event.name()))
+                            .child(div().text_sm().child(event.occasion.clone()))
                             .child(
                                 div()
                                     .text_xs()
@@ -1373,13 +1363,11 @@ impl Shell {
         let title = if show_contact {
             name
         } else {
-            gift.event_name()
+            gift.occasion().to_owned()
         };
         let mut subtitle = Vec::new();
         if show_contact {
-            subtitle.push(gift.event_name());
-        } else if gift.title.is_some() {
-            subtitle.push(gift.occasion.label().into_owned());
+            subtitle.push(gift.occasion().to_owned());
         }
         if gift.direction == Direction::Received {
             subtitle.push(if tools::returned(gift, &data.gifts) {
@@ -1441,8 +1429,7 @@ fn matches(gift: &Gift, data: &Collection, query: &str) -> bool {
     let contains = |text: &str| text.to_lowercase().contains(query);
     data.contact(gift.contact)
         .is_some_and(|contact| contains(&contact.name))
-        || contains(&gift.event_name())
-        || contains(&gift.occasion.label())
+        || contains(gift.occasion())
         || matches!(&gift.present, Present::Goods { name, .. } if contains(name))
         || gift.note.as_deref().is_some_and(contains)
 }

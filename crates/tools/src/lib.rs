@@ -18,8 +18,8 @@ mod subscriptions;
 pub use cash_flow::{CashKind, CashMovement, CashSource, cash_movements};
 pub use data::{Collection, Data, Stored};
 pub use gifts::{
-    Balance, Contact, Direction, Event, Gift, Occasion, Period, Present, Relation, Totals,
-    balances, events, returned, totals,
+    Balance, Contact, Direction, Event, Gift, Period, Present, Relation, Totals, balances, events,
+    occasions, returned, totals,
 };
 pub use items::{Cost, Item, Purchase, Repurchase, Status as ItemStatus};
 pub use liabilities::{
