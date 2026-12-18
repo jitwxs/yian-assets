@@ -1672,6 +1672,146 @@ fn a_subscription_is_added_and_summarised(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
+fn a_gift_creates_its_person_and_the_next_one_can_follow(cx: &mut TestAppContext) {
+    let (handle, shell) = open_shell(cx);
+    show(cx, &shell, Destination::Gifts);
+    assert!(exists(cx, handle, "gifts-empty"));
+    click(cx, handle, "gifts-empty-add");
+    type_into(cx, handle, "gift-contact", "张三");
+    // 新人员：要选关系，并提示保存时建档。
+    assert!(exists(cx, handle, "gift-relation"));
+    assert!(exists(cx, handle, "gift-preview"));
+    type_into(cx, handle, "gift-amount", "800");
+    click(cx, handle, "gift-again");
+    let model = tools_model(cx);
+    let (contacts, gifts) = cx.update(|cx| {
+        let data = model.read(cx).data();
+        (data.contacts.clone(), data.gifts.clone())
+    });
+    assert_eq!(contacts.len(), 1);
+    assert_eq!(contacts[0].value.name, "张三");
+    assert_eq!(gifts.len(), 1);
+    assert_eq!(gifts[0].value.contact, contacts[0].id);
+    assert_eq!(gifts[0].value.direction, tools::Direction::Given);
+
+    // 「再记一笔」打开了新表单：点建议里的人员，不再要求选关系。
+    assert!(exists(cx, handle, "gift-form"));
+    click(cx, handle, "gift-contact-pick-0");
+    assert!(!exists(cx, handle, "gift-relation"));
+    type_into(cx, handle, "gift-amount", "200");
+    click(cx, handle, "gift-save");
+    let (contacts, gifts) = cx.update(|cx| {
+        let data = model.read(cx).data();
+        (data.contacts.len(), data.gifts.clone())
+    });
+    assert_eq!(contacts, 1);
+    assert_eq!(gifts.len(), 2);
+    assert_eq!(gifts[1].value.contact, gifts[0].value.contact);
+    assert!(exists(cx, handle, "gifts-summary"));
+    assert!(exists(cx, handle, "gifts-people"));
+}
+
+/// 把演示数据里的礼金写进本机，返回 `(演示 id, 新 id)`：先人员，后往来。
+fn seed_gifts(cx: &mut TestAppContext, before: Option<tools::Contact>) -> Vec<(i64, i64)> {
+    let tools = tools_model(cx);
+    let today = chrono::Local::now().date_naive();
+    let demo = tools::demo::collection(today, &[]);
+    cx.update(|cx| {
+        tools.update(cx, |model, cx| {
+            if let Some(contact) = before {
+                model.add_contact(contact, cx).unwrap();
+            }
+            let mut ids = Vec::new();
+            for stored in &demo.contacts {
+                ids.push((
+                    stored.id,
+                    model.add_contact(stored.value.clone(), cx).unwrap(),
+                ));
+            }
+            let contacts: std::collections::HashMap<i64, i64> = ids.iter().copied().collect();
+            for stored in &demo.gifts {
+                let mut gift = stored.value.clone();
+                gift.contact = contacts[&gift.contact];
+                ids.push((stored.id, model.add_gift(gift, cx).unwrap()));
+            }
+            ids
+        })
+    })
+}
+
+fn leak(text: String) -> &'static str {
+    Box::leak(text.into_boxed_str())
+}
+
+#[gpui_kit::test]
+fn the_gifts_page_shows_people_events_and_records(cx: &mut TestAppContext) {
+    let (handle, shell) = open_shell(cx);
+    let ids: std::collections::HashMap<i64, i64> = seed_gifts(cx, None).into_iter().collect();
+    show(cx, &shell, Destination::Gifts);
+    assert!(exists(cx, handle, "gifts-summary"));
+    assert!(exists(cx, handle, "gifts-people"));
+    let cousin = ids[&60];
+    click(cx, handle, leak(format!("gift-contact-row-{cousin}")));
+    assert!(exists(
+        cx,
+        handle,
+        leak(format!("gift-contact-detail-{cousin}"))
+    ));
+    click(cx, handle, "gifts-tab-events");
+    assert!(exists(cx, handle, "gifts-events"));
+    click(cx, handle, "gift-event-row-0");
+    assert!(exists(cx, handle, "gift-event-detail-0"));
+    click(cx, handle, "gifts-tab-records");
+    assert!(exists(cx, handle, "gifts-records"));
+    click(cx, handle, "gifts-only-received");
+    // 演示里 70 是收到的礼，81 是送出的礼。
+    assert!(exists(cx, handle, leak(format!("gift-{}", ids[&70]))));
+    assert!(!exists(cx, handle, leak(format!("gift-{}", ids[&81]))));
+}
+
+#[gpui_kit::test]
+fn gifts_and_their_people_survive_a_backup(cx: &mut TestAppContext) {
+    let (handle, shell) = open_shell(cx);
+    let tools = tools_model(cx);
+    // 先建一个没有往来的人，让下标和 id 错开。
+    seed_gifts(
+        cx,
+        Some(tools::Contact {
+            name: "没有往来".into(),
+            relation: tools::Relation::Other,
+            note: None,
+        }),
+    );
+    let names = |cx: &mut TestAppContext| -> Vec<(String, String)> {
+        cx.update(|cx| {
+            let data = tools.read(cx).data();
+            data.gifts
+                .iter()
+                .map(|gift| {
+                    (
+                        data.contact(gift.value.contact).unwrap().name.clone(),
+                        gift.value.event_name(),
+                    )
+                })
+                .collect()
+        })
+    };
+    let before = names(cx);
+    let exported = cx.update(|cx| tools.read(cx).export());
+    assert_eq!(exported["contacts"].as_array().unwrap().len(), 7);
+    assert_eq!(exported["gifts"].as_array().unwrap().len(), 12);
+
+    let json = backup::to_json_with_tools(&demo_ledger(), &exported);
+    cx.update_window(handle, |_, window, cx| {
+        shell.update(cx, |shell, cx| shell.run_import("测试", &json, window, cx))
+    })
+    .unwrap();
+    cx.run_until_parked();
+    assert_eq!(cx.update(|cx| tools.read(cx).data().contacts.len()), 7);
+    assert_eq!(names(cx), before);
+}
+
+#[gpui_kit::test]
 fn the_liabilities_page_totals_what_is_owed(cx: &mut TestAppContext) {
     let (handle, shell) = open_shell(cx);
     cx.update(|cx| {
@@ -2423,6 +2563,7 @@ fn the_statement_covers_every_part_of_the_demo_ledger(cx: &mut TestAppContext) {
         "物品",
         "订阅",
         "负债",
+        "礼金",
         "近期事项",
         "说明",
     ] {

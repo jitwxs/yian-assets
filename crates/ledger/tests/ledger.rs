@@ -227,6 +227,20 @@ fn backup_requires_the_tools_section_with_four_arrays() {
             .to_string()
             .contains("tools.work")
     );
+    // 礼金是后来加的：可以没有，有就必须是数组。
+    let gifts = json.replacen(
+        "\"savings\": []",
+        "\"savings\": [], \"contacts\": [], \"gifts\": []",
+        1,
+    );
+    assert!(backup::parse(&gifts).is_ok());
+    let bad_gifts = json.replacen("\"savings\": []", "\"savings\": [], \"gifts\": 1", 1);
+    assert!(
+        backup::parse(&bad_gifts)
+            .unwrap_err()
+            .to_string()
+            .contains("tools.gifts")
+    );
 }
 
 #[test]

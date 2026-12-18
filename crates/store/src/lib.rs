@@ -189,7 +189,7 @@ impl Store {
     pub fn replace_ledger_and_tools(
         &mut self,
         ledger: &Ledger,
-        first: (&str, &[String]),
+        first: &[(String, String)],
         rest: impl FnOnce(&[i64]) -> Vec<(String, String)>,
     ) -> Result<(), StoreError> {
         let transaction = self.connection.transaction()?;

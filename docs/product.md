@@ -69,6 +69,12 @@ Track credit cards, recurring payments and loans. Recurring payments cover anyth
 
 ![Liabilities](images/liabilities.png)
 
+## Gifts
+
+Record gifts given and received: the direction, date, occasion (wedding, birthday, new baby, housewarming, school, funeral, visit, holiday and so on), an optional event description, the person, and either a cash amount or an item with an optional estimated value. People have their own records with a relationship (family, friend, colleague and so on). Typing a name in the form suggests existing people; once a person is chosen, the form shows how many gifts you have exchanged, the totals each way and the most recent one, to help decide an amount. A new name asks for a relationship and is added when you save. When adding, **Save and add another** keeps the date, occasion, description and direction for the next entry.
+
+Choose this year, last year or all time to total gifts received, gifts given, the net and the number of people. Items without a value and gifts without an exchange rate are noted and left out of the amounts. **By person** lists what each person gave and received and who gave more, sorted by most recent or by difference; open a person to see every gift with them or give one. **By event** groups gifts on the same day with the same occasion and description, showing counts, totals and how many have been returned; open an event to add another gift to it. **All gifts** lists everything by date and can be limited to received or given. A gift received counts as returned once you later give that person a gift; the row menu offers **Give one back**. Deleting a person deletes their gifts too.
+
 ## Cash flow
 
 Starting from cash in the latest snapshot, project daily balances over the next 30 days, 90 days, 6 months or year from card payments, recurring payments, loan payments, subscription renewals and maturing deposits. The top of the page shows opening cash, the lowest balance and when it occurs, the closing balance, and the net change; a stepped chart plots each end-of-day balance with a zero line. Under Cash, choose which accounts count as opening cash and whether maturing deposit principal becomes cash. Scheduled movements are listed by date with each amount and the end-of-day balance; overdue items are assumed payable today. Select a row to open the liability, subscription or deposit behind it. Entries with unknown amounts or missing exchange rates are called out. With amounts hidden, the chart is not shown.

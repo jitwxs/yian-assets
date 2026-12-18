@@ -127,3 +127,67 @@ demo.loan.renovation_note:
   en: "Installments through the contractor's bank"
   zh-CN: "装修公司合作银行的分期"
   zh-TW: "裝修公司合作銀行的分期"
+demo.contact.cousin:
+  en: "Leo Wang"
+  zh-CN: "王磊"
+  zh-TW: "王磊"
+demo.contact.roommate:
+  en: "Ethan Chen"
+  zh-CN: "陈晨"
+  zh-TW: "陳晨"
+demo.contact.colleague:
+  en: "Mia Liu"
+  zh-CN: "刘洋"
+  zh-TW: "劉洋"
+demo.contact.neighbor:
+  en: "Mrs. Zhao"
+  zh-CN: "赵阿姨"
+  zh-TW: "趙阿姨"
+demo.contact.friend:
+  en: "Sophie Sun"
+  zh-CN: "孙悦"
+  zh-TW: "孫悅"
+demo.contact.aunt:
+  en: "Aunt Lin"
+  zh-CN: "林姑妈"
+  zh-TW: "林姑媽"
+demo.gift.our_wedding:
+  en: "Our wedding"
+  zh-CN: "我们的婚礼"
+  zh-TW: "我們的婚禮"
+demo.gift.gift_box:
+  en: "Dried fruit gift box"
+  zh-CN: "红枣桂圆礼盒"
+  zh-TW: "紅棗桂圓禮盒"
+demo.gift.new_year:
+  en: "Lunar New Year red envelope"
+  zh-CN: "春节红包"
+  zh-TW: "春節紅包"
+demo.gift.colleague_wedding:
+  en: "Mia’s wedding"
+  zh-CN: "刘洋结婚"
+  zh-TW: "劉洋結婚"
+demo.gift.hospital:
+  en: "Mrs. Zhao in hospital"
+  zh-CN: "赵阿姨住院"
+  zh-TW: "趙阿姨住院"
+demo.gift.baby:
+  en: "Ethan’s baby turns one month"
+  zh-CN: "陈晨宝宝满月"
+  zh-TW: "陳晨寶寶滿月"
+demo.gift.perfume:
+  en: "Perfume"
+  zh-CN: "香水"
+  zh-TW: "香水"
+demo.gift.housewarming:
+  en: "Leo’s new home"
+  zh-CN: "王磊乔迁"
+  zh-TW: "王磊喬遷"
+demo.gift.robot_vacuum:
+  en: "Robot vacuum"
+  zh-CN: "扫地机器人"
+  zh-TW: "掃地機器人"
+demo.gift.roommate_note:
+  en: "College roommate"
+  zh-CN: "大学室友"
+  zh-TW: "大學室友"

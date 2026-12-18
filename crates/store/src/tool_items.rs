@@ -92,11 +92,11 @@ impl Store {
         Ok(archived > 0)
     }
 
-    /// 在一个事务里整体替换工具数据：先写 `first`（返回它们的 id），
-    /// 再写 `rest(ids)` 给出的条目（后者可以引用前者的 id）。
+    /// 在一个事务里整体替换工具数据：先按顺序写 `first` 里的 `(工具, 内容)`，
+    /// 再写 `rest(ids)` 给出的条目；`ids` 和 `first` 一一对应，后者可以引用前者的 id。
     pub fn replace_tool_items(
         &mut self,
-        first: (&str, &[String]),
+        first: &[(String, String)],
         rest: impl FnOnce(&[i64]) -> Vec<(String, String)>,
     ) -> Result<(), StoreError> {
         let transaction = self.connection.transaction()?;
@@ -117,15 +117,15 @@ impl Store {
 
 pub(crate) fn write_tool_items(
     transaction: &rusqlite::Transaction<'_>,
-    first: (&str, &[String]),
+    first: &[(String, String)],
     rest: impl FnOnce(&[i64]) -> Vec<(String, String)>,
 ) -> Result<(), StoreError> {
     transaction.execute("DELETE FROM tool_item", [])?;
-    let mut ids = Vec::with_capacity(first.1.len());
-    for payload in first.1 {
+    let mut ids = Vec::with_capacity(first.len());
+    for (tool, payload) in first {
         transaction.execute(
             "INSERT INTO tool_item (tool, payload) VALUES (?1, ?2)",
-            params![first.0, payload],
+            params![tool, payload],
         )?;
         ids.push(transaction.last_insert_rowid());
     }

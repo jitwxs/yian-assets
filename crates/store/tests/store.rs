@@ -531,9 +531,12 @@ mod tool_schema_and_notices {
     fn replacing_tools_lets_later_items_refer_to_earlier_ids() {
         let mut store = Store::open_in_memory().unwrap();
         store.save_tool_item("items", None, "{}").unwrap();
-        let cards = ["{\"card\":1}".to_owned(), "{\"card\":2}".to_owned()];
+        let cards = [
+            ("liabilities".to_owned(), "{\"card\":1}".to_owned()),
+            ("liabilities".to_owned(), "{\"card\":2}".to_owned()),
+        ];
         store
-            .replace_tool_items(("liabilities", &cards), |ids| {
+            .replace_tool_items(&cards, |ids| {
                 vec![(
                     "subscriptions".to_owned(),
                     format!("{{\"payment\":{}}}", ids[1]),

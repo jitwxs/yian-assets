@@ -1,4 +1,4 @@
-//! 工具：攒钱、物品、订阅、负债、现金流五个页面，和它们产生的到期通知。
+//! 工具：攒钱、物品、订阅、负债、礼金、现金流六个页面，和它们产生的到期通知。
 
 use rust_i18n::t;
 use std::collections::HashSet;
@@ -17,6 +17,7 @@ use crate::tools_model::ToolsModel;
 
 mod cash_flow;
 pub(crate) mod common;
+mod gifts;
 mod items;
 mod liabilities;
 pub(crate) mod notifications;
@@ -63,9 +64,11 @@ pub(crate) struct ToolsState {
     pub subscriptions_view: subscriptions::View,
     pub liabilities_filter: liabilities::Filter,
     pub cash_flow: cash_flow::View,
+    pub gifts_view: gifts::View,
     pub bell_open: bool,
     pub items_search: Entity<InputState>,
     pub subscriptions_search: Entity<InputState>,
+    pub gifts_search: Entity<InputState>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -74,7 +77,8 @@ impl ToolsState {
         let items_search = cx.new(|cx| InputState::new(window, cx).placeholder(t!("items.search")));
         let subscriptions_search =
             cx.new(|cx| InputState::new(window, cx).placeholder(t!("subscriptions.search")));
-        let subscriptions = [&items_search, &subscriptions_search]
+        let gifts_search = cx.new(|cx| InputState::new(window, cx).placeholder(t!("gifts.search")));
+        let subscriptions = [&items_search, &subscriptions_search, &gifts_search]
             .into_iter()
             .map(|input| {
                 cx.subscribe(input, |_, _, event: &InputEvent, cx| {
@@ -92,9 +96,11 @@ impl ToolsState {
             subscriptions_view: subscriptions::View::default(),
             liabilities_filter: liabilities::Filter::default(),
             cash_flow: cash_flow::View::default(),
+            gifts_view: gifts::View::default(),
             bell_open: false,
             items_search,
             subscriptions_search,
+            gifts_search,
             _subscriptions: subscriptions,
         }
     }

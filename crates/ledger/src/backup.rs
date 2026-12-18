@@ -2,7 +2,7 @@
 //!
 //! 第 3 版起，账本和工具数据（攒钱、物品、订阅、负债）在同一个文件里。
 //! 工具数据的结构由 `tools` crate 负责，这里只保证 `tools` 段存在，
-//! 且是由四个数组组成的对象，原样透传。只接受当前版本。
+//! 且是由四个必有的数组（以及可选的礼金人员、往来两个数组）组成的对象，原样透传。只接受当前版本。
 //!
 //! 可选的 `watchlist` 段是行情页的关注列表和走势页的对比基准；没有这一段的备份照常导入。
 
@@ -16,6 +16,8 @@ pub const FORMAT: &str = "yian-backup";
 pub const VERSION: u32 = 3;
 /// `tools` 段必须有的四个键，每个都是数组（可为空）。
 pub const TOOLS_KEYS: [&str; 4] = ["savings", "items", "subscriptions", "liabilities"];
+/// `tools` 段可以没有的键（后来加的礼金），有就必须是数组。
+pub const OPTIONAL_TOOLS_KEYS: [&str; 2] = ["contacts", "gifts"];
 
 /// 解析后的备份：账本，原样透传的工具数据，以及关注列表（旧备份没有）。
 #[derive(Clone, Debug, PartialEq)]
@@ -218,8 +220,16 @@ fn check_tools(tools: &Value) -> Result<(), ValidationError> {
             ));
         }
     }
+    for key in OPTIONAL_TOOLS_KEYS {
+        if object.get(key).is_some_and(|value| !value.is_array()) {
+            issues.push(Issue::new(
+                format!("tools.{key}"),
+                t!("backup.tools_not_array"),
+            ));
+        }
+    }
     for key in object.keys() {
-        if !TOOLS_KEYS.contains(&key.as_str()) {
+        if !TOOLS_KEYS.contains(&key.as_str()) && !OPTIONAL_TOOLS_KEYS.contains(&key.as_str()) {
             issues.push(Issue::new(
                 format!("tools.{key}"),
                 t!("backup.unknown_field"),

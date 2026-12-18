@@ -1,4 +1,4 @@
-//! 小工具：攒钱计划、物品、订阅、负债，以及由它们派生的通知。
+//! 小工具：攒钱计划、物品、订阅、负债、礼金，以及由它们派生的通知。
 //!
 //! 纯计算，不碰界面和存储：所有函数把 `today` 作为参数传入。
 //! 每个条目的金额按录入时的币种保存，汇总折算由调用方提供汇率。
@@ -8,6 +8,7 @@ rust_i18n::i18n!("locales", fallback = "en");
 mod cash_flow;
 mod data;
 pub mod demo;
+mod gifts;
 mod items;
 mod liabilities;
 mod notices;
@@ -16,6 +17,10 @@ mod subscriptions;
 
 pub use cash_flow::{CashKind, CashMovement, CashSource, cash_movements};
 pub use data::{Collection, Data, Stored};
+pub use gifts::{
+    Balance, Contact, Direction, Event, Gift, Occasion, Period, Present, Relation, Totals,
+    balances, events, returned, totals,
+};
 pub use items::{Cost, Item, Purchase, Repurchase, Status as ItemStatus};
 pub use liabilities::{
     Bill, CardState, CardStatus, CreditCard, Due, DueKind, DueRule, Installment, Liability, Loan,

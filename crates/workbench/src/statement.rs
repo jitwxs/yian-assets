@@ -6,7 +6,7 @@
 use rust_i18n::t;
 use std::borrow::Cow;
 
-use chrono::{Local, NaiveDate};
+use chrono::{Datelike as _, Local, NaiveDate};
 use gpui_kit::Context;
 use ledger::Fiat;
 use rust_decimal::{Decimal, prelude::ToPrimitive as _};
@@ -924,6 +924,126 @@ impl Shell {
                     ),
                     Block::Note(t!("pdf.liabilities.note").into_owned()),
                 ],
+            });
+        }
+
+        if !data.gifts.is_empty() {
+            let all = tools::totals(data.gifts.iter().map(|s| &s.value), &convert);
+            let year = tools::totals(
+                data.gifts
+                    .iter()
+                    .map(|s| &s.value)
+                    .filter(|gift| gift.date.year() == today.year()),
+                &convert,
+            );
+            let year_note = |value: Decimal| t!("pdf.gifts.this_year", amount = money(value));
+            let mut people: Vec<(&tools::Contact, tools::Balance)> = data
+                .contacts
+                .iter()
+                .zip(tools::balances(
+                    &data.contacts,
+                    &data.gifts,
+                    tools::Period::All,
+                    &convert,
+                ))
+                .filter(|(_, balance)| balance.totals.count() > 0)
+                .map(|(stored, balance)| (&stored.value, balance))
+                .collect();
+            people.sort_by_key(|(_, balance)| std::cmp::Reverse(balance.difference().abs()));
+            let people_rows = people
+                .iter()
+                .take(30)
+                .map(|(contact, balance)| {
+                    let difference = balance.difference();
+                    vec![
+                        Cell::from(contact.name.as_str()),
+                        Cell::from(contact.relation.label()),
+                        Cell::from(money(balance.totals.received)),
+                        Cell::from(money(balance.totals.given)),
+                        Cell::toned(
+                            signed_money(difference, currency),
+                            if difference.is_zero() {
+                                Tone::Muted
+                            } else {
+                                Tone::Neutral
+                            },
+                        ),
+                        Cell::from(balance.last.map_or_else(|| "—".to_owned(), date)),
+                    ]
+                })
+                .collect();
+            let mut recent: Vec<&tools::Gift> = data.gifts.iter().map(|s| &s.value).collect();
+            recent.sort_by_key(|gift| std::cmp::Reverse(gift.date));
+            let recent_rows = recent
+                .iter()
+                .take(30)
+                .map(|gift| {
+                    let present = match &gift.present {
+                        tools::Present::Cash { amount, currency } => {
+                            ui::money(*amount, *currency, false)
+                        }
+                        tools::Present::Goods {
+                            name,
+                            value: Some(value),
+                            currency,
+                        } => format!("{name} · {}", ui::money(*value, *currency, false)),
+                        tools::Present::Goods { name, .. } => name.clone(),
+                    };
+                    vec![
+                        Cell::from(date(gift.date)),
+                        Cell::from(gift.direction.label()),
+                        Cell::from(
+                            data.contact(gift.contact)
+                                .map_or_else(String::new, |c| c.name.clone()),
+                        ),
+                        Cell::from(gift.event_name()),
+                        Cell::from(present),
+                    ]
+                })
+                .collect();
+            let mut blocks = vec![
+                Block::Metrics(vec![
+                    Metric::new(t!("pdf.gifts.received"), money(all.received))
+                        .note(year_note(year.received)),
+                    Metric::new(t!("pdf.gifts.given"), money(all.given))
+                        .note(year_note(year.given)),
+                    Metric::new(t!("pdf.gifts.net"), signed_money(all.net(), currency)),
+                ]),
+                Block::Heading(t!("pdf.gifts.by_person").into_owned()),
+                table(
+                    vec![
+                        Column::left(t!("gifts.contact"), 1.6),
+                        Column::left(t!("gifts.relation"), 0.9),
+                        Column::right(t!("pdf.gifts.received"), 1.3),
+                        Column::right(t!("pdf.gifts.given"), 1.3),
+                        Column::right(t!("pdf.gifts.difference"), 1.3),
+                        Column::right(t!("pdf.gifts.last"), 1.2),
+                    ],
+                    people_rows,
+                ),
+                Block::Heading(t!("pdf.gifts.recent").into_owned()),
+                table(
+                    vec![
+                        Column::left(t!("pdf.column.date"), 1.1),
+                        Column::left(t!("gifts.direction"), 0.8),
+                        Column::left(t!("gifts.contact"), 1.4),
+                        Column::left(t!("gifts.title"), 1.8),
+                        Column::right(t!("pdf.gifts.present"), 1.8),
+                    ],
+                    recent_rows,
+                ),
+            ];
+            let mut notes = vec![t!("pdf.gifts.note").into_owned()];
+            if all.unvalued > 0 {
+                notes.push(t!("gifts.unvalued", count = all.unvalued).into_owned());
+            }
+            if all.unconverted > 0 {
+                notes.push(t!("gifts.unconverted", count = all.unconverted).into_owned());
+            }
+            blocks.push(Block::Note(notes.join(" ")));
+            sections.push(Section {
+                title: t!("nav.gifts").into_owned(),
+                blocks,
             });
         }
 

@@ -4,7 +4,8 @@
 //! 已删除账户的计划；物品的使用中 / 闲置 / 卖出 / 用完、复购、保修将到期、外币价格；
 //! 订阅的各个平台、月付 / 年付、自动续费 / 到期为止 / 已结束、绑定信用卡；
 //! 信用卡的未出账 / 待填账单 / 待还 / 已还 / 逾期，定期缴费的季付房租（逾期）、月付车位（将结束）和自动扣款的社保，
-//! 等额本息的组合房贷、等额本金的车贷和其他贷款。
+//! 等额本息的组合房贷、等额本金的车贷和其他贷款；礼金的收礼 / 送礼、现金 / 物品（有无估值）、
+//! 已回 / 未回的礼。
 
 use chrono::{Datelike, Duration, NaiveDate};
 use ledger::Fiat;
@@ -13,6 +14,7 @@ use rust_i18n::t;
 
 use crate::add_months;
 use crate::data::{Collection, Stored};
+use crate::gifts::{Contact, Direction, Gift, Occasion, Present, Relation};
 use crate::items::{Item, Purchase, Status as ItemStatus};
 use crate::liabilities::{
     Bill, CreditCard, DueRule, Liability, Loan, LoanKind, Payment, PaymentCycle, Recurring,
@@ -620,12 +622,167 @@ pub fn collection(today: NaiveDate, accounts: &[&str]) -> Collection {
         stored(52, Liability::Recurring(insurance)),
     ];
 
+    let (contacts, gifts) = gifts(today);
     Collection {
         plans,
         items,
         subscriptions,
         liabilities,
+        contacts,
+        gifts,
     }
+}
+
+/// 礼金：一年多前办婚礼收的礼，之后陆续回礼，还有几笔没回。
+fn gifts(today: NaiveDate) -> (Vec<Stored<Contact>>, Vec<Stored<Gift>>) {
+    let months = |n: i32| add_months(today, n, today.day());
+    let people = [
+        ("demo.contact.cousin", Relation::Family),
+        ("demo.contact.roommate", Relation::Classmate),
+        ("demo.contact.colleague", Relation::Colleague),
+        ("demo.contact.neighbor", Relation::Neighbor),
+        ("demo.contact.friend", Relation::Friend),
+        ("demo.contact.aunt", Relation::Family),
+    ];
+    let contacts: Vec<Stored<Contact>> = people
+        .iter()
+        .enumerate()
+        .map(|(index, (key, relation))| {
+            stored(
+                60 + index as i64,
+                Contact {
+                    name: t!(*key).into_owned(),
+                    relation: *relation,
+                    note: None,
+                },
+            )
+        })
+        .collect();
+    let [cousin, roommate, colleague, neighbor, friend, aunt] = [60, 61, 62, 63, 64, 65];
+    let cash = |amount: i64| Present::Cash {
+        amount: number(amount),
+        currency: Fiat::Cny,
+    };
+    let goods = |key: &str, value: Option<i64>| Present::Goods {
+        name: t!(key).into_owned(),
+        value: value.map(number),
+        currency: Fiat::Cny,
+    };
+    let wedding = months(-14);
+    let ours = Some(t!("demo.gift.our_wedding").into_owned());
+    let entry = |direction: Direction,
+                 date: NaiveDate,
+                 occasion: Occasion,
+                 title: Option<String>,
+                 contact: i64,
+                 present: Present| Gift {
+        direction,
+        date,
+        occasion,
+        title,
+        contact,
+        present,
+        note: None,
+    };
+    use Direction::{Given, Received};
+    let mut list = vec![
+        entry(
+            Received,
+            wedding,
+            Occasion::Wedding,
+            ours.clone(),
+            cousin,
+            cash(2000),
+        ),
+        entry(
+            Received,
+            wedding,
+            Occasion::Wedding,
+            ours.clone(),
+            roommate,
+            cash(1000),
+        ),
+        entry(
+            Received,
+            wedding,
+            Occasion::Wedding,
+            ours.clone(),
+            colleague,
+            cash(600),
+        ),
+        entry(
+            Received,
+            wedding,
+            Occasion::Wedding,
+            ours.clone(),
+            neighbor,
+            goods("demo.gift.gift_box", None),
+        ),
+        entry(
+            Received,
+            wedding,
+            Occasion::Wedding,
+            ours.clone(),
+            friend,
+            cash(1000),
+        ),
+        entry(Received, wedding, Occasion::Wedding, ours, aunt, cash(3000)),
+        entry(
+            Given,
+            months(-10),
+            Occasion::Festival,
+            Some(t!("demo.gift.new_year").into_owned()),
+            aunt,
+            cash(500),
+        ),
+        entry(
+            Given,
+            months(-5),
+            Occasion::Wedding,
+            Some(t!("demo.gift.colleague_wedding").into_owned()),
+            colleague,
+            cash(800),
+        ),
+        entry(
+            Given,
+            months(-3),
+            Occasion::Visit,
+            Some(t!("demo.gift.hospital").into_owned()),
+            neighbor,
+            cash(300),
+        ),
+        entry(
+            Given,
+            months(-2),
+            Occasion::Baby,
+            Some(t!("demo.gift.baby").into_owned()),
+            roommate,
+            cash(1000),
+        ),
+        entry(
+            Given,
+            today - Duration::days(40),
+            Occasion::Birthday,
+            None,
+            friend,
+            goods("demo.gift.perfume", Some(650)),
+        ),
+        entry(
+            Given,
+            today - Duration::days(20),
+            Occasion::Housewarming,
+            Some(t!("demo.gift.housewarming").into_owned()),
+            cousin,
+            goods("demo.gift.robot_vacuum", Some(1999)),
+        ),
+    ];
+    list[1].note = Some(t!("demo.gift.roommate_note").into_owned());
+    let gifts = list
+        .into_iter()
+        .enumerate()
+        .map(|(index, gift)| stored(70 + index as i64, gift))
+        .collect();
+    (contacts, gifts)
 }
 
 #[cfg(test)]
@@ -660,6 +817,14 @@ mod tests {
             }
             for liability in &data.liabilities {
                 liability.value.validate().unwrap();
+            }
+            for contact in &data.contacts {
+                contact.value.validate().unwrap();
+            }
+            for gift in &data.gifts {
+                gift.value.validate().unwrap();
+                assert!(gift.value.date <= today, "{today}");
+                assert!(data.contact(gift.value.contact).is_some());
             }
             let states: Vec<CardStatus> = cards(&data)
                 .iter()

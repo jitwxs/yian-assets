@@ -275,3 +275,111 @@ labelled:
   en: "%{label}: %{text}"
   zh-CN: "%{label}：%{text}"
   zh-TW: "%{label}：%{text}"
+data.contact_error:
+  en: "Gift contact “%{name}”: %{error}"
+  zh-CN: "礼金人员「%{name}」：%{error}"
+  zh-TW: "禮金人員「%{name}」：%{error}"
+data.gift_contact:
+  en: "The contact of the gift on %{date} does not exist"
+  zh-CN: "%{date} 那笔礼金引用的人员不存在"
+  zh-TW: "%{date} 那筆禮金引用的人員不存在"
+data.gift_error:
+  en: "Gift with “%{name}” on %{date}: %{error}"
+  zh-CN: "%{date} 与「%{name}」的礼金：%{error}"
+  zh-TW: "%{date} 與「%{name}」的禮金：%{error}"
+contact.name_required:
+  en: "Enter the person’s name"
+  zh-CN: "请填写人员姓名"
+  zh-TW: "請填寫人員姓名"
+contact.duplicate:
+  en: "A contact named “%{name}” already exists"
+  zh-CN: "已有名为「%{name}」的人员"
+  zh-TW: "已有名為「%{name}」的人員"
+field.gift_amount:
+  en: "Amount"
+  zh-CN: "金额"
+  zh-TW: "金額"
+field.gift_value:
+  en: "Estimated value"
+  zh-CN: "估值"
+  zh-TW: "估值"
+gift.amount_positive:
+  en: "The amount must be greater than 0"
+  zh-CN: "金额必须大于 0"
+  zh-TW: "金額必須大於 0"
+gift.goods_required:
+  en: "Enter what the gift was"
+  zh-CN: "请填写物品名称"
+  zh-TW: "請填寫物品名稱"
+gift.value_negative:
+  en: "The estimated value cannot be negative"
+  zh-CN: "估值不能为负数"
+  zh-TW: "估值不能為負數"
+gift.direction.received:
+  en: "Received"
+  zh-CN: "收礼"
+  zh-TW: "收禮"
+gift.direction.given:
+  en: "Given"
+  zh-CN: "送礼"
+  zh-TW: "送禮"
+relation.family:
+  en: "Family"
+  zh-CN: "亲戚"
+  zh-TW: "親戚"
+relation.friend:
+  en: "Friend"
+  zh-CN: "朋友"
+  zh-TW: "朋友"
+relation.colleague:
+  en: "Colleague"
+  zh-CN: "同事"
+  zh-TW: "同事"
+relation.classmate:
+  en: "Classmate"
+  zh-CN: "同学"
+  zh-TW: "同學"
+relation.neighbor:
+  en: "Neighbor"
+  zh-CN: "邻居"
+  zh-TW: "鄰居"
+relation.other:
+  en: "Other"
+  zh-CN: "其他"
+  zh-TW: "其他"
+occasion.wedding:
+  en: "Wedding"
+  zh-CN: "婚礼"
+  zh-TW: "婚禮"
+occasion.birthday:
+  en: "Birthday"
+  zh-CN: "生日"
+  zh-TW: "生日"
+occasion.baby:
+  en: "New baby"
+  zh-CN: "满月百日"
+  zh-TW: "滿月百日"
+occasion.housewarming:
+  en: "Housewarming"
+  zh-CN: "乔迁"
+  zh-TW: "喬遷"
+occasion.study:
+  en: "School"
+  zh-CN: "升学"
+  zh-TW: "升學"
+occasion.funeral:
+  en: "Funeral"
+  zh-CN: "丧事"
+  zh-TW: "喪事"
+occasion.visit:
+  en: "Visit"
+  zh-CN: "探望"
+  zh-TW: "探望"
+occasion.festival:
+  en: "Holiday"
+  zh-CN: "节日"
+  zh-TW: "節日"
+occasion.other:
+  en: "Other"
+  zh-CN: "其他"
+  zh-TW: "其他"

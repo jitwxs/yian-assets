@@ -41,7 +41,18 @@ pub(crate) enum Control {
         options: Vec<String>,
         on: Vec<bool>,
     },
+    /// 文本框，下面列出匹配的已有选项，点一下填入。
+    Suggest {
+        input: Entity<InputState>,
+        options: Vec<String>,
+    },
 }
+
+/// 按表单当前内容决定字段是否显示。
+pub(crate) type ShowWhen = Rc<dyn Fn(&Form, &App) -> bool>;
+
+/// 建议列表最多列几项。
+const MAX_SUGGESTIONS: usize = 8;
 
 pub(crate) struct Field {
     pub key: &'static str,
@@ -49,6 +60,8 @@ pub(crate) struct Field {
     pub control: Control,
     /// 只在另一个单选字段选中某一项时显示。
     pub show_if: Option<(&'static str, usize)>,
+    /// 只在条件成立时显示。
+    pub show_when: Option<ShowWhen>,
     /// 两个相邻的 `half` 字段并排。
     pub half: bool,
     pub hint: Option<String>,
@@ -61,6 +74,7 @@ impl Field {
             label: label.into(),
             control,
             show_if: None,
+            show_when: None,
             half: false,
             hint: None,
         }
@@ -130,6 +144,25 @@ impl Field {
         )
     }
 
+    /// 文本框加建议：`options` 按优先顺序给出，输入时只列出包含所输文字的项。
+    pub fn suggest(
+        window: &mut Window,
+        cx: &mut App,
+        key: &'static str,
+        label: impl Into<SharedString>,
+        value: impl Into<String>,
+        placeholder: impl Into<SharedString>,
+        options: Vec<String>,
+    ) -> Self {
+        let value = value.into();
+        let input = cx.new(|cx| {
+            InputState::new(window, cx)
+                .default_value(value)
+                .placeholder(placeholder)
+        });
+        Self::new(key, label, Control::Suggest { input, options })
+    }
+
     pub fn switch(key: &'static str, label: impl Into<SharedString>, on: bool) -> Self {
         Self::new(key, label, Control::Switch(on))
     }
@@ -150,6 +183,11 @@ impl Field {
 
     pub fn show_if(mut self, key: &'static str, value: usize) -> Self {
         self.show_if = Some((key, value));
+        self
+    }
+
+    pub fn show_when(mut self, show: impl Fn(&Form, &App) -> bool + 'static) -> Self {
+        self.show_when = Some(Rc::new(show));
         self
     }
 
@@ -178,7 +216,9 @@ impl Form {
     /// 文本框里去掉首尾空白的内容。
     pub fn text(&self, key: &str, cx: &App) -> String {
         match &self.field(key).control {
-            Control::Text(input) => input.read(cx).value().trim().to_owned(),
+            Control::Text(input) | Control::Suggest { input, .. } => {
+                input.read(cx).value().trim().to_owned()
+            }
             Control::Date(state) => crate::ui::date::picked_date(state.read(cx))
                 .map(|date| date.to_string())
                 .unwrap_or_default(),
@@ -210,10 +250,11 @@ impl Form {
     }
 
     /// 字段此刻是否显示。
-    pub fn visible(&self, field: &Field) -> bool {
+    pub fn visible(&self, field: &Field, cx: &App) -> bool {
         field
             .show_if
             .is_none_or(|(key, value)| self.choice(key) == value)
+            && field.show_when.as_ref().is_none_or(|show| show(self, cx))
     }
 }
 
@@ -239,6 +280,8 @@ pub(crate) struct FormView {
     submit: Submit,
     preview: Option<Preview>,
     dialog: bool,
+    /// 抽屉底部的第二个提交按钮（如「保存并再记一笔」），只在抽屉里显示。
+    again: Option<(SharedString, Submit)>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -249,7 +292,7 @@ impl FormView {
             .fields
             .iter()
             .filter_map(|field| match &field.control {
-                Control::Text(input) => Some(input.clone()),
+                Control::Text(input) | Control::Suggest { input, .. } => Some(input.clone()),
                 _ => None,
             })
             .collect();
@@ -289,6 +332,7 @@ impl FormView {
             submit: spec.submit,
             preview: spec.preview,
             dialog: spec.dialog,
+            again: None,
             _subscriptions: subscriptions,
         }
     }
@@ -303,6 +347,16 @@ impl FormView {
 
     fn save(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let submit = self.submit.clone();
+        self.run(submit, window, cx);
+    }
+
+    fn save_again(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some((_, submit)) = self.again.clone() {
+            self.run(submit, window, cx);
+        }
+    }
+
+    fn run(&mut self, submit: Submit, window: &mut Window, cx: &mut Context<Self>) {
         match submit(&self.form, window, cx) {
             Ok(()) => self.close(window, cx),
             Err(reason) => {
@@ -353,6 +407,41 @@ impl FormView {
                     }))
                 }))
                 .into_any_element(),
+            Control::Suggest { input, options } => {
+                let typed = input.read(cx).value().trim().to_lowercase();
+                let matches: Vec<String> = options
+                    .iter()
+                    .filter(|option| {
+                        let lower = option.to_lowercase();
+                        lower != typed && (typed.is_empty() || lower.contains(&typed))
+                    })
+                    .take(MAX_SUGGESTIONS)
+                    .cloned()
+                    .collect();
+                v_flex()
+                    .gap_2()
+                    .child(div().id(id.clone()).test_support().child(Input::new(input)))
+                    .when(!matches.is_empty(), |column| {
+                        column.child(h_flex().flex_wrap().gap_1().children(
+                            matches.into_iter().enumerate().map(|(index, option)| {
+                                let input = input.clone();
+                                Button::new(SharedString::from(format!("{id}-pick-{index}")))
+                                    .ghost()
+                                    .small()
+                                    .label(option.clone())
+                                    .on_click(cx.listener(move |this, _, window, cx| {
+                                        let option = option.clone();
+                                        input.update(cx, |state, cx| {
+                                            state.set_value(option, window, cx)
+                                        });
+                                        this.error = None;
+                                        cx.notify();
+                                    }))
+                            }),
+                        ))
+                    })
+                    .into_any_element()
+            }
             Control::Date(state) => div()
                 .id(id.clone())
                 .test_support()
@@ -422,7 +511,7 @@ impl Render for FormView {
             .form
             .fields
             .iter()
-            .filter(|field| self.form.visible(field))
+            .filter(|field| self.form.visible(field, cx))
             .collect();
         let mut rows: Vec<AnyElement> = Vec::new();
         let mut index = 0;
@@ -516,12 +605,17 @@ struct FormFooter {
 impl Render for FormFooter {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let form = self.form.clone();
-        let (id, label, error) = {
+        let (id, label, error, again) = {
             let view = form.read(cx);
-            (view.id, view.submit_label.clone(), view.error.clone())
+            (
+                view.id,
+                view.submit_label.clone(),
+                view.error.clone(),
+                view.again.as_ref().map(|(label, _)| label.clone()),
+            )
         };
         let danger = cx.theme().danger;
-        let (cancel, save) = (form.clone(), form);
+        let (cancel, repeat, save) = (form.clone(), form.clone(), form);
         v_flex()
             .w_full()
             .gap_2()
@@ -547,6 +641,16 @@ impl Render for FormFooter {
                                 cancel.update(cx, |form, cx| form.close(window, cx))
                             }),
                     )
+                    .when_some(again, |row, label| {
+                        row.child(
+                            Button::new(SharedString::from(format!("{id}-again")))
+                                .outline()
+                                .label(label)
+                                .on_click(move |_, window, cx| {
+                                    repeat.update(cx, |form, cx| form.save_again(window, cx))
+                                }),
+                        )
+                    })
                     .child(
                         Button::new(SharedString::from(format!("{id}-save")))
                             .primary()
@@ -561,6 +665,16 @@ impl Render for FormFooter {
 
 /// 打开表单。同一时间只有一个抽屉或对话框。
 pub(crate) fn open_form(spec: FormSpec, window: &mut Window, cx: &mut App) {
+    open_form_with(spec, None, window, cx);
+}
+
+/// 打开表单，抽屉底部多一个提交按钮 `again`。
+pub(crate) fn open_form_with(
+    spec: FormSpec,
+    again: Option<(SharedString, Submit)>,
+    window: &mut Window,
+    cx: &mut App,
+) {
     if window.has_active_sheet(cx) || window.has_active_dialog(cx) {
         return;
     }
@@ -571,10 +685,14 @@ pub(crate) fn open_form(spec: FormSpec, window: &mut Window, cx: &mut App) {
         .fields
         .iter()
         .find_map(|field| match &field.control {
-            Control::Text(input) => Some(input.clone()),
+            Control::Text(input) | Control::Suggest { input, .. } => Some(input.clone()),
             _ => None,
         });
-    let view = cx.new(|cx| FormView::new(spec, window, cx));
+    let view = cx.new(|cx| {
+        let mut view = FormView::new(spec, window, cx);
+        view.again = again;
+        view
+    });
     if dialog {
         window.open_dialog(cx, move |dialog, _, _| {
             dialog.title(title.clone()).w(px(420.)).child(view.clone())

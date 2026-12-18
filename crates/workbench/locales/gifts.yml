@@ -1,0 +1,333 @@
+_version: 2
+nav.gifts:
+  en: "Gifts"
+  zh-CN: "礼金"
+  zh-TW: "禮金"
+gifts.new:
+  en: "Add gift"
+  zh-CN: "记一笔"
+  zh-TW: "記一筆"
+gifts.edit:
+  en: "Edit gift"
+  zh-CN: "编辑往来"
+  zh-TW: "編輯往來"
+gifts.new_given:
+  en: "Gift given"
+  zh-CN: "记送礼"
+  zh-TW: "記送禮"
+gifts.new_received:
+  en: "Gift received"
+  zh-CN: "记收礼"
+  zh-TW: "記收禮"
+gifts.save_and_next:
+  en: "Save and add another"
+  zh-CN: "保存并再记一笔"
+  zh-TW: "儲存並再記一筆"
+gifts.search:
+  en: "Search people, events, gifts"
+  zh-CN: "搜索人员、事项、物品"
+  zh-TW: "搜尋人員、事項、物品"
+gifts.empty.title:
+  en: "No gifts yet"
+  zh-CN: "还没有礼金记录"
+  zh-TW: "還沒有禮金記錄"
+gifts.empty.description:
+  en: "Record gifts you give and receive, and see where each relationship stands."
+  zh-CN: "记下收礼和送礼，看清和每个人的人情往来。"
+  zh-TW: "記下收禮和送禮，看清和每個人的人情往來。"
+gifts.direction:
+  en: "Direction"
+  zh-CN: "方向"
+  zh-TW: "方向"
+gifts.date:
+  en: "Date"
+  zh-CN: "日期"
+  zh-TW: "日期"
+gifts.contact:
+  en: "Person"
+  zh-CN: "人员"
+  zh-TW: "人員"
+gifts.contact_placeholder:
+  en: "Name, e.g. Leo Wang or the Wang family"
+  zh-CN: "姓名，如张三、张三一家"
+  zh-TW: "姓名，如張三、張三一家"
+gifts.contact_required:
+  en: "Enter the person’s name"
+  zh-CN: "请填写人员"
+  zh-TW: "請填寫人員"
+gifts.duplicate_contact:
+  en: "A person named “%{name}” already exists"
+  zh-CN: "已有名为「%{name}」的人员"
+  zh-TW: "已有名為「%{name}」的人員"
+gifts.relation:
+  en: "Relationship"
+  zh-CN: "关系"
+  zh-TW: "關係"
+gifts.relation_hint:
+  en: "New person: saved with this relationship"
+  zh-CN: "新人员，保存时按此关系建档"
+  zh-TW: "新人員，儲存時按此關係建檔"
+gifts.new_contact:
+  en: "New person “%{name}” will be added when you save."
+  zh-CN: "「%{name}」是新人员，保存时建档。"
+  zh-TW: "「%{name}」是新人員，儲存時建檔。"
+gifts.summary:
+  en: "%{count} gifts with %{name}: received %{received}, given %{given}."
+  zh-CN: "与%{name}往来 %{count} 次：收 %{received}，送 %{given}。"
+  zh-TW: "與%{name}往來 %{count} 次：收 %{received}，送 %{given}。"
+gifts.summary_last:
+  en: "Last: %{date}, %{direction} for %{event}, %{present}."
+  zh-CN: "最近：%{date} %{direction}（%{event}）%{present}。"
+  zh-TW: "最近：%{date} %{direction}（%{event}）%{present}。"
+gifts.summary_none:
+  en: "No gifts with %{name} yet."
+  zh-CN: "与%{name}还没有往来。"
+  zh-TW: "與%{name}還沒有往來。"
+gifts.occasion:
+  en: "Occasion"
+  zh-CN: "事项类型"
+  zh-TW: "事項類型"
+gifts.title:
+  en: "Event"
+  zh-CN: "事项说明"
+  zh-TW: "事項說明"
+gifts.title_placeholder:
+  en: "Optional, e.g. Leo’s wedding"
+  zh-CN: "选填，如表弟结婚"
+  zh-TW: "選填，如表弟結婚"
+gifts.kind:
+  en: "Form"
+  zh-CN: "形式"
+  zh-TW: "形式"
+gifts.kind.cash:
+  en: "Cash"
+  zh-CN: "现金"
+  zh-TW: "現金"
+gifts.kind.goods:
+  en: "Item"
+  zh-CN: "物品"
+  zh-TW: "物品"
+gifts.goods:
+  en: "Item"
+  zh-CN: "物品名称"
+  zh-TW: "物品名稱"
+gifts.goods_placeholder:
+  en: "e.g. Tea set"
+  zh-CN: "如茶具一套"
+  zh-TW: "如茶具一套"
+gifts.amount:
+  en: "Amount"
+  zh-CN: "金额"
+  zh-TW: "金額"
+gifts.value:
+  en: "Estimated value (optional)"
+  zh-CN: "估值（选填）"
+  zh-TW: "估值（選填）"
+gifts.goods_valued:
+  en: "%{name} · %{value}"
+  zh-CN: "%{name} · %{value}"
+  zh-TW: "%{name} · %{value}"
+gifts.goods_unvalued:
+  en: "%{name} · no value"
+  zh-CN: "%{name} · 未估值"
+  zh-TW: "%{name} · 未估值"
+gifts.future_date:
+  en: "The date cannot be after today"
+  zh-CN: "日期不能晚于今天"
+  zh-TW: "日期不能晚於今天"
+gifts.range.this_year:
+  en: "This year"
+  zh-CN: "今年"
+  zh-TW: "今年"
+gifts.range.last_year:
+  en: "Last year"
+  zh-CN: "去年"
+  zh-TW: "去年"
+gifts.range.all:
+  en: "All"
+  zh-CN: "全部"
+  zh-TW: "全部"
+gifts.total_received:
+  en: "Received"
+  zh-CN: "收礼"
+  zh-TW: "收禮"
+gifts.total_given:
+  en: "Given"
+  zh-CN: "送礼"
+  zh-TW: "送禮"
+gifts.count:
+  en: "%{count} gifts"
+  zh-CN: "%{count} 笔"
+  zh-TW: "%{count} 筆"
+gifts.net:
+  en: "Net"
+  zh-CN: "净额"
+  zh-TW: "淨額"
+gifts.net_hint:
+  en: "Received minus given"
+  zh-CN: "收礼 − 送礼"
+  zh-TW: "收禮 − 送禮"
+gifts.people:
+  en: "People"
+  zh-CN: "往来人数"
+  zh-TW: "往來人數"
+gifts.people_total:
+  en: "%{count} on file"
+  zh-CN: "共建档 %{count} 人"
+  zh-TW: "共建檔 %{count} 人"
+gifts.unvalued:
+  en: "%{count} items without a value are not counted."
+  zh-CN: "另有 %{count} 件物品未估值，未计入金额。"
+  zh-TW: "另有 %{count} 件物品未估值，未計入金額。"
+gifts.unconverted:
+  en: "%{count} gifts lack an exchange rate and are not counted."
+  zh-CN: "%{count} 笔缺少汇率，未计入金额。"
+  zh-TW: "%{count} 筆缺少匯率，未計入金額。"
+gifts.tab.people:
+  en: "By person"
+  zh-CN: "按人"
+  zh-TW: "按人"
+gifts.tab.events:
+  en: "By event"
+  zh-CN: "按事项"
+  zh-TW: "按事項"
+gifts.tab.records:
+  en: "All gifts"
+  zh-CN: "明细"
+  zh-TW: "明細"
+gifts.sort.recent:
+  en: "Recent"
+  zh-CN: "最近往来"
+  zh-TW: "最近往來"
+gifts.sort.difference:
+  en: "Difference"
+  zh-CN: "差额"
+  zh-TW: "差額"
+gifts.only.all:
+  en: "All"
+  zh-CN: "全部"
+  zh-TW: "全部"
+gifts.no_match:
+  en: "Nothing matches."
+  zh-CN: "没有符合条件的记录。"
+  zh-TW: "沒有符合條件的記錄。"
+gifts.no_history:
+  en: "No gifts with this person yet."
+  zh-CN: "和这个人还没有往来。"
+  zh-TW: "和這個人還沒有往來。"
+gifts.even:
+  en: "Even"
+  zh-CN: "已持平"
+  zh-TW: "已持平"
+gifts.they_gave_more:
+  en: "They gave %{amount} more"
+  zh-CN: "对方多给 %{amount}"
+  zh-TW: "對方多給 %{amount}"
+gifts.i_gave_more:
+  en: "I gave %{amount} more"
+  zh-CN: "我方多给 %{amount}"
+  zh-TW: "我方多給 %{amount}"
+gifts.times:
+  en: "%{count} gifts"
+  zh-CN: "往来 %{count} 次"
+  zh-TW: "往來 %{count} 次"
+gifts.last_on:
+  en: "Last %{date}"
+  zh-CN: "最近 %{date}"
+  zh-TW: "最近 %{date}"
+gifts.actions:
+  en: "Gift actions"
+  zh-CN: "往来操作"
+  zh-TW: "往來操作"
+gifts.give:
+  en: "Give a gift"
+  zh-CN: "记送礼"
+  zh-TW: "記送禮"
+gifts.receive:
+  en: "Record a gift received"
+  zh-CN: "记收礼"
+  zh-TW: "記收禮"
+gifts.return:
+  en: "Give one back"
+  zh-CN: "回礼"
+  zh-TW: "回禮"
+gifts.edit_contact:
+  en: "Edit person"
+  zh-CN: "编辑人员"
+  zh-TW: "編輯人員"
+gifts.delete_contact_title:
+  en: "Delete “%{name}”?"
+  zh-CN: "删除人员「%{name}」？"
+  zh-TW: "刪除人員「%{name}」？"
+gifts.delete_contact_description:
+  en: "Their %{count} gift records will be deleted too. This cannot be undone."
+  zh-CN: "和此人的 %{count} 条往来记录会一并删除，且无法撤销。"
+  zh-TW: "和此人的 %{count} 條往來記錄會一併刪除，且無法撤銷。"
+gifts.delete_title:
+  en: "Delete the gift with “%{name}” on %{date}?"
+  zh-CN: "删除 %{date} 与「%{name}」的往来？"
+  zh-TW: "刪除 %{date} 與「%{name}」的往來？"
+gifts.received_count:
+  en: "%{count} received"
+  zh-CN: "收 %{count} 份"
+  zh-TW: "收 %{count} 份"
+gifts.given_count:
+  en: "%{count} given"
+  zh-CN: "送 %{count} 份"
+  zh-TW: "送 %{count} 份"
+gifts.returned_count:
+  en: "%{returned}/%{count} returned"
+  zh-CN: "已回礼 %{returned}/%{count}"
+  zh-TW: "已回禮 %{returned}/%{count}"
+gifts.returned:
+  en: "Returned"
+  zh-CN: "已回礼"
+  zh-TW: "已回禮"
+gifts.not_returned:
+  en: "Not returned yet"
+  zh-CN: "未回礼"
+  zh-TW: "未回禮"
+gifts.add_to_event:
+  en: "Add to this event"
+  zh-CN: "在此事项下记一笔"
+  zh-TW: "在此事項下記一筆"
+pdf.gifts.received:
+  en: "Received"
+  zh-CN: "收礼合计"
+  zh-TW: "收禮合計"
+pdf.gifts.given:
+  en: "Given"
+  zh-CN: "送礼合计"
+  zh-TW: "送禮合計"
+pdf.gifts.net:
+  en: "Net (received − given)"
+  zh-CN: "净额（收 − 送）"
+  zh-TW: "淨額（收 − 送）"
+pdf.gifts.this_year:
+  en: "This year %{amount}"
+  zh-CN: "今年 %{amount}"
+  zh-TW: "今年 %{amount}"
+pdf.gifts.by_person:
+  en: "By person"
+  zh-CN: "按人"
+  zh-TW: "按人"
+pdf.gifts.difference:
+  en: "Difference"
+  zh-CN: "差额"
+  zh-TW: "差額"
+pdf.gifts.last:
+  en: "Last"
+  zh-CN: "最近往来"
+  zh-TW: "最近往來"
+pdf.gifts.recent:
+  en: "Recent gifts"
+  zh-CN: "近期往来"
+  zh-TW: "近期往來"
+pdf.gifts.present:
+  en: "Gift"
+  zh-CN: "礼金 / 物品"
+  zh-TW: "禮金 / 物品"
+pdf.gifts.note:
+  en: "Difference is received minus given: positive means they gave more. Items count at their estimated value."
+  zh-CN: "差额为收礼减送礼，正数表示对方给得多。物品按估值计入。"
+  zh-TW: "差額為收禮減送禮，正數表示對方給得多。物品按估值計入。"
