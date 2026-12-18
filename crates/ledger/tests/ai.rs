@@ -109,7 +109,7 @@ fn a_domestic_fund_converts_its_unit_cost_and_lives_in_a_bank_account() {
 }
 
 #[test]
-fn crypto_import_accepts_both_cost_formats_and_preserves_unit_price() {
+fn crypto_import_accepts_both_cost_formats_as_a_unit_price() {
     let ledger = demo();
     let account = first_account(&ledger);
     for (cost_fields, currency) in [
@@ -131,14 +131,7 @@ fn crypto_import_accepts_both_cost_formats_and_preserves_unit_price() {
             crypto.total_cost().unwrap().normalize().to_string(),
             "10500"
         );
-        assert_eq!(
-            crypto.cost_per_coin().unwrap().normalize().to_string(),
-            "42000"
-        );
-        assert_eq!(
-            crypto.unit_cost().is_some(),
-            cost_fields.contains("unit_cost")
-        );
+        assert_eq!(crypto.unit_cost().unwrap().normalize().to_string(), "42000");
         assert_eq!(crypto.cost_currency(), Some(currency));
     }
 }

@@ -22,7 +22,6 @@ mod items;
 mod liabilities;
 pub(crate) mod notifications;
 mod savings;
-mod subscriptions;
 
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{AppContext as _, Context, Entity, Subscription, Window};
@@ -34,7 +33,6 @@ pub enum Target {
     Term(String),
     Plan(i64),
     Item(i64),
-    Subscription(i64),
     Liability(i64),
 }
 
@@ -46,7 +44,6 @@ impl Target {
             "term" => Some(Self::Term(rest.to_owned())),
             "plan" => rest.parse().ok().map(Self::Plan),
             "item" => rest.parse().ok().map(Self::Item),
-            "subscription" => rest.parse().ok().map(Self::Subscription),
             "liability" => rest.parse().ok().map(Self::Liability),
             _ => None,
         }
@@ -61,13 +58,11 @@ pub(crate) struct ToolsState {
     pub highlight: Option<(Destination, i64)>,
     pub savings_filter: savings::Filter,
     pub items_filter: items::Filter,
-    pub subscriptions_view: subscriptions::View,
     pub liabilities_filter: liabilities::Filter,
     pub cash_flow: cash_flow::View,
     pub gifts_view: gifts::View,
     pub bell_open: bool,
     pub items_search: Entity<InputState>,
-    pub subscriptions_search: Entity<InputState>,
     pub gifts_search: Entity<InputState>,
     _subscriptions: Vec<Subscription>,
 }
@@ -75,10 +70,8 @@ pub(crate) struct ToolsState {
 impl ToolsState {
     pub(crate) fn new(window: &mut Window, cx: &mut Context<Shell>) -> Self {
         let items_search = cx.new(|cx| InputState::new(window, cx).placeholder(t!("items.search")));
-        let subscriptions_search =
-            cx.new(|cx| InputState::new(window, cx).placeholder(t!("subscriptions.search")));
         let gifts_search = cx.new(|cx| InputState::new(window, cx).placeholder(t!("gifts.search")));
-        let subscriptions = [&items_search, &subscriptions_search, &gifts_search]
+        let subscriptions = [&items_search, &gifts_search]
             .into_iter()
             .map(|input| {
                 cx.subscribe(input, |_, _, event: &InputEvent, cx| {
@@ -93,13 +86,11 @@ impl ToolsState {
             highlight: None,
             savings_filter: savings::Filter::default(),
             items_filter: items::Filter::default(),
-            subscriptions_view: subscriptions::View::default(),
             liabilities_filter: liabilities::Filter::default(),
             cash_flow: cash_flow::View::default(),
             gifts_view: gifts::View::default(),
             bell_open: false,
             items_search,
-            subscriptions_search,
             gifts_search,
             _subscriptions: subscriptions,
         }
@@ -208,7 +199,6 @@ impl Shell {
             }
             Target::Plan(id) => self.reveal_row(Destination::Savings, id, window, cx),
             Target::Item(id) => self.reveal_row(Destination::Items, id, window, cx),
-            Target::Subscription(id) => self.reveal_row(Destination::Subscriptions, id, window, cx),
             Target::Liability(id) => self.reveal_row(Destination::Liabilities, id, window, cx),
         }
     }

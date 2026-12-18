@@ -210,7 +210,7 @@ fn term_deposits_are_sorted_by_maturity_and_flagged() {
             "银行",
             Holding::TermDeposit(
                 TermDeposit::new("本月", dec("10000"), Fiat::Cny, day("2026-12-25"))
-                    .with_purchase_date(day("2025-12-25"))
+                    .with_start_date(day("2025-12-25"))
                     .with_apr(dec("2")),
             ),
         ),
@@ -343,14 +343,14 @@ fn gold_mover_matches_the_quote_page_in_the_display_currency() {
 
 #[test]
 fn crypto_costs_convert_across_currencies_and_require_complete_totals() {
-    let btc = |amount, cost, currency| {
+    let btc = |amount, unit_cost, currency| {
         Holding::Crypto(
             ledger::CryptoBalance::new(Crypto::Btc, dec(amount))
-                .with_total_cost(dec(cost), currency),
+                .with_unit_cost(dec(unit_cost), currency),
         )
     };
-    let first = btc("0.1", "4000", Fiat::Usd);
-    let second = btc("0.1", "28000", Fiat::Cny);
+    let first = btc("0.1", "40000", Fiat::Usd);
+    let second = btc("0.1", "280000", Fiat::Cny);
     let prices = prices();
     let complete = snapshot(vec![("OKX", first.clone()), ("币安", second)]);
     let rows = crypto_rows(&complete, &prices, Fiat::Cny);
@@ -379,7 +379,7 @@ fn crypto_costs_convert_across_currencies_and_require_complete_totals() {
     assert_eq!(known.count, 1);
     assert_eq!(known.amount, dec("7000"));
 
-    let missing_fx = snapshot(vec![("OKX", btc("0.1", "4000", Fiat::Sgd))]);
+    let missing_fx = snapshot(vec![("OKX", btc("0.1", "40000", Fiat::Sgd))]);
     assert_eq!(crypto_rows(&missing_fx, &prices, Fiat::Cny)[0].profit, None);
     assert_eq!(
         valuation::holding_pnl(&missing_fx, &prices, Fiat::Cny).count,

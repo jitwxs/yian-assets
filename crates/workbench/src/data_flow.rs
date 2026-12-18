@@ -6,13 +6,9 @@ use std::rc::Rc;
 
 use gpui_kit::component::{WindowExt as _, button::ButtonVariant, notification::Notification};
 use gpui_kit::{Context, PathPromptOptions, Window};
-use ledger::ValidationError;
 
 use crate::ledger_model::ImportError;
 use crate::shell::Shell;
-
-/// 错误对话框里最多列出的问题数，其余只给个数。
-const MAX_LISTED_ISSUES: usize = 8;
 
 impl Shell {
     pub fn start_demo(&mut self, cx: &mut Context<Self>) {
@@ -62,18 +58,11 @@ impl Shell {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let has_tools = !crate::tools_model::ToolsModel::global(cx)
-            .read(cx)
-            .data()
-            .is_empty();
-        let full = serde_json::from_str::<serde_json::Value>(&text)
-            .ok()
-            .and_then(|v| v.get("format").and_then(|v| v.as_str()).map(str::to_owned))
-            .as_deref()
-            == Some("yian-full-backup");
         let existing = {
             let model = self.ledger.read(cx);
-            (full || model.has_saved_ledger() || has_tools).then(|| model.saved().snapshots().len())
+            model
+                .has_saved_data()
+                .then(|| model.saved().snapshots().len())
         };
         let Some(snapshots) = existing else {
             self.run_import(name, &text, window, cx);
@@ -121,35 +110,13 @@ impl Shell {
             Ok(summary) => {
                 crate::tools_model::ToolsModel::global(cx)
                     .update(cx, |model, cx| model.reloaded(cx));
-                if summary.full {
-                    self.preferences.update(cx, |model, cx| model.reload(cx));
-                    crate::notices_model::NoticesModel::global(cx)
-                        .update(cx, |model, cx| model.reload(cx));
-                    crate::market_service::MarketService::global(cx)
-                        .update(cx, |model, cx| model.reload(cx));
-                    self.ledger
-                        .update(cx, |model, cx| model.finish_full_import(cx));
-                } else {
-                    // 通知是派生记录：换了数据，历史从此重新累积。
-                    crate::notices_model::NoticesModel::global(cx)
-                        .update(cx, |notices, cx| notices.clear(cx));
-                    // 备份里带了关注列表就换成它的；旧备份没有，保留本机的。
-                    if let Some(watchlist) = summary.watchlist.clone() {
-                        let saved = self.preferences.update(cx, |preferences, cx| {
-                            preferences.replace_watchlist(watchlist, cx)
-                        });
-                        if let Err(error) = saved {
-                            window.push_notification(
-                                Notification::warning(t!(
-                                    "data.import.watchlist_failed",
-                                    error = error
-                                )),
-                                cx,
-                            );
-                        }
-                        self.refresh_market(false, cx);
-                    }
-                }
+                self.preferences.update(cx, |model, cx| model.reload(cx));
+                crate::notices_model::NoticesModel::global(cx)
+                    .update(cx, |model, cx| model.reload(cx));
+                crate::market_service::MarketService::global(cx)
+                    .update(cx, |model, cx| model.reload(cx));
+                self.ledger
+                    .update(cx, |model, cx| model.finish_full_import(cx));
                 window.push_notification(
                     Notification::success(t!(
                         "data.import.done",
@@ -160,15 +127,7 @@ impl Shell {
                     cx,
                 );
             }
-            Err(ImportError::Invalid(error)) => {
-                show_problem(
-                    window,
-                    cx,
-                    t!("data.import.failed", name = name).to_string(),
-                    describe(&error),
-                );
-            }
-            Err(ImportError::InvalidTools(reason)) => {
+            Err(ImportError::Invalid(reason)) => {
                 show_problem(
                     window,
                     cx,
@@ -302,20 +261,6 @@ pub(crate) fn show_problem(
             .ok_text(t!("common.ok"))
             .show_cancel(false)
     });
-}
-
-/// 列出前几个问题，其余只给个数。
-fn describe(error: &ValidationError) -> String {
-    let issues = error.issues();
-    let mut lines: Vec<String> = issues
-        .iter()
-        .take(MAX_LISTED_ISSUES)
-        .map(ToString::to_string)
-        .collect();
-    if issues.len() > MAX_LISTED_ISSUES {
-        lines.push(t!("data.issues.more", count = issues.len() - MAX_LISTED_ISSUES).to_string());
-    }
-    lines.join("\n")
 }
 
 pub(crate) fn file_name(path: &Path) -> String {

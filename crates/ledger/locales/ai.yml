@@ -95,3 +95,7 @@ ai.stock_missing_symbol:
   en: "The stock is missing symbol"
   zh-CN: "股票缺少 symbol"
   zh-TW: "股票缺少 symbol"
+ai.crypto_total_needs_amount:
+  en: "A total cost needs a quantity greater than 0"
+  zh-CN: "写了总成本时，数量要大于 0"
+  zh-TW: "寫了總成本時，數量要大於 0"

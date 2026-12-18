@@ -303,31 +303,6 @@ impl Preferences {
         cx.notify();
     }
 
-    /// 导入备份时整体换掉关注列表和对比基准。
-    pub(crate) fn replace_watchlist(
-        &mut self,
-        watchlist: ledger::backup::Watchlist,
-        cx: &mut Context<Self>,
-    ) -> Result<(), String> {
-        let mut quotes: Vec<FollowedQuote> = watchlist
-            .followed
-            .into_iter()
-            .map(|quote| FollowedQuote {
-                symbol: quote.symbol,
-                name: quote.name,
-            })
-            .collect();
-        quotes.sort_by(|a, b| a.symbol.cmp(&b.symbol));
-        quotes.dedup_by(|a, b| a.symbol == b.symbol);
-        let benchmark = watchlist.benchmark.unwrap_or_default();
-        self.storage
-            .with(|store| store.set_setting(BENCHMARK_KEY, &benchmark))
-            .ok_or_else(|| t!("error.storage_unavailable").to_string())?
-            .map_err(|error| error.to_string())?;
-        self.benchmark = (!benchmark.is_empty()).then_some(benchmark);
-        self.save_followed_quotes(quotes, cx)
-    }
-
     pub(crate) fn followed_quotes(&self) -> &[FollowedQuote] {
         &self.followed_quotes
     }

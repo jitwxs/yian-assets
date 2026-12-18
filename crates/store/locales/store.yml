@@ -15,10 +15,6 @@ store.too_new:
   en: "The local data comes from a newer version of Yian Assets (data version %{found}; this version supports up to %{supported}). Update the app first"
   zh-CN: "本机数据来自更新版本的 Yian Assets（数据版本 %{found}，当前只支持到 %{supported}），请先升级应用"
   zh-TW: "本機資料來自更新版本的 Yian Assets（資料版本 %{found}，當前只支援到 %{supported}），請先升級應用"
-store.tools_too_new:
-  en: "The savings, items, subscriptions and liabilities data comes from a newer version of Yian Assets (format version %{found}; this version supports up to %{supported}). Update the app first"
-  zh-CN: "攒钱、物品、订阅、负债的数据来自更新版本的 Yian Assets（格式版本 %{found}，当前只支持到 %{supported}），请先升级应用"
-  zh-TW: "攢錢、物品、訂閱、負債的資料來自更新版本的 Yian Assets（格式版本 %{found}，當前只支援到 %{supported}），請先升級應用"
 store.unreadable:
   en: "Cannot read %{what} “%{value}”"
   zh-CN: "%{what}「%{value}」无法读取"
@@ -31,10 +27,6 @@ store.missing:
   en: "Missing %{what}"
   zh-CN: "缺少%{what}"
   zh-TW: "缺少%{what}"
-store.crypto_two_costs:
-  en: "A cryptocurrency has both a unit cost and a total cost"
-  zh-CN: "加密货币同时存有每枚成本价和总成本"
-  zh-TW: "加密貨幣同時存有每枚成本價和總成本"
 store.field.fetched_at:
   en: "fetch time"
   zh-CN: "取价时间"
@@ -103,10 +95,6 @@ store.field.crypto:
   en: "cryptocurrency"
   zh-CN: "加密货币"
   zh-TW: "加密貨幣"
-store.field.crypto_total_cost:
-  en: "cryptocurrency total cost"
-  zh-CN: "加密货币总成本"
-  zh-TW: "加密貨幣總成本"
 store.field.crypto_unit_cost:
   en: "cryptocurrency unit cost"
   zh-CN: "加密货币每枚成本价"
@@ -179,3 +167,19 @@ store.field.region:
   en: "region"
   zh-CN: "地区"
   zh-TW: "地區"
+store.too_old:
+  en: "The local data comes from an older version of Yian Assets (data version %{found}) and can no longer be read. Import a backup instead"
+  zh-CN: "本机数据来自旧版本的 Yian Assets（数据版本 %{found}），已不再读取，请导入备份"
+  zh-TW: "本機資料來自舊版本的 Yian Assets（資料版本 %{found}），已不再讀取，請匯入備份"
+store.not_backup:
+  en: "This is not a Yian Assets backup file"
+  zh-CN: "这不是 Yian Assets 备份文件"
+  zh-TW: "這不是 Yian Assets 備份檔案"
+store.backup_version:
+  en: "This backup comes from another version of Yian Assets (data version %{found}; this version reads %{supported}) and cannot be imported"
+  zh-CN: "这份备份来自其他版本的 Yian Assets（数据版本 %{found}，当前版本读取 %{supported}），无法导入"
+  zh-TW: "這份備份來自其他版本的 Yian Assets（資料版本 %{found}，目前版本讀取 %{supported}），無法匯入"
+store.legacy_backup:
+  en: "This backup uses the old format of an earlier Yian Assets version, which can no longer be imported"
+  zh-CN: "这是旧版本 Yian Assets 的备份格式，已不再支持导入"
+  zh-TW: "這是舊版本 Yian Assets 的備份格式，已不再支援匯入"

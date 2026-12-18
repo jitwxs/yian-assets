@@ -7,7 +7,6 @@ use gpui_kit::test::{TestQueryExt as _, TestWindowExt as _};
 use gpui_kit::{
     AppContext as _, Bounds, Entity, TestAppContext, WindowBounds, WindowOptions, px, size,
 };
-use ledger::backup;
 use market::{Bar, FetchError, Fetcher, Need, Quote, SearchResult, Series};
 use rust_decimal::Decimal;
 use store::Store;
@@ -20,6 +19,38 @@ use workbench::{
 fn demo_ledger() -> ledger::Ledger {
     rust_i18n::set_locale("zh-CN");
     ledger::demo::ledger()
+}
+
+/// 只有这本账本的整库备份。
+fn full_backup(ledger: &ledger::Ledger) -> String {
+    let mut store = Store::open_in_memory().unwrap();
+    store.replace_ledger(ledger).unwrap();
+    store.export_full_json().unwrap()
+}
+
+/// 演示数据里的订阅，去掉了信用卡引用，可以单独加进负债。
+fn demo_subscriptions(today: chrono::NaiveDate) -> Vec<tools::Liability> {
+    tools::demo::collection(today, &[])
+        .liabilities
+        .into_iter()
+        .filter_map(|stored| match stored.value {
+            tools::Liability::Recurring(mut recurring)
+                if recurring.category == tools::Category::Subscription =>
+            {
+                recurring.card = None;
+                Some(tools::Liability::Recurring(recurring))
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+/// 负债里的定期支出条数。
+fn recurring_count(data: &tools::Collection) -> usize {
+    data.liabilities
+        .iter()
+        .filter(|stored| matches!(stored.value, tools::Liability::Recurring(_)))
+        .count()
 }
 
 #[test]
@@ -164,8 +195,8 @@ fn shortcuts_switch_destination(cx: &mut TestAppContext) {
             (workbench::shortcut!("5"), "记录"),
             (workbench::shortcut!("6"), "攒钱"),
             (workbench::shortcut!("7"), "物品"),
-            (workbench::shortcut!("8"), "订阅"),
-            (workbench::shortcut!("9"), "负债"),
+            (workbench::shortcut!("8"), "负债"),
+            (workbench::shortcut!("9"), "礼金"),
         ] {
             window.press(key, cx);
             assert_eq!(window.find("page").label(), Some(label));
@@ -317,7 +348,7 @@ fn importing_a_backup_saves_it_and_replaces_the_demo(cx: &mut TestAppContext) {
     cx.update_window(handle, |_, window, cx| {
         window.render_frame(cx);
         window.click("demo", cx);
-        let json = backup::to_json(&demo_ledger());
+        let json = full_backup(&demo_ledger());
         shell.update(cx, |shell, cx| {
             shell.import_text("备份.json", json, window, cx)
         });
@@ -344,7 +375,7 @@ fn replacing_an_existing_ledger_asks_first(cx: &mut TestAppContext) {
     cx.update_window(handle, |_, window, cx| {
         window.render_frame(cx);
         shell.update(cx, |shell, cx| {
-            shell.import_text("备份.json", backup::to_json(&demo_ledger()), window, cx)
+            shell.import_text("备份.json", full_backup(&demo_ledger()), window, cx)
         });
         assert!(window.has_active_dialog(cx), "replacing must be confirmed");
     })
@@ -370,7 +401,7 @@ fn importing_is_refused_when_the_local_database_is_unavailable(cx: &mut TestAppC
     open_shell_with(cx, Storage::unavailable("磁盘只读"));
     let result = cx.update(|cx| {
         LedgerModel::global(cx).update(cx, |model, cx| {
-            model.import(&backup::to_json(&demo_ledger()), cx)
+            model.import(&full_backup(&demo_ledger()), cx)
         })
     });
     assert!(matches!(result, Err(ImportError::Storage(reason)) if reason.contains("磁盘只读")));
@@ -387,8 +418,8 @@ fn clearing_removes_the_saved_ledger_and_tools(cx: &mut TestAppContext) {
     let today = chrono::Local::now().date_naive();
     cx.update(|cx| {
         tools.update(cx, |model, cx| {
-            for stored in tools::demo::collection(today, &[]).subscriptions {
-                model.add_subscription(stored.value, cx).unwrap();
+            for subscription in demo_subscriptions(today) {
+                model.add_liability(subscription, cx).unwrap();
             }
         })
     });
@@ -408,8 +439,8 @@ fn clearing_removes_the_saved_ledger_and_tools(cx: &mut TestAppContext) {
     // 只剩工具数据时也能清空。
     cx.update(|cx| {
         tools.update(cx, |model, cx| {
-            let stored = tools::demo::collection(today, &[]).subscriptions;
-            model.add_subscription(stored[0].value.clone(), cx).unwrap();
+            let subscription = demo_subscriptions(today).remove(0);
+            model.add_liability(subscription, cx).unwrap();
         })
     });
     assert!(cx.update(|cx| LedgerModel::global(cx).read(cx).has_saved_data()));
@@ -1552,7 +1583,7 @@ fn show(cx: &mut TestAppContext, shell: &Entity<Shell>, destination: Destination
 }
 
 #[gpui_kit::test]
-fn commands_6_to_9_open_the_four_tools_listed_in_the_sidebar(cx: &mut TestAppContext) {
+fn commands_6_to_9_open_the_first_four_tools_listed_in_the_sidebar(cx: &mut TestAppContext) {
     let (handle, shell) = open_shell(cx);
     for (key, destination, nav) in [
         (
@@ -1563,14 +1594,10 @@ fn commands_6_to_9_open_the_four_tools_listed_in_the_sidebar(cx: &mut TestAppCon
         (workbench::shortcut!("7"), Destination::Items, "nav-items"),
         (
             workbench::shortcut!("8"),
-            Destination::Subscriptions,
-            "nav-subscriptions",
-        ),
-        (
-            workbench::shortcut!("9"),
             Destination::Liabilities,
             "nav-liabilities",
         ),
+        (workbench::shortcut!("9"), Destination::Gifts, "nav-gifts"),
     ] {
         cx.update_window(handle, |_, window, cx| {
             window.press(key, cx);
@@ -1676,17 +1703,59 @@ fn an_item_is_added_expanded_one_at_a_time_and_deleted(cx: &mut TestAppContext) 
 }
 
 #[gpui_kit::test]
-fn a_subscription_is_added_and_summarised(cx: &mut TestAppContext) {
+fn a_subscription_is_added_as_a_recurring_payment(cx: &mut TestAppContext) {
     let (handle, shell) = open_shell(cx);
-    show(cx, &shell, Destination::Subscriptions);
-    assert!(exists(cx, handle, "subscriptions-empty"));
-    click(cx, handle, "subscriptions-empty-add");
-    type_into(cx, handle, "subscription-name", "音乐");
-    type_into(cx, handle, "subscription-amount", "30");
-    click(cx, handle, "subscription-save");
-    assert!(exists(cx, handle, "subscriptions-summary"));
+    show(cx, &shell, Destination::Liabilities);
+    assert!(exists(cx, handle, "liabilities-empty"));
+    click(cx, handle, "liability-new");
+    // 菜单第二项：定期支出。
+    cx.update_window(handle, |_, window, cx| {
+        window.press("down", cx);
+        window.press("down", cx);
+        window.press("enter", cx);
+        window.render_frame(cx);
+    })
+    .unwrap();
+    // 默认是订阅，平台可选；押金只在房租时出现。
+    assert!(exists(cx, handle, "recurring-platform"));
+    assert!(!exists(cx, handle, "recurring-deposit"));
+    type_into(cx, handle, "recurring-name", "音乐");
+    type_into(cx, handle, "recurring-amount", "30");
+    click(cx, handle, "recurring-save");
+    assert!(exists(cx, handle, "liabilities-recurring"));
     let model = tools_model(cx);
-    assert_eq!(cx.update(|cx| model.read(cx).data().subscriptions.len()), 1);
+    let saved = cx.update(|cx| model.read(cx).data().liabilities[0].value.clone());
+    let tools::Liability::Recurring(recurring) = saved else {
+        panic!("a recurring payment")
+    };
+    assert_eq!(recurring.category, tools::Category::Subscription);
+    assert_eq!(recurring.platform, Some(tools::Platform::AppStore));
+    assert!(recurring.auto_pay);
+
+    // 不再续：到本期最后一天为止，之后在「已结束」里。
+    let id = cx.update(|cx| model.read(cx).data().liabilities[0].id);
+    let today = chrono::Local::now().date_naive();
+    cx.update(|cx| {
+        model.update(cx, |model, cx| {
+            model
+                .edit_liability(
+                    id,
+                    |liability| {
+                        if let tools::Liability::Recurring(r) = liability {
+                            r.stop(today);
+                        }
+                        Ok(())
+                    },
+                    cx,
+                )
+                .unwrap()
+        })
+    });
+    let ended = cx.update(|cx| match &model.read(cx).data().liabilities[0].value {
+        tools::Liability::Recurring(r) => r.end,
+        _ => None,
+    });
+    assert!(ended.is_some_and(|end| end >= today));
 }
 
 #[gpui_kit::test]
@@ -1827,11 +1896,13 @@ fn gifts_and_their_people_survive_a_backup(cx: &mut TestAppContext) {
         })
     };
     let before = names(cx);
-    let exported = cx.update(|cx| tools.read(cx).export());
-    assert_eq!(exported["contacts"].as_array().unwrap().len(), 7);
-    assert_eq!(exported["gifts"].as_array().unwrap().len(), 12);
-
-    let json = backup::to_json_with_tools(&demo_ledger(), &exported);
+    let json = cx.update(|cx| shell.read(cx).backup_json(cx)).unwrap();
+    let (_, staged) = Store::stage_full_json(&json).unwrap();
+    assert_eq!(staged.tool_items("contacts").unwrap().len(), 7);
+    assert_eq!(staged.tool_items("gifts").unwrap().len(), 12);
+    // 换成别的数据，再导入备份恢复。
+    let first = cx.update(|cx| tools.read(cx).data().contacts[0].id);
+    cx.update(|cx| tools.update(cx, |model, cx| model.delete_contact(first, cx).unwrap()));
     cx.update_window(handle, |_, window, cx| {
         shell.update(cx, |shell, cx| shell.run_import("测试", &json, window, cx))
     })
@@ -1848,10 +1919,15 @@ fn the_liabilities_page_totals_what_is_owed(cx: &mut TestAppContext) {
         let today = chrono::Local::now().date_naive();
         let collection = tools::demo::collection(today, &[]);
         let model = tools_model_in(cx);
+        // 信用卡在前；定期支出引用的卡换成新 id。
+        let mut ids = HashMap::new();
         for stored in collection.liabilities {
-            model.update(cx, |model, cx| {
-                model.add_liability(stored.value, cx).unwrap()
-            });
+            let mut value = stored.value;
+            if let tools::Liability::Recurring(r) = &mut value {
+                r.card = r.card.map(|card| ids[&card]);
+            }
+            let id = model.update(cx, |model, cx| model.add_liability(value, cx).unwrap());
+            ids.insert(stored.id, id);
         }
     });
     show(cx, &shell, Destination::Liabilities);
@@ -1866,13 +1942,13 @@ fn the_cash_flow_page_projects_balances_and_opens_each_source(cx: &mut TestAppCo
     let model = tools_model(cx);
     cx.update(|cx| {
         let today = chrono::Local::now().date_naive();
-        let mut sub = tools::demo::collection(today, &[]).subscriptions[0]
-            .value
-            .clone();
-        sub.payment = None;
-        sub.first_charge = today;
-        sub.reopen();
-        model.update(cx, |model, cx| model.add_subscription(sub, cx).unwrap());
+        let mut sub = demo_subscriptions(today).remove(0);
+        // 自动扣款当天就算已付，从明天开始才进现金流。
+        if let tools::Liability::Recurring(r) = &mut sub {
+            r.first = today + chrono::Duration::days(1);
+            r.resume();
+        }
+        model.update(cx, |model, cx| model.add_liability(sub, cx).unwrap());
     });
     click(cx, handle, "nav-cash-flow");
     assert_eq!(
@@ -1921,11 +1997,11 @@ fn a_due_subscription_raises_a_notice_that_opens_its_row(cx: &mut TestAppContext
     let today = chrono::Local::now().date_naive();
     cx.update(|cx| {
         tools.update(cx, |model, cx| {
-            let mut subscription = tools::demo::collection(today, &[]).subscriptions[0]
-                .value
-                .clone();
-            subscription.first_charge = today + chrono::Duration::days(2);
-            model.add_subscription(subscription, cx).unwrap();
+            let mut subscription = demo_subscriptions(today).remove(0);
+            if let tools::Liability::Recurring(r) = &mut subscription {
+                r.first = today + chrono::Duration::days(2);
+            }
+            model.add_liability(subscription, cx).unwrap();
         })
     });
     cx.run_until_parked();
@@ -1945,11 +2021,11 @@ fn a_due_subscription_raises_a_notice_that_opens_its_row(cx: &mut TestAppContext
     cx.run_until_parked();
     assert_eq!(
         cx.update(|cx| shell.read(cx).destination()),
-        Destination::Subscriptions
+        Destination::Liabilities
     );
     // 通知不会因为来源被删除而消失，只是变灰。
-    let id = cx.update(|cx| tools.read(cx).data().subscriptions[0].id);
-    cx.update(|cx| tools.update(cx, |model, cx| model.delete_subscription(id, cx).unwrap()));
+    let id = cx.update(|cx| tools.read(cx).data().liabilities[0].id);
+    cx.update(|cx| tools.update(cx, |model, cx| model.delete_liability(id, cx).unwrap()));
     cx.run_until_parked();
     cx.update(|cx| {
         let model = notices.read(cx);
@@ -1966,22 +2042,23 @@ fn backups_carry_tools_and_importing_replaces_them(cx: &mut TestAppContext) {
     let today = chrono::Local::now().date_naive();
     cx.update(|cx| {
         tools.update(cx, |model, cx| {
-            for stored in tools::demo::collection(today, &[]).subscriptions {
-                model.add_subscription(stored.value, cx).unwrap();
+            for subscription in demo_subscriptions(today) {
+                model.add_liability(subscription, cx).unwrap();
             }
         })
     });
-    let exported = cx.update(|cx| tools.read(cx).export());
-    assert_eq!(exported["subscriptions"].as_array().unwrap().len(), 11);
+    let exported = cx.update(|cx| shell.read(cx).backup_json(cx)).unwrap();
+    let (_, staged) = Store::stage_full_json(&exported).unwrap();
+    assert_eq!(staged.tool_items("liabilities").unwrap().len(), 11);
 
     // 导入一份没有工具数据的备份：工具数据被整体替换。
-    let json = backup::to_json(&demo_ledger());
+    let json = full_backup(&demo_ledger());
     cx.update_window(handle, |_, window, cx| {
         shell.update(cx, |shell, cx| shell.run_import("测试", &json, window, cx))
     })
     .unwrap();
     cx.run_until_parked();
-    assert!(cx.update(|cx| tools.read(cx).data().subscriptions.is_empty()));
+    assert!(cx.update(|cx| tools.read(cx).data().liabilities.is_empty()));
 }
 
 #[gpui_kit::test]
@@ -2591,7 +2668,7 @@ fn the_statement_covers_every_part_of_the_demo_ledger(cx: &mut TestAppContext) {
         "账户",
         "攒钱计划",
         "物品",
-        "订阅",
+        "定期支出",
         "负债",
         "礼金",
         "近期事项",
@@ -2789,7 +2866,7 @@ fn importing_keeps_a_copy_even_when_only_tool_data_exists(cx: &mut TestAppContex
 
     cx.update(|cx| {
         LedgerModel::global(cx).update(cx, |model, cx| {
-            model.import(&backup::to_json(&demo_ledger()), cx)
+            model.import(&full_backup(&demo_ledger()), cx)
         })
     })
     .unwrap();
@@ -2803,28 +2880,31 @@ fn importing_keeps_a_copy_even_when_only_tool_data_exists(cx: &mut TestAppContex
 }
 
 #[gpui_kit::test]
-fn invalid_tool_data_rejects_the_whole_backup(cx: &mut TestAppContext) {
+fn an_old_format_backup_is_refused_and_changes_nothing(cx: &mut TestAppContext) {
     let seeded = Store::open_in_memory().unwrap();
     seeded.save_tool_item("items", None, "{}").unwrap();
     let storage = Storage::from_store(seeded, None);
     open_shell_with(cx, storage.clone());
 
-    let mut tools = backup::empty_tools();
-    tools["items"] = serde_json::json!([{ "name": "" }]);
-    let text = backup::to_json_with_tools(&demo_ledger(), &tools);
+    rust_i18n::set_locale("zh-CN");
+    let old =
+        r#"{"format": "yian-backup", "version": 3, "accounts": [], "snapshots": [], "tools": {}}"#;
     let result =
-        cx.update(|cx| LedgerModel::global(cx).update(cx, |model, cx| model.import(&text, cx)));
+        cx.update(|cx| LedgerModel::global(cx).update(cx, |model, cx| model.import(old, cx)));
     assert!(
-        matches!(result, Err(ImportError::InvalidTools(_))),
+        matches!(&result, Err(ImportError::Invalid(reason)) if reason.contains("旧版本")),
         "{result:?}"
     );
-    assert_eq!(source(cx), DataSource::Empty);
-    assert!(
-        storage
-            .with(|store| store.load_ledger().unwrap())
-            .unwrap()
-            .is_empty()
+    let older_schema = full_backup(&demo_ledger()).replacen(
+        &format!("\"schema_version\": {}", store::LATEST_VERSION),
+        "\"schema_version\": 9",
+        1,
     );
+    let result = cx.update(|cx| {
+        LedgerModel::global(cx).update(cx, |model, cx| model.import(&older_schema, cx))
+    });
+    assert!(matches!(result, Err(ImportError::Invalid(_))), "{result:?}");
+    assert_eq!(source(cx), DataSource::Empty);
     assert!(
         storage
             .with(|store| store.has_tool_items().unwrap())
@@ -3145,14 +3225,13 @@ fn the_overview_and_statement_show_dividends_risk_and_the_benchmark(cx: &mut Tes
 fn backups_carry_the_watchlist_and_restore_it_on_import(cx: &mut TestAppContext) {
     let storage = Storage::in_memory(None);
     let (handle, shell) = open_shell_with(cx, storage.clone());
-    let watchlist = backup::Watchlist {
-        followed: vec![backup::WatchedQuote {
-            symbol: "CNY=X".to_owned(),
-            name: "USD/CNY".to_owned(),
-        }],
-        benchmark: Some("^HSI".to_owned()),
-    };
-    let json = backup::to_json_full(&demo_ledger(), &backup::empty_tools(), Some(&watchlist));
+    let mut source_store = Store::open_in_memory().unwrap();
+    source_store.replace_ledger(&demo_ledger()).unwrap();
+    source_store
+        .set_setting("followed_quotes", "CNY=X\tUSD/CNY")
+        .unwrap();
+    source_store.set_setting("benchmark", "^HSI").unwrap();
+    let json = source_store.export_full_json().unwrap();
     cx.update_window(handle, |_, window, cx| {
         shell.update(cx, |shell, cx| {
             shell.import_text("备份.json", json, window, cx)
@@ -3176,23 +3255,9 @@ fn backups_carry_the_watchlist_and_restore_it_on_import(cx: &mut TestAppContext)
             .unwrap()
             .1
             .setting("benchmark")
-            .unwrap(),
-        watchlist.benchmark
-    );
-
-    // 旧备份没有这一段，导入后保留本机原来的设置。
-    let old = backup::to_json(&demo_ledger());
-    cx.update_window(handle, |_, window, cx| {
-        shell.update(cx, |shell, cx| {
-            shell.run_import("旧备份.json", &old, window, cx)
-        });
-    })
-    .unwrap();
-    cx.run_until_parked();
-    assert_eq!(setting("benchmark").as_deref(), Some("^HSI"));
-    assert_eq!(
-        setting("followed_quotes").as_deref(),
-        Some("CNY=X\tUSD/CNY")
+            .unwrap()
+            .as_deref(),
+        Some("^HSI")
     );
 }
 
@@ -3201,15 +3266,10 @@ fn full_backup_restores_tools_and_settings_without_a_ledger(cx: &mut TestAppCont
     let storage = Storage::in_memory(None);
     let (handle, shell) = open_shell_with(cx, storage.clone());
     let tools = tools_model(cx);
-    let subscription = tools::demo::collection(chrono::Local::now().date_naive(), &[])
-        .subscriptions
-        .into_iter()
-        .next()
-        .unwrap()
-        .value;
+    let subscription = demo_subscriptions(chrono::Local::now().date_naive()).remove(0);
     cx.update(|cx| {
         tools.update(cx, |model, cx| {
-            model.add_subscription(subscription, cx).unwrap();
+            model.add_liability(subscription, cx).unwrap();
         });
         Preferences::global(cx).update(cx, |model, cx| model.set_appearance(Appearance::Dark, cx));
     });
@@ -3221,7 +3281,7 @@ fn full_backup_restores_tools_and_settings_without_a_ledger(cx: &mut TestAppCont
     let demo_export = cx.update(|cx| shell.read(cx).backup_json(cx)).unwrap();
     let (_, staged) = Store::stage_full_json(&demo_export).unwrap();
     assert!(staged.load_ledger().unwrap().is_empty());
-    assert_eq!(staged.tool_items("subscriptions").unwrap().len(), 1);
+    assert_eq!(staged.tool_items("liabilities").unwrap().len(), 1);
     cx.update(|cx| {
         Preferences::global(cx).update(cx, |model, cx| model.set_appearance(Appearance::Light, cx))
     });
@@ -3234,7 +3294,7 @@ fn full_backup_restores_tools_and_settings_without_a_ledger(cx: &mut TestAppCont
     cx.run_until_parked();
     cx.update(|cx| {
         assert_eq!(LedgerModel::global(cx).read(cx).source(), DataSource::Empty);
-        assert_eq!(tools.read(cx).data().subscriptions.len(), 1);
+        assert_eq!(recurring_count(tools.read(cx).data()), 1);
         assert_eq!(
             Preferences::global(cx).read(cx).appearance(),
             Appearance::Dark

@@ -2,8 +2,8 @@
 //!
 //! 覆盖每种状态：攒钱计划的未开始 / 进行中（领先、落后）/ 已达成 / 未达成，以及引用了
 //! 已删除账户的计划；物品的使用中 / 闲置 / 卖出 / 用完、复购、保修将到期、外币价格；
-//! 订阅的各个平台、月付 / 年付、自动续费 / 到期为止 / 已结束、绑定信用卡；
-//! 信用卡的未出账 / 待填账单 / 待还 / 已还 / 逾期，定期缴费的季付房租（逾期）、月付车位（将结束）和自动扣款的社保，
+//! 信用卡的未出账 / 待填账单 / 待还 / 已还 / 逾期；定期支出里订阅的各个平台、月付 / 年付、
+//! 一直续 / 到期为止 / 已结束、绑定信用卡，季付房租（逾期）、月付车位（将结束）和自动扣款的社保；
 //! 等额本息的组合房贷、等额本金的车贷和其他贷款；礼金的收礼 / 送礼、现金 / 物品（有无估值）、
 //! 已回 / 未回的礼。
 
@@ -17,11 +17,10 @@ use crate::data::{Collection, Stored};
 use crate::gifts::{Contact, Direction, Gift, Present, Relation};
 use crate::items::{Item, Purchase, Status as ItemStatus};
 use crate::liabilities::{
-    Bill, CreditCard, DueRule, Liability, Loan, LoanKind, Payment, PaymentCycle, Recurring,
-    Repayment,
+    Bill, Category, CreditCard, DueRule, Liability, Loan, LoanKind, Payment, PaymentCycle,
+    Platform, Recurring, Repayment,
 };
 use crate::savings::{Goal, Plan, Scope};
-use crate::subscriptions::{Cycle, Platform, Subscription};
 
 fn number(value: i64) -> Decimal {
     Decimal::from(value)
@@ -55,25 +54,44 @@ fn item(
     }
 }
 
+fn recurring(
+    name: &str,
+    category: Category,
+    amount: i64,
+    cycle: PaymentCycle,
+    first: NaiveDate,
+) -> Recurring {
+    Recurring {
+        name: name.to_owned(),
+        category,
+        platform: None,
+        currency: Fiat::Cny,
+        amount: number(amount),
+        cycle,
+        first,
+        end: None,
+        auto_pay: false,
+        card: None,
+        deposit: None,
+        payments: Vec::new(),
+        note: None,
+    }
+}
+
+/// 订阅：自动扣款，一直续下去。
 fn subscription(
     name: &str,
     platform: Platform,
     amount: i64,
     currency: Fiat,
-    cycle: Cycle,
-    first_charge: NaiveDate,
-) -> Subscription {
-    Subscription {
-        name: name.to_owned(),
-        platform,
-        amount: number(amount),
+    cycle: PaymentCycle,
+    first: NaiveDate,
+) -> Recurring {
+    Recurring {
+        platform: Some(platform),
         currency,
-        cycle,
-        first_charge,
-        auto_renew: true,
-        ended: None,
-        payment: None,
-        note: None,
+        auto_pay: true,
+        ..recurring(name, Category::Subscription, amount, cycle, first)
     }
 }
 
@@ -295,42 +313,42 @@ pub fn collection(today: NaiveDate, accounts: &[&str]) -> Collection {
         Platform::AppStore,
         21,
         Fiat::Cny,
-        Cycle::Monthly,
+        PaymentCycle::Monthly,
         first(8, 3),
     );
-    icloud.payment = Some(due_id);
+    icloud.card = Some(due_id);
     let mut password = subscription(
         "1Password",
         Platform::Web,
         36,
         Fiat::Usd,
-        Cycle::Yearly,
+        PaymentCycle::Yearly,
         first(12, 25),
     );
-    // 已关闭续费，到期为止。
-    password.close_renewal(today);
-    password.payment = Some(auto_id);
+    // 不再续，到期为止。
+    password.stop(today);
+    password.card = Some(auto_id);
     let mut netdisk = subscription(
         &t!("demo.sub.netdisk"),
         Platform::Alipay,
         30,
         Fiat::Cny,
-        Cycle::Monthly,
+        PaymentCycle::Monthly,
         first(9, 4),
     );
     // 已经结束。
-    netdisk.end_on(days(-40));
+    netdisk.end = Some(days(-40));
     let mut video = subscription(
         &t!("demo.sub.video"),
         Platform::WeChat,
         25,
         Fiat::Cny,
-        Cycle::Monthly,
+        PaymentCycle::Monthly,
         first(6, 1),
     );
-    video.payment = Some(paid_id);
+    video.card = Some(paid_id);
     video.note = Some(t!("demo.sub.video_note").into_owned());
-    let subscriptions = vec![
+    let subscriptions: Vec<Stored<Recurring>> = vec![
         stored(21, icloud),
         stored(
             22,
@@ -339,7 +357,7 @@ pub fn collection(today: NaiveDate, accounts: &[&str]) -> Collection {
                 Platform::Web,
                 20,
                 Fiat::Usd,
-                Cycle::Monthly,
+                PaymentCycle::Monthly,
                 first(5, 10),
             ),
         ),
@@ -351,7 +369,7 @@ pub fn collection(today: NaiveDate, accounts: &[&str]) -> Collection {
                 Platform::Web,
                 68,
                 Fiat::Cny,
-                Cycle::Monthly,
+                PaymentCycle::Monthly,
                 first(10, -12),
             ),
         ),
@@ -362,7 +380,7 @@ pub fn collection(today: NaiveDate, accounts: &[&str]) -> Collection {
                 Platform::AppStore,
                 11,
                 Fiat::Cny,
-                Cycle::Monthly,
+                PaymentCycle::Monthly,
                 first(14, 5),
             ),
         ),
@@ -373,7 +391,7 @@ pub fn collection(today: NaiveDate, accounts: &[&str]) -> Collection {
                 Platform::Web,
                 10,
                 Fiat::Usd,
-                Cycle::Monthly,
+                PaymentCycle::Monthly,
                 first(3, -20),
             ),
         ),
@@ -385,7 +403,7 @@ pub fn collection(today: NaiveDate, accounts: &[&str]) -> Collection {
                 Platform::GooglePlay,
                 20,
                 Fiat::Usd,
-                Cycle::Yearly,
+                PaymentCycle::Yearly,
                 first(7, 18),
             ),
         ),
@@ -396,7 +414,7 @@ pub fn collection(today: NaiveDate, accounts: &[&str]) -> Collection {
                 Platform::Steam,
                 5,
                 Fiat::Usd,
-                Cycle::Monthly,
+                PaymentCycle::Monthly,
                 first(2, 6),
             ),
         ),
@@ -407,7 +425,7 @@ pub fn collection(today: NaiveDate, accounts: &[&str]) -> Collection {
                 Platform::Other("Nintendo eShop".to_owned()),
                 20,
                 Fiat::Usd,
-                Cycle::Yearly,
+                PaymentCycle::Yearly,
                 first(11, -3),
             ),
         ),
@@ -501,55 +519,48 @@ pub fn collection(today: NaiveDate, accounts: &[&str]) -> Collection {
 
     // 房租：季付，上一期两天前到期、还没付。
     let lease_start = add_months(days(-2), -6, days(-2).day());
-    let mut recurring = Recurring {
-        name: t!("demo.rent").into_owned(),
-        currency: Fiat::Cny,
-        amount: number(15_600),
-        cycle: PaymentCycle::Quarterly,
-        pay_day: lease_start.day(),
-        start: lease_start,
+    let mut rent = Recurring {
         end: Some(add_months(lease_start, 18, lease_start.day())),
         deposit: Some(number(5_200)),
-        auto_pay: false,
-        payments: Vec::new(),
-        note: None,
+        ..recurring(
+            &t!("demo.rent"),
+            Category::Rent,
+            15_600,
+            PaymentCycle::Quarterly,
+            lease_start,
+        )
     };
     for index in 0..2 {
-        let date = recurring.pay_date(index);
-        recurring.payments.push(Payment {
+        let date = rent.pay_date(index);
+        rent.payments.push(Payment {
             date,
-            amount: Some(recurring.amount),
+            amount: Some(rent.amount),
         });
     }
     // 车位：月付、自动扣款，25 天后结束。
     let parking_start = months(-11, days(25));
     let parking = Recurring {
-        name: t!("demo.parking").into_owned(),
-        currency: Fiat::Cny,
-        amount: number(600),
-        cycle: PaymentCycle::Monthly,
-        pay_day: parking_start.day(),
-        start: parking_start,
         end: Some(days(25)),
-        deposit: None,
         auto_pay: true,
-        payments: Vec::new(),
-        note: None,
+        ..recurring(
+            &t!("demo.parking"),
+            Category::Other,
+            600,
+            PaymentCycle::Monthly,
+            parking_start,
+        )
     };
     // 社保：灵活就业按月自动扣缴，没有结束日。
     let insurance_start = months(-20, days(12));
     let insurance = Recurring {
-        name: t!("demo.social_insurance").into_owned(),
-        currency: Fiat::Cny,
-        amount: number(1_850),
-        cycle: PaymentCycle::Monthly,
-        pay_day: insurance_start.day(),
-        start: insurance_start,
-        end: None,
-        deposit: None,
         auto_pay: true,
-        payments: Vec::new(),
-        note: None,
+        ..recurring(
+            &t!("demo.social_insurance"),
+            Category::Insurance,
+            1_850,
+            PaymentCycle::Monthly,
+            insurance_start,
+        )
     };
 
     // 组合贷：商贷 + 公积金，第 37 期刚付过。
@@ -593,13 +604,13 @@ pub fn collection(today: NaiveDate, accounts: &[&str]) -> Collection {
     };
     renovation.note = Some(t!("demo.loan.renovation_note").into_owned());
 
-    let liabilities = vec![
+    let mut liabilities = vec![
         stored(due_id, Liability::CreditCard(due_card)),
         stored(auto_id, Liability::CreditCard(auto_card)),
         stored(paid_id, Liability::CreditCard(paid_card)),
         stored(needs_id, Liability::CreditCard(needs_card)),
         stored(overdue_id, Liability::CreditCard(overdue_card)),
-        stored(46, Liability::Recurring(recurring)),
+        stored(46, Liability::Recurring(rent)),
         stored(47, Liability::Recurring(parking)),
         stored(
             48,
@@ -621,12 +632,16 @@ pub fn collection(today: NaiveDate, accounts: &[&str]) -> Collection {
         stored(51, Liability::Loan(renovation)),
         stored(52, Liability::Recurring(insurance)),
     ];
+    liabilities.extend(
+        subscriptions
+            .into_iter()
+            .map(|stored| self::stored(stored.id, Liability::Recurring(stored.value))),
+    );
 
     let (contacts, gifts) = gifts(today);
     Collection {
         plans,
         items,
-        subscriptions,
         liabilities,
         contacts,
         gifts,
@@ -745,8 +760,7 @@ fn gifts(today: NaiveDate) -> (Vec<Stored<Contact>>, Vec<Stored<Gift>>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::liabilities::CardStatus;
-    use crate::subscriptions::State;
+    use crate::liabilities::{CardStatus, RecurringState as State};
 
     fn cards(data: &Collection) -> Vec<CreditCard> {
         data.liabilities
@@ -769,11 +783,13 @@ mod tests {
             for item in &data.items {
                 item.value.validate().unwrap();
             }
-            for subscription in &data.subscriptions {
-                subscription.value.validate().unwrap();
-            }
             for liability in &data.liabilities {
                 liability.value.validate().unwrap();
+                if let Liability::Recurring(recurring) = &liability.value
+                    && let Some(id) = recurring.card
+                {
+                    assert!(data.card(id).is_some());
+                }
             }
             for contact in &data.contacts {
                 contact.value.validate().unwrap();
@@ -804,11 +820,18 @@ mod tests {
                 "{today}"
             );
             let subscription_states: Vec<State> = data
-                .subscriptions
+                .liabilities
                 .iter()
-                .map(|stored| stored.value.state(today))
+                .filter_map(|stored| match &stored.value {
+                    Liability::Recurring(recurring)
+                        if recurring.category == Category::Subscription =>
+                    {
+                        Some(recurring.state(today))
+                    }
+                    _ => None,
+                })
                 .collect();
-            assert!(subscription_states.contains(&State::Renewing), "{today}");
+            assert!(subscription_states.contains(&State::Active), "{today}");
             assert!(
                 subscription_states
                     .iter()

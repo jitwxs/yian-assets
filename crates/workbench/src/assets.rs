@@ -1293,7 +1293,7 @@ impl Shell {
                             cx,
                         ))
                     })
-                    .when_some(term.purchase_date(), |panel, begin| {
+                    .when_some(term.start_date(), |panel, begin| {
                         let length = (term.maturity_date() - begin).num_days().max(1);
                         let elapsed = (today - begin).num_days().clamp(0, length);
                         panel

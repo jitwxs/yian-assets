@@ -1,9 +1,8 @@
 use gpui_kit::{App, AppContext as _, Context, Entity, EventEmitter, Global};
-use ledger::{Ledger, ValidationError, backup, demo};
+use ledger::{Ledger, demo};
 use rust_i18n::t;
 
 use crate::storage::Storage;
-use crate::tools_model::PreparedTools;
 
 /// 界面此刻在看哪份账本。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -23,10 +22,8 @@ pub enum LedgerEvent {
 
 #[derive(Debug)]
 pub enum ImportError {
-    /// 文件内容不合法。
-    Invalid(ValidationError),
-    /// 账本合法，但攒钱、物品、订阅、负债的数据不合法。
-    InvalidTools(String),
+    /// 不是当前版本的整库备份，或内容不合法。
+    Invalid(String),
     /// 合法，但没能存进本机。
     Storage(String),
 }
@@ -35,9 +32,6 @@ pub enum ImportError {
 pub struct ImportSummary {
     pub accounts: usize,
     pub snapshots: usize,
-    /// 备份里的关注列表和对比基准；旧备份没有。
-    pub watchlist: Option<backup::Watchlist>,
-    pub full: bool,
 }
 
 const KEPT_BACKUPS: usize = 5;
@@ -138,66 +132,37 @@ impl LedgerModel {
         }
     }
 
-    /// 解析一份备份，在一个事务里替换本机账本和工具数据。成功时结束演示；
-    /// 任何一步失败，本机数据都保持原样。工具数据写进了数据库，调用方随后要让
-    /// `ToolsModel` 重新读取。
+    /// 解析一份整库备份，在一个事务里替换本机的全部数据。成功时结束演示；
+    /// 任何一步失败，本机数据都保持原样。调用方随后要让工具数据、设置、通知和行情重新读取。
     pub fn import(
         &mut self,
         text: &str,
-        cx: &mut Context<Self>,
+        _cx: &mut Context<Self>,
     ) -> Result<ImportSummary, ImportError> {
-        if serde_json::from_str::<serde_json::Value>(text)
-            .ok()
-            .and_then(|value| {
-                value
-                    .get("format")
-                    .and_then(|v| v.as_str())
-                    .map(str::to_owned)
-            })
-            .as_deref()
-            == Some("yian-full-backup")
-        {
-            let (backup, staged) = store::Store::stage_full_json(text)
-                .map_err(|error| ImportError::InvalidTools(error.to_string()))?;
-            let imported = staged
-                .load_ledger()
-                .map_err(|error| ImportError::InvalidTools(error.to_string()))?;
-            let summary = ImportSummary {
-                accounts: imported.accounts().len(),
-                snapshots: imported.snapshots().len(),
-                watchlist: None,
-                full: true,
-            };
-            if let Some(problem) = &self.problem {
-                return Err(ImportError::Storage(problem.clone()));
-            }
-            let backup_dir = self.storage.backup_dir().map(ToOwned::to_owned);
-            self.storage
-                .with(|store| {
-                    if let Some(directory) = &backup_dir {
-                        store.rotate_backup(directory, KEPT_BACKUPS)?;
-                    }
-                    store.apply_full(&backup)
-                })
-                .ok_or_else(|| ImportError::Storage(t!("error.storage_unavailable").to_string()))?
-                .map_err(|error| ImportError::Storage(error.to_string()))?;
-            self.saved = imported;
-            self.demo = None;
-            return Ok(summary);
-        }
-        let backup = ledger::import_backup(text).map_err(ImportError::Invalid)?;
-        let tools = PreparedTools::new(&backup.tools).map_err(ImportError::InvalidTools)?;
-        let imported = backup.ledger;
+        let (backup, staged) = store::Store::stage_full_json(text)
+            .map_err(|error| ImportError::Invalid(error.to_string()))?;
+        let imported = staged
+            .load_ledger()
+            .map_err(|error| ImportError::Invalid(error.to_string()))?;
         let summary = ImportSummary {
             accounts: imported.accounts().len(),
             snapshots: imported.snapshots().len(),
-            watchlist: backup.watchlist,
-            full: false,
         };
-        self.commit(imported, Some(&tools))
-            .map_err(ImportError::Storage)?;
+        if let Some(problem) = &self.problem {
+            return Err(ImportError::Storage(problem.clone()));
+        }
+        let backup_dir = self.storage.backup_dir().map(ToOwned::to_owned);
+        self.storage
+            .with(|store| {
+                if let Some(directory) = &backup_dir {
+                    store.rotate_backup(directory, KEPT_BACKUPS)?;
+                }
+                store.apply_full(&backup)
+            })
+            .ok_or_else(|| ImportError::Storage(t!("error.storage_unavailable").to_string()))?
+            .map_err(|error| ImportError::Storage(error.to_string()))?;
+        self.saved = imported;
         self.demo = None;
-        self.changed(cx);
         Ok(summary)
     }
 
@@ -220,28 +185,16 @@ impl LedgerModel {
         if self.demo.is_some() {
             return Err(t!("error.demo_readonly").to_string());
         }
-        self.commit(new, None)?;
+        self.commit(new, false)?;
         self.changed(cx);
         Ok(())
     }
 
     /// 清空本机账本和全部工具数据，在一个事务里完成。
     pub fn clear(&mut self, cx: &mut Context<Self>) -> Result<(), String> {
-        let tools = PreparedTools::new(&tools::Data::empty_value())?;
-        self.commit(Ledger::default(), Some(&tools))?;
+        self.commit(Ledger::default(), true)?;
         self.changed(cx);
         Ok(())
-    }
-
-    /// 导出本机账本，连同工具数据和关注列表；空账本也可备份。
-    pub fn export(
-        &self,
-        tools: &serde_json::Value,
-        watchlist: &backup::Watchlist,
-    ) -> Option<String> {
-        self.problem
-            .is_none()
-            .then(|| backup::to_json_full(&self.saved, tools, Some(watchlist)))
     }
 
     /// 上一次导出备份的日期。没导出过为 `None`。
@@ -260,9 +213,9 @@ impl LedgerModel {
             .with(|store| store.set_meta(LAST_BACKUP_KEY, &today));
     }
 
-    /// 替换本机账本，给了 `tools` 就连工具数据一起替换。本机已有账本或工具数据时，
-    /// 先留一份整库副本；失败则内存里的账本也不变。
-    fn commit(&mut self, new: Ledger, tools: Option<&PreparedTools>) -> Result<(), String> {
+    /// 替换本机账本，`clear_tools` 时同时清空工具数据（只用于清空）。本机已有账本或
+    /// 工具数据时，先留一份整库副本；失败则内存里的账本也不变。
+    fn commit(&mut self, new: Ledger, clear_tools: bool) -> Result<(), String> {
         if let Some(problem) = &self.problem {
             return Err(problem.clone());
         }
@@ -270,17 +223,16 @@ impl LedgerModel {
         let backup_dir = self.storage.backup_dir().map(ToOwned::to_owned);
         self.storage
             .with(|store| {
-                let replaces_tools = tools.is_some() && store.has_tool_items()?;
+                let replaces_tools = clear_tools && store.has_tool_items()?;
                 if (had_ledger || replaces_tools)
                     && let Some(directory) = &backup_dir
                 {
                     store.rotate_backup(directory, KEPT_BACKUPS)?;
                 }
-                match tools {
-                    Some(tools) => {
-                        store.replace_ledger_and_tools(&new, tools.first(), tools.rest())
-                    }
-                    None => store.replace_ledger(&new),
+                if clear_tools {
+                    store.clear_ledger_and_tools()
+                } else {
+                    store.replace_ledger(&new)
                 }
             })
             .ok_or_else(|| t!("error.storage_unavailable").to_string())?

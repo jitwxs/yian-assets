@@ -57,15 +57,9 @@ Keep purchase dates, prices and repurchase records for items. The app estimates 
 
 ![Items](images/items.png)
 
-## Subscriptions
-
-Track providers, monthly or annual billing and automatic renewal. The page summarizes monthly equivalents and annual totals, with search and filters for individual subscriptions.
-
-![Subscriptions](images/subscriptions.png)
-
 ## Liabilities
 
-Track credit cards, recurring payments and loans. Recurring payments cover anything paid on a fixed cycle, such as rent, social insurance or property fees, with a cycle, payment day, start and end dates, and auto-debit. Credit cards include statement and payment dates; mortgages include a repayment schedule. Upcoming payments can be marked paid, and the page shows liability progress and details.
+Track credit cards, recurring payments and loans. Recurring payments cover anything paid on a fixed cycle: subscriptions, rent, insurance, utilities and more. Each has a category, a cycle, the first payment date, an optional end date, auto-pay, and optionally the credit card it is charged to; subscriptions also record their platform and rent its deposit. Stopping a renewal keeps it running to the end of the current period, after which it moves to the ended list. The section totals the monthly and yearly cost. Credit cards include statement and payment dates; mortgages include a repayment schedule. Upcoming payments can be marked paid, and the page shows liability progress and details.
 
 ![Liabilities](images/liabilities.png)
 
@@ -77,7 +71,7 @@ Choose this year, last year or all time to total gifts received, gifts given, th
 
 ## Cash flow
 
-Starting from cash in the latest snapshot, project daily balances over the next 30 days, 90 days, 6 months or year from card payments, recurring payments, loan payments, subscription renewals and maturing deposits. The top of the page shows opening cash, the lowest balance and when it occurs, the closing balance, and the net change; a stepped chart plots each end-of-day balance with a zero line. Under Cash, choose which accounts count as opening cash and whether maturing deposit principal becomes cash. Scheduled movements are listed by date with each amount and the end-of-day balance; overdue items are assumed payable today. Select a row to open the liability, subscription or deposit behind it. Entries with unknown amounts or missing exchange rates are called out. With amounts hidden, the chart is not shown.
+Starting from cash in the latest snapshot, project daily balances over the next 30 days, 90 days, 6 months or year from card payments, recurring payments (including subscriptions), loan payments and maturing deposits. A recurring payment charged to a credit card is counted on that card's due date. The top of the page shows opening cash, the lowest balance and when it occurs, the closing balance, and the net change; a stepped chart plots each end-of-day balance with a zero line. Under Cash, choose which accounts count as opening cash and whether maturing deposit principal becomes cash. Scheduled movements are listed by date with each amount and the end-of-day balance; overdue items are assumed payable today. Select a row to open the liability or deposit behind it. Entries with unknown amounts or missing exchange rates are called out. With amounts hidden, the chart is not shown.
 
 ## Statement, sharing and notifications
 
@@ -91,7 +85,7 @@ Choose English, Simplified Chinese or Traditional Chinese (or follow the system)
 
 ![Settings](images/settings.png)
 
-The ledger, settings, market cache and tool data are stored locally in SQLite. Market data and symbol search requests include instrument codes, dates or search terms, not holding amounts or quantities. Update checks contact GitHub and do not include ledger data. JSON exports contain all saved local data, including the ledger, tools, settings, watchlist, notification history and market cache. Demo data and unsaved edits are excluded. Importing a full backup replaces the saved data and keeps a local database copy first. Full backups require the same database schema version; existing version 3 backups remain importable. JSON backups are unencrypted and may contain financial information: store them securely.
+The ledger, settings, market cache and tool data are stored locally in SQLite. Market data and symbol search requests include instrument codes, dates or search terms, not holding amounts or quantities. Update checks contact GitHub and do not include ledger data. JSON exports contain all saved local data, including the ledger, tools, settings, watchlist, notification history and market cache. Demo data and unsaved edits are excluded. Importing a full backup replaces the saved data and keeps a local database copy first. Backups must come from the same data version; backups from earlier versions, including the old version 3 format, can no longer be imported. JSON backups are unencrypted and may contain financial information: store them securely.
 
 ## Keyboard shortcuts
 
@@ -100,7 +94,7 @@ Use Command on macOS or Ctrl on Windows and Linux:
 | Shortcut | Action |
 | --- | --- |
 | 1–5 | Overview, Assets, Quotes, Analysis, Records |
-| 6–9 | Savings, Items, Subscriptions, Liabilities |
+| 6–9 | Savings, Items, Liabilities, Gifts |
 | N / S | New record / save record |
 | K | Command palette |
 | Shift+H | Hide or show amounts |

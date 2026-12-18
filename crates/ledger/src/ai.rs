@@ -237,34 +237,51 @@ fn convert_holding(value: &Value) -> Result<Holding, String> {
 }
 
 fn convert_crypto(mut fields: Map<String, Value>) -> Result<Map<String, Value>, String> {
+    use rust_decimal::Decimal;
     let provided = |key| fields.get(key).is_some_and(|cost| !cost.is_null());
     let unit_cost = provided("unit_cost");
     let total_cost = provided("total_cost");
     if unit_cost && total_cost {
         return Err(t!("ai.two_costs").into_owned());
     }
-    if unit_cost {
-        let number = |field: &str| -> Result<rust_decimal::Decimal, String> {
-            fields
-                .get(field)
-                .and_then(Value::as_str)
-                .ok_or_else(|| t!("ai.crypto_field_string", field = field).into_owned())?
-                .trim()
-                .parse()
-                .map_err(|_| t!("ai.not_number", field = field).into_owned())
-        };
-        let unit = number("unit_cost")?;
-        if unit < rust_decimal::Decimal::ZERO {
+    let number = |fields: &Map<String, Value>, field: &str| -> Result<Decimal, String> {
+        fields
+            .get(field)
+            .and_then(Value::as_str)
+            .ok_or_else(|| t!("ai.crypto_field_string", field = field).into_owned())?
+            .trim()
+            .parse()
+            .map_err(|_| t!("ai.not_number", field = field).into_owned())
+    };
+    // 总成本换算成每枚成本价，保留 10 位小数。
+    let unit = if unit_cost {
+        Some(number(&fields, "unit_cost")?)
+    } else if total_cost {
+        let total = number(&fields, "total_cost")?;
+        let amount = number(&fields, "amount")?;
+        if amount <= Decimal::ZERO {
+            return Err(t!("ai.crypto_total_needs_amount").into_owned());
+        }
+        fields.remove("total_cost");
+        Some(
+            total
+                .checked_div(amount)
+                .ok_or_else(|| t!("ai.total_cost_too_large").into_owned())?
+                .round_dp(10),
+        )
+    } else {
+        None
+    };
+    if let Some(unit) = unit {
+        if unit < Decimal::ZERO {
             return Err(t!("ai.unit_cost_negative").into_owned());
         }
-        unit.checked_mul(number("amount")?)
+        unit.checked_mul(number(&fields, "amount")?)
             .ok_or_else(|| t!("ai.total_cost_too_large").into_owned())?;
         fields.insert(
             "unit_cost".to_owned(),
             Value::String(unit.normalize().to_string()),
         );
-    }
-    if unit_cost || total_cost {
         fields
             .entry("cost_currency")
             .or_insert_with(|| Value::String("USD".to_owned()));

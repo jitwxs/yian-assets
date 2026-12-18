@@ -11,7 +11,7 @@ use gpui_kit::Context;
 use ledger::Fiat;
 use rust_decimal::{Decimal, prelude::ToPrimitive as _};
 use statement::{Bar, Block, Cell, Chart, Column, Metric, Section, Statement, Table, Tone};
-use tools::{ItemStatus, NoticeKind, PlanStatus, SubscriptionState};
+use tools::{ItemStatus, NoticeKind, PlanStatus, RecurringState};
 use valuation::{AssetClass, Basis, Dimension, Period};
 
 use crate::format;
@@ -22,11 +22,9 @@ fn kind_label(kind: NoticeKind) -> Cow<'static, str> {
     match kind {
         NoticeKind::Term => t!("notice.term"),
         NoticeKind::CardDue => t!("notice.card_due"),
-        NoticeKind::RentDue => t!("notice.rent_due"),
+        NoticeKind::RecurringDue => t!("notice.recurring_due"),
         NoticeKind::LoanDue => t!("notice.loan_due"),
-        NoticeKind::SubRenewal => t!("notice.sub_renewal"),
-        NoticeKind::SubExpiry => t!("notice.sub_expiry"),
-        NoticeKind::LeaseEnd => t!("notice.lease_end"),
+        NoticeKind::RecurringEnd => t!("notice.recurring_end"),
         NoticeKind::Warranty => t!("notice.warranty"),
         NoticeKind::PlanDeadline => t!("notice.plan_deadline"),
     }
@@ -781,37 +779,46 @@ impl Shell {
             });
         }
 
-        if !data.subscriptions.is_empty() {
+        let recurring: Vec<&tools::Recurring> = data
+            .liabilities
+            .iter()
+            .filter_map(|stored| match &stored.value {
+                tools::Liability::Recurring(recurring) => Some(recurring),
+                _ => None,
+            })
+            .collect();
+        if !recurring.is_empty() {
             let mut month = Decimal::ZERO;
-            let mut year = Decimal::ZERO;
-            let rows = data
-                .subscriptions
+            let rows = recurring
                 .iter()
-                .map(|stored| {
-                    let sub = &stored.value;
-                    let effective = sub.is_effective(today);
-                    if effective && let Some(v) = convert(sub.per_month(), sub.currency) {
+                .map(|item| {
+                    let effective = item.is_effective(today);
+                    if effective && let Some(v) = convert(item.per_month(), item.currency) {
                         month += v;
-                        year += v * Decimal::from(12);
                     }
-                    let state = match sub.state(today) {
-                        SubscriptionState::Renewing => {
-                            t!("subscription.state.renewing").into_owned()
+                    let state = match item.state(today) {
+                        RecurringState::Active => t!("pdf.recurring.active").into_owned(),
+                        RecurringState::Ending(on) => {
+                            t!("pdf.recurring.until", date = date(on)).into_owned()
                         }
-                        SubscriptionState::Ending(on) => {
-                            t!("subscription.state.ending", date = date(on)).into_owned()
-                        }
-                        SubscriptionState::Ended => t!("subscription.state.ended").into_owned(),
+                        RecurringState::Ended => t!("pdf.recurring.ended").into_owned(),
+                    };
+                    let kind = match &item.platform {
+                        Some(platform) => platform.label().into_owned(),
+                        None => item.category.label().into_owned(),
                     };
                     vec![
-                        Cell::from(sub.name.as_str()),
-                        Cell::from(sub.platform.label()),
+                        Cell::from(item.name.as_str()),
+                        Cell::from(kind),
                         Cell::from(format!(
                             "{} / {}",
-                            ui::money(sub.amount, sub.currency, false),
-                            sub.cycle.label()
+                            ui::money(item.amount, item.currency, false),
+                            item.cycle.label()
                         )),
-                        Cell::from(sub.next_charge(today).map_or_else(|| "—".to_owned(), date)),
+                        Cell::from(
+                            item.next_payment(today)
+                                .map_or_else(|| "—".to_owned(), date),
+                        ),
                         Cell::toned(
                             state,
                             if effective {
@@ -824,18 +831,18 @@ impl Shell {
                 })
                 .collect();
             sections.push(Section {
-                title: t!("nav.subscriptions").into_owned(),
+                title: t!("liabilities.recurring").into_owned(),
                 blocks: vec![
                     Block::Metrics(vec![
-                        Metric::new(t!("pdf.subs.monthly"), money(month)),
-                        Metric::new(t!("pdf.subs.yearly"), money(year)),
+                        Metric::new(t!("pdf.recurring.monthly"), money(month)),
+                        Metric::new(t!("pdf.recurring.yearly"), money(month * Decimal::from(12))),
                     ]),
                     table(
                         vec![
-                            Column::left(t!("pdf.column.subscription"), 2.0),
-                            Column::left(t!("pdf.column.platform"), 1.3),
+                            Column::left(t!("assets.column.name"), 2.0),
+                            Column::left(t!("pdf.column.type"), 1.3),
                             Column::right(t!("pdf.column.amount_cycle"), 1.8),
-                            Column::right(t!("pdf.column.next_charge"), 1.2),
+                            Column::right(t!("pdf.column.next_payment"), 1.2),
                             Column::right(t!("pdf.column.status"), 1.5),
                         ],
                         rows,
@@ -844,9 +851,13 @@ impl Shell {
             });
         }
 
-        if !data.liabilities.is_empty() {
-            let rows = data
-                .liabilities
+        let debts: Vec<_> = data
+            .liabilities
+            .iter()
+            .filter(|stored| !matches!(stored.value, tools::Liability::Recurring(_)))
+            .collect();
+        if !debts.is_empty() {
+            let rows = debts
                 .iter()
                 .map(|stored| {
                     let liability = &stored.value;
@@ -859,14 +870,10 @@ impl Shell {
                             )
                             .into_owned(),
                         ),
-                        tools::Liability::Recurring(recurring) => (
-                            t!("liability.rent"),
-                            format!(
-                                "{} {}",
-                                recurring.cycle.label(),
-                                ui::money(recurring.amount, recurring.currency, false)
-                            ),
-                        ),
+                        // 已在上面过滤掉，单独成章。
+                        tools::Liability::Recurring(recurring) => {
+                            (recurring.category.label(), String::new())
+                        }
                         tools::Liability::Loan(loan) => (
                             loan.kind.label(),
                             t!(

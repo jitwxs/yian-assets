@@ -19,7 +19,6 @@ impl Shell {
             Destination::Analysis => self.trends_page(cx),
             Destination::Savings => self.savings_page(window, cx),
             Destination::Items => self.items_page(window, cx),
-            Destination::Subscriptions => self.subscriptions_page(window, cx),
             Destination::Liabilities => self.liabilities_page(window, cx),
             Destination::Gifts => self.gifts_page(window, cx),
             Destination::CashFlow => self.cash_flow_page(window, cx),

@@ -226,7 +226,7 @@ pub fn unit_prices(
                 basis: Basis::Latest,
             };
             let cost = coin
-                .cost_per_coin()
+                .unit_cost()
                 .zip(coin.cost_currency())
                 .and_then(|(cost, currency)| exchange(cost, currency, Fiat::Usd));
             Some((

@@ -1,7 +1,7 @@
 use chrono::NaiveDate;
 use ledger::{
     Account, AccountKind, Crypto, Fiat, GoldBar, Holding, Ledger, Position, Region, Snapshot,
-    StockPosition, Symbol, TermDeposit, backup, import,
+    StockPosition, Symbol, TermDeposit,
 };
 use rust_decimal::Decimal;
 
@@ -99,7 +99,7 @@ fn rejects_duplicates_and_bad_values_together() {
             "银行",
             Holding::TermDeposit(
                 TermDeposit::new("存单", dec("0"), Fiat::Cny, day("2026-01-01"))
-                    .with_purchase_date(day("2026-02-01"))
+                    .with_start_date(day("2026-02-01"))
                     .with_apr(dec("-1")),
             ),
         ),
@@ -145,124 +145,24 @@ fn snapshots_are_sorted_by_date() {
     assert_eq!(ledger.latest().unwrap().date(), day("2026-12-31"));
 }
 
+/// 快照序列化成 JSON 再读回来，经过同样的校验。
+fn round_trip(ledger: &Ledger) -> Result<Ledger, ledger::ValidationError> {
+    let snapshots = serde_json::to_string(ledger.snapshots()).unwrap();
+    Ledger::new(
+        ledger.accounts().to_vec(),
+        serde_json::from_str(&snapshots).unwrap(),
+    )
+}
+
 #[test]
-fn backup_round_trips_the_demo_ledger_exactly() {
+fn holdings_round_trip_through_json_exactly() {
     let original = demo_ledger();
-    let json = backup::to_json(&original);
-    let restored = backup::from_json(&json).expect("the backup should parse");
-    assert_eq!(restored, original);
+    assert_eq!(round_trip(&original).unwrap(), original);
+    let json = serde_json::to_string(original.snapshots()).unwrap();
     // 数值保持字符串，不变成浮点。
-    assert!(json.contains("\"amount\": \"243700\""));
-    assert!(json.contains("\"apr\": \"3.25\""));
-}
-
-#[test]
-fn backup_reports_paths_for_unknown_fields_and_bad_values() {
-    rust_i18n::set_locale("zh-CN");
-    let json = backup::to_json(&demo_ledger());
-
-    let unknown = json.replacen("\"currency\"", "\"currencyy\"", 1);
-    let error = backup::from_json(&unknown).unwrap_err();
-    assert!(
-        error.issues()[0]
-            .path()
-            .starts_with("snapshots[0].positions["),
-        "{error}"
-    );
-    assert!(error.issues()[0].message().contains("currencyy"), "{error}");
-
-    let bad_number = json.replacen("\"243700\"", "\"abc\"", 1);
-    let error = backup::from_json(&bad_number).unwrap_err();
-    assert!(error.issues()[0].path().ends_with(".holding"), "{error}");
-    assert!(error.issues()[0].message().contains("amount"), "{error}");
-
-    let unsupported = json.replacen("QQQ", "600519.SS", 1);
-    let error = backup::from_json(&unsupported).unwrap_err();
-    assert!(error.to_string().contains("不支持的市场"), "{error}");
-}
-
-#[test]
-fn backup_rejects_other_formats_and_versions() {
-    rust_i18n::set_locale("zh-CN");
-    let json = backup::to_json(&demo_ledger());
-    for version in [1, 2, 4] {
-        let wrong_version = json.replacen("\"version\": 3", &format!("\"version\": {version}"), 1);
-        let message = backup::from_json(&wrong_version).unwrap_err().to_string();
-        assert!(
-            message.contains(&format!("不支持的版本 {version}，当前支持 3")),
-            "{message}"
-        );
-    }
-    // 旧版本的文件没有 tools 段，也要先报版本，而不是缺字段。
-    let old = json
-        .replacen("\"version\": 3", "\"version\": 2", 1)
-        .replace(",\n  \"tools\": {", ",\n  \"removed\": {");
-    let message = backup::from_json(&old).unwrap_err().to_string();
-    assert!(message.contains("不支持的版本 2"), "{message}");
-
-    let wrong_format = json.replacen("yian-backup", "something-else", 1);
-    assert!(
-        backup::from_json(&wrong_format)
-            .unwrap_err()
-            .to_string()
-            .contains("不是 Yian Assets 备份文件")
-    );
-}
-
-#[test]
-fn backup_requires_the_tools_section_with_four_arrays() {
-    let json = backup::to_json(&demo_ledger());
-    let parsed = backup::parse(&json).unwrap();
-    assert_eq!(parsed.tools, backup::empty_tools());
-
-    let missing = json.replacen("\"tools\"", "\"toolz\"", 1);
-    assert!(backup::parse(&missing).is_err());
-    let not_array = json.replacen("\"savings\": []", "\"savings\": {}", 1);
-    let message = backup::parse(&not_array).unwrap_err().to_string();
-    assert!(message.contains("tools.savings"), "{message}");
-    let extra = json.replacen("\"savings\": []", "\"savings\": [], \"work\": []", 1);
-    assert!(
-        backup::parse(&extra)
-            .unwrap_err()
-            .to_string()
-            .contains("tools.work")
-    );
-    // 礼金是后来加的：可以没有，有就必须是数组。
-    let gifts = json.replacen(
-        "\"savings\": []",
-        "\"savings\": [], \"contacts\": [], \"gifts\": []",
-        1,
-    );
-    assert!(backup::parse(&gifts).is_ok());
-    let bad_gifts = json.replacen("\"savings\": []", "\"savings\": [], \"gifts\": 1", 1);
-    assert!(
-        backup::parse(&bad_gifts)
-            .unwrap_err()
-            .to_string()
-            .contains("tools.gifts")
-    );
-}
-
-#[test]
-fn tools_data_passes_through_the_backup_untouched() {
-    let tools = serde_json::json!({
-        "savings": [{"name": "买车首付"}],
-        "items": [],
-        "subscriptions": [],
-        "liabilities": [{"kind": "rent"}],
-    });
-    let json = backup::to_json_with_tools(&demo_ledger(), &tools);
-    let parsed = backup::parse(&json).unwrap();
-    assert_eq!(parsed.tools, tools);
-    assert_eq!(parsed.ledger, demo_ledger());
-    assert_eq!(ledger::import_backup(&json).unwrap().tools, tools);
-}
-
-#[test]
-fn import_reads_the_backup_format_and_rejects_anything_else() {
-    let json = backup::to_json(&demo_ledger());
-    assert_eq!(import(&json).unwrap(), demo_ledger());
-    assert!(import("not json").is_err());
+    assert!(json.contains("\"amount\":\"243700\""));
+    assert!(json.contains("\"apr\":\"3.25\""));
+    assert!(json.contains("\"start_date\""));
 }
 
 #[test]
@@ -305,17 +205,17 @@ fn rejects_numbers_too_large_to_value_safely() {
 }
 
 #[test]
-fn a_backup_with_only_a_total_return_gets_an_annual_rate_instead() {
-    let mut value: serde_json::Value =
-        serde_json::from_str(&backup::to_json(&demo_ledger())).unwrap();
+fn a_term_deposit_with_only_a_total_return_gets_an_annual_rate_instead() {
+    let demo = demo_ledger();
+    let mut value = serde_json::to_value(demo.snapshots()).unwrap();
     let mut found = false;
-    for snapshot in value["snapshots"].as_array_mut().unwrap() {
+    for snapshot in value.as_array_mut().unwrap() {
         for position in snapshot["positions"].as_array_mut().unwrap() {
             let holding = &mut position["holding"];
             if holding["kind"] == "term_deposit" && holding["name"] == "三年期大额存单" {
                 // 旧写法：没有年化，只有到期总收益 50000 × 3.25% × 天数 / 365。
                 let days = (day(holding["maturity_date"].as_str().unwrap())
-                    - day(holding["purchase_date"].as_str().unwrap()))
+                    - day(holding["start_date"].as_str().unwrap()))
                 .num_days();
                 let total = (dec("1625") * Decimal::from(days) / Decimal::from(365)).round_dp(2);
                 let map = holding.as_object_mut().unwrap();
@@ -326,7 +226,11 @@ fn a_backup_with_only_a_total_return_gets_an_annual_rate_instead() {
         }
     }
     assert!(found, "the demo has a term deposit");
-    let ledger = import(&value.to_string()).unwrap();
+    let ledger = Ledger::new(
+        demo.accounts().to_vec(),
+        serde_json::from_value(value).unwrap(),
+    )
+    .unwrap();
     let deposit = ledger
         .latest()
         .unwrap()
@@ -339,13 +243,17 @@ fn a_backup_with_only_a_total_return_gets_an_annual_rate_instead() {
         .unwrap();
     assert_eq!(deposit.apr(), Some("3.25".parse().unwrap()));
     // 写回时只有年化。
-    assert!(!backup::to_json(&ledger).contains("expected_return"));
+    assert!(
+        !serde_json::to_string(ledger.snapshots())
+            .unwrap()
+            .contains("expected_return")
+    );
 }
 
 #[test]
 fn a_term_deposit_earns_simple_interest_day_by_day_until_maturity() {
     let deposit = TermDeposit::new("一年期", dec("36500"), Fiat::Cny, day("2027-01-01"))
-        .with_purchase_date(day("2026-01-01"))
+        .with_start_date(day("2026-01-01"))
         .with_apr(dec("2"));
     // 36500 × 2% ÷ 365 = 每天 2 元。
     assert_eq!(deposit.interest_until(day("2025-12-01")), Some(dec("0")));
@@ -356,36 +264,6 @@ fn a_term_deposit_earns_simple_interest_day_by_day_until_maturity() {
     );
     assert_eq!(deposit.expected_return(), Some(dec("730")));
     let no_rate = TermDeposit::new("无年化", dec("1000"), Fiat::Cny, day("2027-01-01"))
-        .with_purchase_date(day("2026-01-01"));
+        .with_start_date(day("2026-01-01"));
     assert_eq!(no_rate.interest_until(day("2026-06-01")), None);
-}
-
-#[test]
-fn the_watchlist_is_optional_and_round_trips_through_the_backup() {
-    use ledger::backup::{WatchedQuote, Watchlist};
-
-    let tools = backup::empty_tools();
-    let watchlist = Watchlist {
-        followed: vec![WatchedQuote {
-            symbol: "CNY=X".to_owned(),
-            name: "USD/CNY".to_owned(),
-        }],
-        benchmark: Some("^GSPC".to_owned()),
-    };
-    let json = backup::to_json_full(&demo_ledger(), &tools, Some(&watchlist));
-    let parsed = ledger::import_backup(&json).unwrap();
-    assert_eq!(parsed.watchlist, Some(watchlist));
-    assert_eq!(parsed.ledger, demo_ledger());
-
-    // 旧备份没有这一段，照常导入。
-    let old = backup::to_json_with_tools(&demo_ledger(), &tools);
-    assert!(!old.contains("watchlist"));
-    assert_eq!(ledger::import_backup(&old).unwrap().watchlist, None);
-
-    let bad = json
-        .replace("\"CNY=X\"", "\"CNY X\"")
-        .replace("\"^GSPC\"", "\"\"");
-    let error = ledger::import_backup(&bad).unwrap_err().to_string();
-    assert!(error.contains("watchlist.followed[0].symbol"), "{error}");
-    assert!(error.contains("watchlist.benchmark"), "{error}");
 }

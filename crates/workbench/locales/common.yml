@@ -87,10 +87,6 @@ data.replace.ok:
   en: "Replace"
   zh-CN: "替换"
   zh-TW: "替換"
-data.import.watchlist_failed:
-  en: "The ledger was imported, but the watchlist could not be saved: %{error}"
-  zh-CN: "账本已导入，但关注列表没能保存：%{error}"
-  zh-TW: "帳本已匯入，但關注列表沒能儲存：%{error}"
 data.import.done:
   en: "Imported “%{name}”: %{accounts} accounts, %{snapshots} records"
   zh-CN: "已导入「%{name}」：%{accounts} 个账户，%{snapshots} 期记录"
@@ -140,9 +136,9 @@ data.clear.title:
   zh-CN: "清空本机数据？"
   zh-TW: "清空本機資料？"
 data.clear.description:
-  en: "All accounts, %{snapshots} records, and every savings plan, item, subscription and liability will be deleted. This cannot be undone. A copy is kept before clearing; exporting a backup first is recommended. Settings and followed quotes are kept."
-  zh-CN: "将删除全部账户、%{snapshots} 期记录，以及攒钱计划、物品、订阅和负债，此操作无法撤销。清空前会自动保留一份副本，建议先导出备份。设置和关注的行情会保留。"
-  zh-TW: "將刪除全部帳戶、%{snapshots} 期記錄，以及攢錢計畫、物品、訂閱和負債，此操作無法撤銷。清空前會自動保留一份副本，建議先匯出備份。設定和關注的行情會保留。"
+  en: "All accounts, %{snapshots} records, and every savings plan, item, liability and gift record will be deleted. This cannot be undone. A copy is kept before clearing; exporting a backup first is recommended. Settings and followed quotes are kept."
+  zh-CN: "将删除全部账户、%{snapshots} 期记录，以及攒钱计划、物品、负债和礼金，此操作无法撤销。清空前会自动保留一份副本，建议先导出备份。设置和关注的行情会保留。"
+  zh-TW: "將刪除全部帳戶、%{snapshots} 期記錄，以及攢錢計畫、物品、負債和禮金，此操作無法撤銷。清空前會自動保留一份副本，建議先匯出備份。設定和關注的行情會保留。"
 data.clear.ok:
   en: "Clear"
   zh-CN: "清空"
@@ -151,10 +147,6 @@ data.clear.failed:
   en: "Cannot clear"
   zh-CN: "无法清空"
   zh-TW: "無法清空"
-data.issues.more:
-  en: "…and %{count} more"
-  zh-CN: "……还有 %{count} 处"
-  zh-TW: "……還有 %{count} 處"
 palette.new_snapshot:
   en: "New Record"
   zh-CN: "新增记录"

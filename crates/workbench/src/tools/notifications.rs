@@ -27,9 +27,8 @@ fn kind_icon(kind: NoticeKind) -> IconName {
     match kind {
         NoticeKind::Term => IconName::Landmark,
         NoticeKind::CardDue => IconName::CreditCard,
-        NoticeKind::RentDue | NoticeKind::LeaseEnd => IconName::House,
+        NoticeKind::RecurringDue | NoticeKind::RecurringEnd => IconName::Repeat,
         NoticeKind::LoanDue => IconName::Landmark,
-        NoticeKind::SubRenewal | NoticeKind::SubExpiry => IconName::Repeat,
         NoticeKind::Warranty => IconName::ShieldCheck,
         NoticeKind::PlanDeadline => IconName::PiggyBank,
     }

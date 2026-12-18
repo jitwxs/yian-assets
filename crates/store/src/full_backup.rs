@@ -12,7 +12,9 @@ use serde_json::{Map, Value};
 use crate::{LATEST_VERSION, Store, StoreError};
 
 const FORMAT: &str = "yian-full-backup";
-const VERSION: u32 = 1;
+/// 早期只含账本和工具数据的备份格式，已不再导入。
+const LEGACY_FORMAT: &str = "yian-backup";
+const VERSION: u32 = 2;
 // Parents must be inserted before children. Deletion happens in reverse order.
 const TABLES: &[&str] = &[
     "account",
@@ -25,7 +27,6 @@ const TABLES: &[&str] = &[
     "coverage",
     "tool_item",
     "notice",
-    "tool_item_archive",
     "corporate_event",
     "sqlite_sequence",
 ];
@@ -105,14 +106,38 @@ impl Store {
 
     /// Parse into a separate in-memory database before touching existing data.
     pub fn stage_full_json(text: &str) -> Result<(FullBackup, Store), StoreError> {
-        let backup: FullBackup =
-            serde_json::from_str(text).map_err(|error| bad(error.to_string()))?;
-        if backup.format != FORMAT
-            || backup.version != VERSION
-            || backup.schema_version != LATEST_VERSION
-        {
-            return Err(bad("unsupported full backup format or database schema"));
+        let value: Value = serde_json::from_str(text).map_err(|_| {
+            StoreError::UnsupportedBackup(rust_i18n::t!("store.not_backup").into_owned())
+        })?;
+        // 先看格式和版本，再按结构解析：别的文件或旧版本的备份报得明白些。
+        match value.get("format").and_then(Value::as_str) {
+            Some(FORMAT) => {}
+            Some(LEGACY_FORMAT) => {
+                return Err(StoreError::UnsupportedBackup(
+                    rust_i18n::t!("store.legacy_backup").into_owned(),
+                ));
+            }
+            _ => {
+                return Err(StoreError::UnsupportedBackup(
+                    rust_i18n::t!("store.not_backup").into_owned(),
+                ));
+            }
         }
+        let schema = value.get("schema_version").and_then(Value::as_i64);
+        if value.get("version").and_then(Value::as_u64) != Some(u64::from(VERSION))
+            || schema != Some(i64::from(LATEST_VERSION))
+        {
+            return Err(StoreError::UnsupportedBackup(
+                rust_i18n::t!(
+                    "store.backup_version",
+                    found = schema.map_or_else(|| "?".to_owned(), |v| v.to_string()),
+                    supported = LATEST_VERSION
+                )
+                .into_owned(),
+            ));
+        }
+        let backup: FullBackup =
+            serde_json::from_value(value).map_err(|error| bad(error.to_string()))?;
         if backup.tables.len() != TABLES.len()
             || TABLES.iter().any(|name| !backup.tables.contains_key(*name))
         {
@@ -120,11 +145,6 @@ impl Store {
         }
         let mut staged = Store::open_in_memory()?;
         staged.apply_full(&backup)?;
-        if staged.meta("tools_schema")?.as_deref()
-            != Some(&crate::tool_items::TOOLS_SCHEMA.to_string())
-        {
-            return Err(bad("unsupported tool data schema"));
-        }
         staged.load_ledger()?;
         staged.load_price_book()?;
         staged.price_coverage()?;
@@ -216,12 +236,11 @@ mod tests {
         source.connection.execute_batch("\
             INSERT INTO setting VALUES ('appearance', 'dark');\
             INSERT INTO meta VALUES ('custom', 'value');\
-            INSERT INTO tool_item (id, tool, payload) VALUES (42, 'subscriptions', '{}');\
-            INSERT INTO tool_item_archive VALUES (7, 1, 'items', '{broken', '2024-01-01');\
-            INSERT INTO notice VALUES ('n', 'subscription', '42', 'title', NULL, NULL, '2024-01-01', '2024-01-01', NULL, 0);\
+            INSERT INTO tool_item (id, tool, payload) VALUES (42, 'liabilities', '{}');\
+            INSERT INTO notice VALUES ('n', 'recurring_due', 'liability:42', 'title', NULL, NULL, '2024-01-01', '2024-01-01', NULL, 0);\
             INSERT INTO bar VALUES ('TEST', '2024-01-01', '1', '2', '1', '2');\
             INSERT INTO price_quote VALUES ('TEST', '2', 1704067200);\
-            INSERT INTO coverage VALUES ('TEST', 'USD', '2024-01-01', '2024-01-01', 1704067200, 1);\
+            INSERT INTO coverage VALUES ('TEST', 'USD', '2024-01-01', '2024-01-01', 1704067200);\
             INSERT INTO corporate_event VALUES ('TEST', '2024-01-01', 'dividend', '1', NULL);\
         ").unwrap();
         let json = source.export_full_json().unwrap();
@@ -248,14 +267,14 @@ mod tests {
         source
             .connection
             .execute(
-                "INSERT INTO tool_item (tool, payload) VALUES ('subscriptions', '{}')",
+                "INSERT INTO tool_item (tool, payload) VALUES ('liabilities', '{}')",
                 [],
             )
             .unwrap();
         let json = source.export_full_json().unwrap();
         let (_, staged) = Store::stage_full_json(&json).unwrap();
         assert!(staged.load_ledger().unwrap().is_empty());
-        assert_eq!(staged.tool_items("subscriptions").unwrap().len(), 1);
+        assert_eq!(staged.tool_items("liabilities").unwrap().len(), 1);
     }
 
     #[test]

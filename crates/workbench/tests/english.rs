@@ -89,7 +89,7 @@ fn visible_texts(cx: &mut TestAppContext, handle: gpui_kit::AnyWindowHandle) -> 
     .unwrap()
 }
 
-const PAGES: [Destination; 13] = [
+const PAGES: [Destination; 12] = [
     Destination::Overview,
     Destination::Assets,
     Destination::Quotes,
@@ -97,7 +97,6 @@ const PAGES: [Destination; 13] = [
     Destination::Records,
     Destination::Savings,
     Destination::Items,
-    Destination::Subscriptions,
     Destination::Liabilities,
     Destination::Gifts,
     Destination::CashFlow,

@@ -83,26 +83,10 @@ liabilities.due_days_invalid:
   en: "Days after the statement must be a whole number from 1 to 60"
   zh-CN: "账单日后的天数要填 1 到 60 的整数"
   zh-TW: "帳單日後的天數要填 1 到 60 的整數"
-liabilities.rent_placeholder:
-  en: "For example, apartment rent or social insurance"
-  zh-CN: "例如：浦东 2 室房租、社保"
-  zh-TW: "例如：浦東 2 室房租、社保"
 liabilities.pay_cycle:
   en: "Payment cycle"
   zh-CN: "付款周期"
   zh-TW: "付款週期"
-liabilities.pay_day_field:
-  en: "Payment day (day of period)"
-  zh-CN: "付款日（每期几号）"
-  zh-TW: "付款日（每期幾號）"
-liabilities.lease_start:
-  en: "Starts"
-  zh-CN: "开始日期"
-  zh-TW: "開始日期"
-liabilities.lease_end:
-  en: "Ends"
-  zh-CN: "结束日期"
-  zh-TW: "結束日期"
 liabilities.deposit:
   en: "Deposit"
   zh-CN: "押金"
@@ -111,10 +95,6 @@ liabilities.auto_debit:
   en: "Auto-debit"
   zh-CN: "自动扣款"
   zh-TW: "自動扣款"
-liabilities.pay_day:
-  en: "Payment day"
-  zh-CN: "付款日"
-  zh-TW: "付款日"
 liabilities.loan_placeholder:
   en: "For example, the home mortgage"
   zh-CN: "例如：浦东房贷"
@@ -159,14 +139,6 @@ liabilities.add_card:
   en: "Add credit card"
   zh-CN: "添加信用卡"
   zh-TW: "新增信用卡"
-liabilities.edit_rent:
-  en: "Edit recurring payment"
-  zh-CN: "编辑定期缴费"
-  zh-TW: "編輯定期繳費"
-liabilities.add_rent:
-  en: "Add recurring payment"
-  zh-CN: "添加定期缴费"
-  zh-TW: "新增定期繳費"
 liabilities.edit_loan:
   en: "Edit loan"
   zh-CN: "编辑贷款"
@@ -228,9 +200,9 @@ liabilities.empty.title:
   zh-CN: "还没有负债"
   zh-TW: "還沒有負債"
 liabilities.empty.description:
-  en: "Note credit cards, loans and recurring payments such as rent or social insurance, and get reminded before they are due"
-  zh-CN: "记下信用卡、贷款，以及房租、社保等定期缴费，到期前提醒你"
-  zh-TW: "記下信用卡、貸款，以及房租、社保等定期繳費，到期前提醒你"
+  en: "Note credit cards, loans and recurring payments such as subscriptions, rent or insurance, and get reminded before they are due"
+  zh-CN: "记下信用卡、贷款，以及订阅、房租、保险等定期支出，到期前提醒你"
+  zh-TW: "記下信用卡、貸款，以及訂閱、房租、保險等定期支出，到期前提醒你"
 liabilities.total:
   en: "Total liabilities"
   zh-CN: "负债总额"
@@ -303,22 +275,6 @@ liabilities.no_bills:
   en: "No bills yet"
   zh-CN: "还没有账单"
   zh-TW: "還沒有帳單"
-liabilities.rent_monthly:
-  en: "%{amount} a month"
-  zh-CN: "月均 %{amount}"
-  zh-TW: "月均 %{amount}"
-liabilities.rent_deposit:
-  en: "· Deposit %{amount}"
-  zh-CN: "· 押金 %{amount}"
-  zh-TW: "· 押金 %{amount}"
-liabilities.lease_open:
-  en: "No end date"
-  zh-CN: "无结束日期"
-  zh-TW: "無結束日期"
-liabilities.lease_until:
-  en: "Ends %{date}"
-  zh-CN: "%{date} 结束"
-  zh-TW: "%{date} 結束"
 liabilities.payments:
   en: "Payments"
   zh-CN: "付款记录"
@@ -327,10 +283,6 @@ liabilities.no_payments:
   en: "No payments yet"
   zh-CN: "还没有付款记录"
   zh-TW: "還沒有付款記錄"
-liabilities.rent_subtitle:
-  en: "%{cycle} · day %{day}"
-  zh-CN: "%{cycle} · 每期 %{day} 日"
-  zh-TW: "%{cycle} · 每期 %{day} 日"
 liabilities.overdue_on:
   en: "%{date} overdue"
   zh-CN: "%{date} 逾期"
@@ -355,3 +307,107 @@ liabilities.monthly_payment:
   en: "%{amount} a month"
   zh-CN: "月供 %{amount}"
   zh-TW: "月供 %{amount}"
+liabilities.recurring:
+  en: "Recurring payments"
+  zh-CN: "定期支出"
+  zh-TW: "定期支出"
+liabilities.add_recurring:
+  en: "Add recurring payment"
+  zh-CN: "添加定期支出"
+  zh-TW: "新增定期支出"
+liabilities.edit_recurring:
+  en: "Edit recurring payment"
+  zh-CN: "编辑定期支出"
+  zh-TW: "編輯定期支出"
+liabilities.category:
+  en: "Category"
+  zh-CN: "类别"
+  zh-TW: "類別"
+liabilities.recurring_placeholder:
+  en: "e.g. iCloud+, rent, car insurance"
+  zh-CN: "如 iCloud+、房租、车险"
+  zh-TW: "如 iCloud+、房租、車險"
+liabilities.platform_other:
+  en: "Other"
+  zh-CN: "其他"
+  zh-TW: "其他"
+liabilities.platform_name:
+  en: "Platform name"
+  zh-CN: "平台名称"
+  zh-TW: "平臺名稱"
+liabilities.first_pay_date:
+  en: "First payment"
+  zh-CN: "首次付款日"
+  zh-TW: "首次付款日"
+liabilities.end_date:
+  en: "End date"
+  zh-CN: "结束日期"
+  zh-TW: "結束日期"
+liabilities.end_hint:
+  en: "Leave empty if it keeps renewing"
+  zh-CN: "一直续下去就留空"
+  zh-TW: "一直續下去就留空"
+liabilities.pay_card:
+  en: "Charged to card"
+  zh-CN: "扣款信用卡"
+  zh-TW: "扣款信用卡"
+liabilities.card_none:
+  en: "None"
+  zh-CN: "不绑定"
+  zh-TW: "不綁定"
+liabilities.card_missing:
+  en: "The selected credit card no longer exists"
+  zh-CN: "选择的信用卡已不存在"
+  zh-TW: "選擇的信用卡已不存在"
+liabilities.stop:
+  en: "Stop renewing"
+  zh-CN: "不再续"
+  zh-TW: "不再續"
+liabilities.resume:
+  en: "Keep renewing"
+  zh-CN: "恢复续费"
+  zh-TW: "恢復續費"
+liabilities.until:
+  en: "Until %{date}"
+  zh-CN: "到 %{date} 为止"
+  zh-TW: "到 %{date} 為止"
+liabilities.ended:
+  en: "Ended"
+  zh-CN: "已结束"
+  zh-TW: "已結束"
+liabilities.open_ended:
+  en: "No end date"
+  zh-CN: "没有结束日期"
+  zh-TW: "沒有結束日期"
+liabilities.show_ended:
+  en: "Show %{count} ended"
+  zh-CN: "显示已结束的 %{count} 项"
+  zh-TW: "顯示已結束的 %{count} 項"
+liabilities.hide_ended:
+  en: "Hide ended"
+  zh-CN: "隐藏已结束"
+  zh-TW: "隱藏已結束"
+liabilities.recurring_total:
+  en: "%{month} a month · %{year} a year"
+  zh-CN: "每月 %{month} · 每年 %{year}"
+  zh-TW: "每月 %{month} · 每年 %{year}"
+liabilities.per_period:
+  en: "Per payment"
+  zh-CN: "每期"
+  zh-TW: "每期"
+liabilities.monthly_average:
+  en: "Monthly average"
+  zh-CN: "月均"
+  zh-TW: "月均"
+liabilities.yearly_total:
+  en: "Per year"
+  zh-CN: "每年"
+  zh-TW: "每年"
+liabilities.paid_so_far:
+  en: "Paid so far"
+  zh-CN: "已付"
+  zh-TW: "已付"
+liabilities.paid_value:
+  en: "%{count} payments · %{amount}"
+  zh-CN: "%{count} 期 · %{amount}"
+  zh-TW: "%{count} 期 · %{amount}"

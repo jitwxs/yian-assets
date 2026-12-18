@@ -9,7 +9,6 @@ use crate::{Collection, Liability, TermDue};
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum CashSource {
     Liability(i64),
-    Subscription(i64),
     /// A term deposit, by its key on the assets page.
     Term(String),
 }
@@ -19,7 +18,6 @@ pub enum CashKind {
     CardBill,
     Recurring,
     Loan,
-    Subscription,
     Term,
 }
 
@@ -122,6 +120,39 @@ pub fn cash_movements(
                 }
             }
             Liability::Recurring(recurring) => {
+                // 从信用卡扣的：钱在信用卡还款日才流出，已记下的账单里已经含了它。
+                if let Some(card) = recurring.card.and_then(|id| data.card(id)) {
+                    for date in (0..5_000)
+                        .map(|index| recurring.pay_date(index))
+                        .take_while(|date| recurring.end.is_none_or(|end| *date <= end))
+                        .skip_while(|date| *date < today)
+                    {
+                        let statement = if card.latest_statement(date) == date {
+                            date
+                        } else {
+                            card.next_statement(date)
+                        };
+                        let due = card.due_of(statement);
+                        if due > end {
+                            break;
+                        }
+                        if card.bill_for(statement).is_some_and(|bill| {
+                            bill.amount.is_some() || card.is_settled(bill, today)
+                        }) {
+                            continue;
+                        }
+                        add(
+                            due,
+                            false,
+                            name,
+                            currency,
+                            Some(-recurring.amount),
+                            source(),
+                            CashKind::Recurring,
+                        );
+                    }
+                    continue;
+                }
                 for due in liability
                     .dues(today)
                     .into_iter()
@@ -173,54 +204,6 @@ pub fn cash_movements(
             }
         }
     }
-    for stored in &data.subscriptions {
-        let subscription = &stored.value;
-        if subscription.next_charge(today).is_none() {
-            continue;
-        }
-        let card = data
-            .liabilities
-            .iter()
-            .find_map(|stored| match &stored.value {
-                Liability::CreditCard(card) if Some(stored.id) == subscription.payment => {
-                    Some(card)
-                }
-                _ => None,
-            });
-        for charge in (0..5_000)
-            .map(|index| subscription.charge_date(index))
-            .skip_while(|date| *date < today)
-            .take_while(|date| *date <= end)
-        {
-            let date = if let Some(card) = card {
-                let latest = card.latest_statement(charge);
-                let statement = if latest == charge {
-                    latest
-                } else {
-                    card.next_statement(charge)
-                };
-                // The recorded statement already represents its full cash outflow.
-                if card
-                    .bill_for(statement)
-                    .is_some_and(|bill| bill.amount.is_some() || card.is_settled(bill, today))
-                {
-                    continue;
-                }
-                card.due_of(statement)
-            } else {
-                charge
-            };
-            add(
-                date,
-                false,
-                &subscription.name,
-                subscription.currency,
-                Some(-subscription.amount),
-                CashSource::Subscription(stored.id),
-                CashKind::Subscription,
-            );
-        }
-    }
     for term in terms {
         add(
             term.maturity,
@@ -240,7 +223,7 @@ pub fn cash_movements(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{Bill, CreditCard, Cycle, DueRule, Platform, Stored, Subscription};
+    use crate::{Bill, Category, CreditCard, DueRule, PaymentCycle, Platform, Recurring, Stored};
 
     fn date(year: i32, month: u32, day: u32) -> NaiveDate {
         NaiveDate::from_ymd_opt(year, month, day).unwrap()
@@ -268,20 +251,23 @@ mod tests {
                 note: None,
             }),
         });
-        data.subscriptions.push(Stored {
+        data.liabilities.push(Stored {
             id: 2,
-            value: Subscription {
+            value: Liability::Recurring(Recurring {
                 name: "Subscription".into(),
-                platform: Platform::AppStore,
-                amount: Decimal::from(10),
+                category: Category::Subscription,
+                platform: Some(Platform::AppStore),
                 currency: Fiat::Cny,
-                cycle: Cycle::Monthly,
-                first_charge: date(2026, 1, 5),
-                auto_renew: true,
-                ended: None,
-                payment: Some(1),
+                amount: Decimal::from(10),
+                cycle: PaymentCycle::Monthly,
+                first: date(2026, 1, 5),
+                end: None,
+                auto_pay: true,
+                card: Some(1),
+                deposit: None,
+                payments: Vec::new(),
                 note: None,
-            },
+            }),
         });
         let flows = cash_movements(&data, &[], date(2026, 1, 1), 90);
         let known: Vec<_> = flows

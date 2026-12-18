@@ -28,7 +28,7 @@ impl FiatBalance {
     }
 }
 
-/// 加密货币数量和可选的每枚成本价。旧记录可保留原有的总成本。
+/// 加密货币数量和可选的每枚成本价。
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CryptoBalance {
@@ -41,12 +41,6 @@ pub struct CryptoBalance {
         with = "rust_decimal::serde::str_option"
     )]
     unit_cost: Option<Decimal>,
-    #[serde(
-        default,
-        skip_serializing_if = "Option::is_none",
-        with = "rust_decimal::serde::str_option"
-    )]
-    total_cost: Option<Decimal>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     cost_currency: Option<Fiat>,
 }
@@ -57,21 +51,12 @@ impl CryptoBalance {
             asset,
             amount,
             unit_cost: None,
-            total_cost: None,
             cost_currency: None,
         }
     }
 
-    pub fn with_total_cost(mut self, cost: Decimal, currency: Fiat) -> Self {
-        self.unit_cost = None;
-        self.total_cost = Some(cost);
-        self.cost_currency = Some(currency);
-        self
-    }
-
     pub fn with_unit_cost(mut self, cost: Decimal, currency: Fiat) -> Self {
         self.unit_cost = Some(cost);
-        self.total_cost = None;
         self.cost_currency = Some(currency);
         self
     }
@@ -84,23 +69,14 @@ impl CryptoBalance {
         self.amount
     }
 
+    /// 总成本：每枚成本价 × 数量。
     pub fn total_cost(&self) -> Option<Decimal> {
-        self.total_cost
-            .or_else(|| self.unit_cost?.checked_mul(self.amount))
+        self.unit_cost?.checked_mul(self.amount)
     }
 
-    /// 记录中保存的每枚成本价。
+    /// 每枚成本价。
     pub fn unit_cost(&self) -> Option<Decimal> {
         self.unit_cost
-    }
-
-    pub fn cost_per_coin(&self) -> Option<Decimal> {
-        self.unit_cost
-            .or_else(|| self.total_cost?.checked_div(self.amount))
-    }
-
-    pub(crate) fn stored_total_cost(&self) -> Option<Decimal> {
-        self.total_cost
     }
 
     pub fn cost_currency(&self) -> Option<Fiat> {
@@ -305,7 +281,7 @@ pub struct TermDeposit {
     maturity_date: NaiveDate,
     /// 开始日（起息日）。
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    purchase_date: Option<NaiveDate>,
+    start_date: Option<NaiveDate>,
     /// 年化，百分数，例如 `2.1` 表示 2.1%。
     #[serde(
         default,
@@ -315,7 +291,7 @@ pub struct TermDeposit {
     apr: Option<Decimal>,
 }
 
-/// 读入时的写法。除了当前字段，还接受只写了到期总收益的旧数据和 AI 回复：
+/// 读入时的写法。除了当前字段，还接受只写了到期总收益的 AI 回复：
 /// 有开始日时换算成年化，没有就丢掉（算不出来）。
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -326,7 +302,7 @@ struct TermDepositWire {
     currency: Fiat,
     maturity_date: NaiveDate,
     #[serde(default)]
-    purchase_date: Option<NaiveDate>,
+    start_date: Option<NaiveDate>,
     #[serde(default, with = "rust_decimal::serde::str_option")]
     apr: Option<Decimal>,
     #[serde(default, with = "rust_decimal::serde::str_option")]
@@ -337,9 +313,9 @@ impl From<TermDepositWire> for TermDeposit {
     fn from(wire: TermDepositWire) -> Self {
         let mut deposit =
             TermDeposit::new(wire.name, wire.amount, wire.currency, wire.maturity_date);
-        deposit.purchase_date = wire.purchase_date;
+        deposit.start_date = wire.start_date;
         deposit.apr = wire.apr.or_else(|| {
-            let start = wire.purchase_date?;
+            let start = wire.start_date?;
             apr_for_return(
                 wire.amount,
                 start,
@@ -381,13 +357,13 @@ impl TermDeposit {
             amount,
             currency,
             maturity_date,
-            purchase_date: None,
+            start_date: None,
             apr: None,
         }
     }
 
-    pub fn with_purchase_date(mut self, date: NaiveDate) -> Self {
-        self.purchase_date = Some(date);
+    pub fn with_start_date(mut self, date: NaiveDate) -> Self {
+        self.start_date = Some(date);
         self
     }
 
@@ -412,8 +388,8 @@ impl TermDeposit {
         self.maturity_date
     }
 
-    pub fn purchase_date(&self) -> Option<NaiveDate> {
-        self.purchase_date
+    pub fn start_date(&self) -> Option<NaiveDate> {
+        self.start_date
     }
 
     pub fn apr(&self) -> Option<Decimal> {
@@ -430,7 +406,7 @@ impl TermDeposit {
     pub fn interest_until(&self, date: NaiveDate) -> Option<Decimal> {
         let apr = self.apr?;
         let end = date.min(self.maturity_date);
-        let days = (end - self.purchase_date?).num_days().max(0);
+        let days = (end - self.start_date?).num_days().max(0);
         self.amount
             .checked_mul(apr)?
             .checked_mul(Decimal::from(days))?

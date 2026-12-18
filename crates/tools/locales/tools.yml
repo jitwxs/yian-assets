@@ -1,32 +1,4 @@
 _version: 2
-data.not_object:
-  en: "tools must be an object"
-  zh-CN: "tools 必须是对象"
-  zh-TW: "tools 必須是物件"
-data.not_array:
-  en: "tools.%{key} must be an array"
-  zh-CN: "tools.%{key} 必须是数组"
-  zh-TW: "tools.%{key} 必須是陣列"
-data.plan_error:
-  en: "Savings plan “%{name}”: %{error}"
-  zh-CN: "攒钱「%{name}」：%{error}"
-  zh-TW: "攢錢「%{name}」：%{error}"
-data.item_error:
-  en: "Item “%{name}”: %{error}"
-  zh-CN: "物品「%{name}」：%{error}"
-  zh-TW: "物品「%{name}」：%{error}"
-data.subscription_error:
-  en: "Subscription “%{name}”: %{error}"
-  zh-CN: "订阅「%{name}」：%{error}"
-  zh-TW: "訂閱「%{name}」：%{error}"
-data.subscription_card:
-  en: "The credit card used by subscription “%{name}” does not exist"
-  zh-CN: "订阅「%{name}」引用的信用卡不存在"
-  zh-TW: "訂閱「%{name}」引用的信用卡不存在"
-data.liability_error:
-  en: "Liability “%{name}”: %{error}"
-  zh-CN: "负债「%{name}」：%{error}"
-  zh-TW: "負債「%{name}」：%{error}"
 field.too_large:
   en: "%{what} is out of range (at most one trillion in absolute value)"
   zh-CN: "%{what}超出可记录范围（绝对值最多一万亿）"
@@ -147,18 +119,6 @@ liability.amount_positive:
   en: "The amount per period must be greater than 0"
   zh-CN: "每期金额必须大于 0"
   zh-TW: "每期金額必須大於 0"
-rent.pay_day:
-  en: "The payment day must be between 1 and 31"
-  zh-CN: "付款日要在 1 到 31 之间"
-  zh-TW: "付款日要在 1 到 31 之間"
-rent.end_before_start:
-  en: "The end date cannot be before the start date"
-  zh-CN: "结束日期不能早于开始日期"
-  zh-TW: "結束日期不能早於開始日期"
-rent.deposit_negative:
-  en: "The deposit cannot be negative"
-  zh-CN: "押金不能为负数"
-  zh-TW: "押金不能為負數"
 loan.mortgage:
   en: "Mortgage"
   zh-CN: "房贷"
@@ -199,26 +159,14 @@ notice.title.card:
   en: "%{name} payment"
   zh-CN: "%{name} 还款"
   zh-TW: "%{name} 還款"
-notice.title.rent:
-  en: "%{name} payment"
-  zh-CN: "%{name} 缴费"
-  zh-TW: "%{name} 繳費"
 notice.title.loan:
   en: "%{name} payment"
   zh-CN: "%{name} 月供"
   zh-TW: "%{name} 月供"
-notice.title.lease_end:
-  en: "%{name} payments end"
-  zh-CN: "%{name} 缴费结束"
-  zh-TW: "%{name} 繳費結束"
 notice.title.renewal:
   en: "%{name} renews"
   zh-CN: "%{name} 续费"
   zh-TW: "%{name} 續費"
-notice.title.sub_expiry:
-  en: "%{name} ends"
-  zh-CN: "%{name} 到期"
-  zh-TW: "%{name} 到期"
 notice.title.warranty:
   en: "%{name} warranty ends"
   zh-CN: "%{name} 保修到期"
@@ -255,46 +203,10 @@ platform.alipay:
   en: "Alipay"
   zh-CN: "支付宝"
   zh-TW: "支付寶"
-subscription.name_required:
-  en: "Enter the subscription name"
-  zh-CN: "请填写订阅名称"
-  zh-TW: "請填寫訂閱名稱"
-subscription.platform_required:
-  en: "Enter the platform name"
-  zh-CN: "请填写平台名称"
-  zh-TW: "請填寫平臺名稱"
-subscription.end_before_start:
-  en: "The end date cannot be before the first charge"
-  zh-CN: "到期日不能早于首次扣费日"
-  zh-TW: "到期日不能早於首次扣費日"
-subscription.end_required:
-  en: "Without auto-renewal, an end date is required"
-  zh-CN: "不自动续费时要有到期日"
-  zh-TW: "不自動續費時要有到期日"
-labelled:
-  en: "%{label}: %{text}"
-  zh-CN: "%{label}：%{text}"
-  zh-TW: "%{label}：%{text}"
-data.contact_error:
-  en: "Gift contact “%{name}”: %{error}"
-  zh-CN: "礼金人员「%{name}」：%{error}"
-  zh-TW: "禮金人員「%{name}」：%{error}"
-data.gift_contact:
-  en: "The contact of the gift on %{date} does not exist"
-  zh-CN: "%{date} 那笔礼金引用的人员不存在"
-  zh-TW: "%{date} 那筆禮金引用的人員不存在"
-data.gift_error:
-  en: "Gift with “%{name}” on %{date}: %{error}"
-  zh-CN: "%{date} 与「%{name}」的礼金：%{error}"
-  zh-TW: "%{date} 與「%{name}」的禮金：%{error}"
 contact.name_required:
   en: "Enter the person’s name"
   zh-CN: "请填写人员姓名"
   zh-TW: "請填寫人員姓名"
-contact.duplicate:
-  en: "A contact named “%{name}” already exists"
-  zh-CN: "已有名为「%{name}」的人员"
-  zh-TW: "已有名為「%{name}」的人員"
 field.gift_amount:
   en: "Amount"
   zh-CN: "金额"
@@ -351,3 +263,47 @@ gift.occasion_required:
   en: "Enter the occasion"
   zh-CN: "请填写事项类型"
   zh-TW: "請填寫事項類型"
+category.subscription:
+  en: "Subscription"
+  zh-CN: "订阅"
+  zh-TW: "訂閱"
+category.rent:
+  en: "Rent"
+  zh-CN: "房租"
+  zh-TW: "房租"
+category.insurance:
+  en: "Insurance"
+  zh-CN: "保险"
+  zh-TW: "保險"
+category.utilities:
+  en: "Utilities"
+  zh-CN: "水电物业"
+  zh-TW: "水電物業"
+category.other:
+  en: "Other"
+  zh-CN: "其他"
+  zh-TW: "其他"
+recurring.end_before_first:
+  en: "The end date cannot be before the first payment"
+  zh-CN: "结束日期不能早于首次付款日"
+  zh-TW: "結束日期不能早於首次付款日"
+recurring.deposit_negative:
+  en: "The deposit cannot be negative"
+  zh-CN: "押金不能为负数"
+  zh-TW: "押金不能為負數"
+recurring.platform_required:
+  en: "Enter the platform name"
+  zh-CN: "请填写平台名称"
+  zh-TW: "請填寫平臺名稱"
+notice.title.recurring:
+  en: "%{name} payment"
+  zh-CN: "%{name} 缴费"
+  zh-TW: "%{name} 繳費"
+notice.title.recurring_end:
+  en: "%{name} payments end"
+  zh-CN: "%{name} 缴费结束"
+  zh-TW: "%{name} 繳費結束"
+notice.title.subscription_end:
+  en: "%{name} ends"
+  zh-CN: "%{name} 到期"
+  zh-TW: "%{name} 到期"

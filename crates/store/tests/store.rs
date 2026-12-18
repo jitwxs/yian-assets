@@ -1,4 +1,4 @@
-use ledger::{Account, AccountKind, Fiat, Holding, Ledger, Position, Region, Snapshot, backup};
+use ledger::{Account, AccountKind, Fiat, Holding, Ledger, Position, Region, Snapshot};
 use store::{LATEST_VERSION, Store, StoreError};
 
 /// 演示账本按中文建：语言是进程级的，各测试统一用中文，免得并行时名字对不上。
@@ -71,14 +71,6 @@ fn decimal_scale_is_preserved() {
 }
 
 #[test]
-fn an_imported_backup_persists() {
-    let mut store = Store::open_in_memory().unwrap();
-    let ledger = ledger::import(&backup::to_json(&demo_ledger())).unwrap();
-    store.replace_ledger(&ledger).unwrap();
-    assert_eq!(store.load_ledger().unwrap(), ledger);
-}
-
-#[test]
 fn settings_and_meta_are_separate_key_value_stores() {
     let store = Store::open_in_memory().unwrap();
     assert_eq!(store.setting("appearance").unwrap(), None);
@@ -107,45 +99,31 @@ fn data_persists_across_reopening() {
 }
 
 #[test]
-fn a_term_deposit_with_only_a_total_return_gets_an_annual_rate_on_upgrade() {
+fn a_database_from_an_older_app_is_kept_aside_and_replaced_by_an_empty_one() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("yian.db");
-    Store::open(&path)
-        .unwrap()
-        .replace_ledger(&demo_ledger())
-        .unwrap();
-    // 退回到第 7 版的样子：定期只存了到期总收益，没有年化；也还没有公司事件。
-    // 到期总收益 = 50000 × 3.25% × 天数 / 365。
-    let deposit = demo_ledger()
-        .latest()
-        .unwrap()
-        .positions()
-        .iter()
-        .find_map(|position| match position.holding() {
-            Holding::TermDeposit(deposit) => Some(deposit.clone()),
-            _ => None,
-        })
-        .unwrap();
-    let days = (deposit.maturity_date() - deposit.purchase_date().unwrap()).num_days();
-    let total =
-        (rust_decimal::Decimal::from(1625 * days) / rust_decimal::Decimal::from(365)).round_dp(2);
+    {
+        let mut store = Store::open(&path).unwrap();
+        store.replace_ledger(&demo_ledger()).unwrap();
+    }
     let connection = rusqlite::Connection::open(&path).unwrap();
-    connection
-        .execute_batch(&format!(
-            "DROP TABLE corporate_event;
-             ALTER TABLE coverage DROP COLUMN events;
-             ALTER TABLE holding ADD COLUMN expected_return TEXT;
-             UPDATE holding SET apr = NULL, expected_return = '{total}'
-              WHERE label = '三年期大额存单';
-             PRAGMA user_version = 7;"
-        ))
-        .unwrap();
+    connection.pragma_update(None, "user_version", 9).unwrap();
     drop(connection);
 
-    assert_eq!(
-        Store::open(&path).unwrap().load_ledger().unwrap(),
-        demo_ledger()
-    );
+    let store = Store::open(&path).unwrap();
+    assert!(store.load_ledger().unwrap().snapshots().is_empty());
+    let kept: Vec<_> = std::fs::read_dir(directory.path())
+        .unwrap()
+        .filter_map(|entry| entry.ok()?.file_name().into_string().ok())
+        .filter(|name| name.starts_with("yian-v9-") && name.ends_with(".db"))
+        .collect();
+    assert_eq!(kept.len(), 1, "{kept:?}");
+    // 留存的副本原样保留旧数据。
+    let old = rusqlite::Connection::open(directory.path().join(&kept[0])).unwrap();
+    let snapshots: i64 = old
+        .query_row("SELECT COUNT(*) FROM snapshot", [], |row| row.get(0))
+        .unwrap();
+    assert_eq!(snapshots as usize, demo_ledger().snapshots().len());
 }
 
 #[test]
@@ -266,7 +244,7 @@ mod prices {
     }
 
     #[test]
-    fn dividends_and_splits_round_trip_and_mark_the_range_complete() {
+    fn dividends_and_splits_round_trip() {
         let mut store = Store::open_in_memory().unwrap();
         let mut original = series(vec![bar("2026-11-27", "230.10")], None);
         original.events = vec![
@@ -292,68 +270,8 @@ mod prices {
             store.load_price_book().unwrap().series("AAPL").unwrap(),
             &original
         );
-        assert!(store.price_coverage().unwrap()["AAPL"].events);
         store.clear_prices().unwrap();
         assert!(store.load_price_book().unwrap().is_empty());
-    }
-
-    #[test]
-    fn a_cache_from_before_corporate_events_keeps_its_bars_but_needs_a_full_refetch() {
-        let directory = tempfile::tempdir().unwrap();
-        let path = directory.path().join("yian.db");
-        let mut store = Store::open(&path).unwrap();
-        store
-            .put_series(
-                &series(vec![bar("2026-11-27", "1")], None),
-                day("2026-01-01"),
-                day("2026-11-30"),
-                at("2026-12-01T00:00:00Z"),
-            )
-            .unwrap();
-        drop(store);
-        // 退回第 8 版：没有事件表，coverage 也没有 events 列。
-        let connection = rusqlite::Connection::open(&path).unwrap();
-        connection
-            .execute_batch(
-                "DROP TABLE corporate_event;
-                 ALTER TABLE coverage DROP COLUMN events;
-                 PRAGMA user_version = 8;",
-            )
-            .unwrap();
-        drop(connection);
-
-        let mut store = Store::open(&path).unwrap();
-        assert_eq!(
-            store
-                .load_price_book()
-                .unwrap()
-                .series("AAPL")
-                .unwrap()
-                .bars
-                .len(),
-            1
-        );
-        assert!(!store.price_coverage().unwrap()["AAPL"].events);
-        // 只补了一小段，旧范围仍然没带事件。
-        store
-            .put_series(
-                &series(vec![bar("2026-12-01", "2")], None),
-                day("2026-12-01"),
-                day("2026-12-04"),
-                at("2026-12-05T00:00:00Z"),
-            )
-            .unwrap();
-        assert!(!store.price_coverage().unwrap()["AAPL"].events);
-        // 整段重取以后就齐了。
-        store
-            .put_series(
-                &series(vec![bar("2026-11-27", "1")], None),
-                day("2026-01-01"),
-                day("2026-12-04"),
-                at("2026-12-05T01:00:00Z"),
-            )
-            .unwrap();
-        assert!(store.price_coverage().unwrap()["AAPL"].events);
     }
 
     #[test]
@@ -473,83 +391,19 @@ mod tool_data {
     }
 }
 
-mod tool_schema_and_notices {
+mod tools_and_notices {
     use store::{NoticeRow, Store};
 
     #[test]
-    fn data_from_an_older_tools_format_is_archived_once() {
-        let directory = tempfile::tempdir().unwrap();
-        let path = directory.path().join("yian.db");
-        {
-            let store = Store::open(&path).unwrap();
-            store.save_tool_item("items", None, "{}").unwrap();
-            // 假装这是旧格式留下的数据。
-            store.set_meta("tools_schema", "2").unwrap();
-        }
-        let store = Store::open(&path).unwrap();
-        assert!(store.tool_items("items").unwrap().is_empty());
-        assert_eq!(store.archived_tool_item_count().unwrap(), 1);
-        assert_eq!(store.meta("tools_schema").unwrap().as_deref(), Some("3"));
-        // 已经是当前格式时不再动。
-        store.save_tool_item("items", None, "{}").unwrap();
-        drop(store);
-        assert_eq!(
-            Store::open(&path)
-                .unwrap()
-                .tool_items("items")
-                .unwrap()
-                .len(),
-            1
-        );
-    }
-
-    #[test]
-    fn tools_data_from_a_newer_app_is_left_untouched() {
-        let directory = tempfile::tempdir().unwrap();
-        let path = directory.path().join("yian.db");
-        {
-            let store = Store::open(&path).unwrap();
-            store.save_tool_item("items", None, "{}").unwrap();
-            store.set_meta("tools_schema", "99").unwrap();
-        }
-        assert!(matches!(
-            Store::open(&path),
-            Err(store::StoreError::ToolsTooNew {
-                found: 99,
-                supported: 3
-            })
-        ));
-        // 报错之后数据还在：换回新版本应用就能继续用。
-        let connection = rusqlite::Connection::open(&path).unwrap();
-        let count: i64 = connection
-            .query_row("SELECT COUNT(*) FROM tool_item", [], |row| row.get(0))
-            .unwrap();
-        assert_eq!(count, 1);
-    }
-
-    #[test]
-    fn replacing_tools_lets_later_items_refer_to_earlier_ids() {
+    fn clearing_removes_the_ledger_and_tools_but_keeps_settings() {
         let mut store = Store::open_in_memory().unwrap();
+        store.replace_ledger(&super::demo_ledger()).unwrap();
         store.save_tool_item("items", None, "{}").unwrap();
-        let cards = [
-            ("liabilities".to_owned(), "{\"card\":1}".to_owned()),
-            ("liabilities".to_owned(), "{\"card\":2}".to_owned()),
-        ];
-        store
-            .replace_tool_items(&cards, |ids| {
-                vec![(
-                    "subscriptions".to_owned(),
-                    format!("{{\"payment\":{}}}", ids[1]),
-                )]
-            })
-            .unwrap();
-        assert!(store.tool_items("items").unwrap().is_empty());
-        let liabilities = store.tool_items("liabilities").unwrap();
-        assert_eq!(liabilities.len(), 2);
-        assert_eq!(
-            store.tool_items("subscriptions").unwrap()[0].1,
-            format!("{{\"payment\":{}}}", liabilities[1].0)
-        );
+        store.set_setting("currency", "USD").unwrap();
+        store.clear_ledger_and_tools().unwrap();
+        assert!(store.load_ledger().unwrap().snapshots().is_empty());
+        assert!(!store.has_tool_items().unwrap());
+        assert_eq!(store.setting("currency").unwrap().as_deref(), Some("USD"));
     }
 
     fn notice(key: &str) -> NoticeRow {
@@ -593,30 +447,57 @@ mod tool_schema_and_notices {
     }
 }
 
+mod full_backup {
+    use store::Store;
+
+    #[test]
+    fn backups_of_another_version_are_refused() {
+        let store = Store::open_in_memory().unwrap();
+        let json = store.export_full_json().unwrap();
+        let old_format = json.replacen("\"version\": 2", "\"version\": 1", 1);
+        assert!(Store::stage_full_json(&old_format).is_err());
+        let old_schema = json.replacen(
+            &format!("\"schema_version\": {}", store::LATEST_VERSION),
+            "\"schema_version\": 9",
+            1,
+        );
+        assert!(Store::stage_full_json(&old_schema).is_err());
+    }
+}
+
+/// 本机真实数据（`tests/fixtures/local/`，不入库）：其中的整库备份要能读回。没有就跳过。
 mod local_fixture {
     use store::Store;
 
     #[test]
-    fn the_real_ledger_survives_a_trip_through_the_database() {
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../tests/fixtures/local/yian-backup.json");
-        let Ok(text) = std::fs::read_to_string(path) else {
-            return; // 本机没有真实账本就跳过
+    fn local_full_backups_stage_and_round_trip() {
+        let directory =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/local");
+        let Ok(entries) = std::fs::read_dir(directory) else {
+            return;
         };
-        let ledger = ledger::import(&text).unwrap();
-        let mut store = Store::open_in_memory().unwrap();
-        store.replace_ledger(&ledger).unwrap();
-        assert_eq!(store.load_ledger().unwrap(), ledger);
+        for path in entries.filter_map(|entry| Some(entry.ok()?.path())) {
+            let Ok(text) = std::fs::read_to_string(&path) else {
+                continue;
+            };
+            if !text.contains("\"yian-full-backup\"") {
+                continue;
+            }
+            let (backup, staged) = Store::stage_full_json(&text)
+                .unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+            let ledger = staged.load_ledger().unwrap();
+            let mut store = Store::open_in_memory().unwrap();
+            store.apply_full(&backup).unwrap();
+            assert_eq!(store.load_ledger().unwrap(), ledger, "{}", path.display());
+        }
     }
 }
 
 #[test]
-fn crypto_cost_round_trips_through_backup_and_storage() {
+fn crypto_cost_round_trips_through_storage() {
     let mut store = Store::open_in_memory().unwrap();
     let cost = ledger::CryptoBalance::new(ledger::Crypto::Btc, "0.25".parse().unwrap())
         .with_unit_cost("1234.50".parse().unwrap(), Fiat::Hkd);
-    let legacy_cost = ledger::CryptoBalance::new(ledger::Crypto::Eth, "3".parse().unwrap())
-        .with_total_cost("100".parse().unwrap(), Fiat::Usd);
     let original = Ledger::new(
         vec![Account::new(
             "交易所",
@@ -627,7 +508,6 @@ fn crypto_cost_round_trips_through_backup_and_storage() {
             day("2026-01-31"),
             vec![
                 Position::new("交易所", Holding::Crypto(cost)),
-                Position::new("交易所", Holding::Crypto(legacy_cost)),
                 Position::new(
                     "交易所",
                     Holding::crypto(ledger::Crypto::Usdt, "1".parse().unwrap()),
@@ -636,8 +516,6 @@ fn crypto_cost_round_trips_through_backup_and_storage() {
         )],
     )
     .unwrap();
-    let imported = backup::from_json(&backup::to_json(&original)).unwrap();
-    assert_eq!(imported, original);
-    store.replace_ledger(&imported).unwrap();
+    store.replace_ledger(&original).unwrap();
     assert_eq!(store.load_ledger().unwrap(), original);
 }

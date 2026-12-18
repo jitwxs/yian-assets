@@ -10,8 +10,6 @@ pub struct Cached {
     pub from: NaiveDate,
     pub to: NaiveDate,
     pub fetched_at: DateTime<Utc>,
-    /// 这段是带着分红和拆股一起取的。旧缓存没有，需要整段重取一次。
-    pub events: bool,
 }
 
 /// 实时报价和含今天的日线多久之后需要重新取。
@@ -29,13 +27,7 @@ pub fn plan(
 ) -> Vec<Need> {
     needs
         .into_iter()
-        .filter_map(|mut need| match cache.get(&need.symbol) {
-            // 缺分红拆股的旧缓存：连同已有的范围一起重取，下次就齐了。
-            Some(cached) if !cached.events => {
-                need.from = need.from.min(cached.from);
-                need.to = need.to.max(cached.to);
-                Some(need)
-            }
+        .filter_map(|need| match cache.get(&need.symbol) {
             None => Some(need),
             Some(cached) => {
                 let missing_range = need.from < cached.from || need.to > cached.to;
@@ -73,7 +65,6 @@ mod tests {
             from: day(from),
             to: day(to),
             fetched_at: at(fetched_at),
-            events: true,
         }
     }
 
@@ -149,20 +140,5 @@ mod tests {
             1,
             "force refreshes live ranges"
         );
-    }
-
-    #[test]
-    fn a_cache_without_corporate_events_is_fetched_again_in_full() {
-        let mut old = cached("2021-01-01", "2026-12-04", "2026-12-05T11:55:00Z");
-        old.events = false;
-        let cache = HashMap::from([("A".to_owned(), old)]);
-        let jobs = plan(
-            vec![need("A", "2026-06-01", "2026-12-04")],
-            &cache,
-            at(NOW),
-            day("2026-12-05"),
-            false,
-        );
-        assert_eq!(jobs, vec![need("A", "2021-01-01", "2026-12-04")]);
     }
 }

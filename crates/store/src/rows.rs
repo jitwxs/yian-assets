@@ -13,17 +13,21 @@ use crate::StoreError;
 #[derive(Debug, Default)]
 pub(crate) struct HoldingRow {
     pub kind: &'static str,
+    /// 币种、加密货币、股票代码或基金代码。
     pub unit: Option<String>,
-    pub quantity: String,
-    pub cost: Option<String>,
-    pub cost_currency: Option<String>,
+    /// 实物金、基金、定期的名称。
     pub label: Option<String>,
+    pub quantity: String,
+    /// 总成本：股票、基金、实物金。
+    pub cost: Option<String>,
+    /// 每枚成本价：加密货币。
+    pub unit_cost: Option<String>,
+    pub cost_currency: Option<String>,
+    pub start_date: Option<String>,
     pub maturity_date: Option<String>,
-    pub purchase_date: Option<String>,
     pub apr: Option<String>,
     pub nav: Option<String>,
     pub nav_date: Option<String>,
-    pub crypto_unit_cost: Option<String>,
 }
 
 pub(crate) fn to_row(holding: &Holding) -> HoldingRow {
@@ -38,11 +42,7 @@ pub(crate) fn to_row(holding: &Holding) -> HoldingRow {
             kind: "crypto",
             unit: Some(balance.asset().code().to_owned()),
             quantity: balance.amount().to_string(),
-            cost: balance
-                .total_cost()
-                .filter(|_| balance.unit_cost().is_none())
-                .map(|cost| cost.to_string()),
-            crypto_unit_cost: balance.unit_cost().map(|cost| cost.to_string()),
+            unit_cost: balance.unit_cost().map(|cost| cost.to_string()),
             cost_currency: balance
                 .cost_currency()
                 .map(|currency| currency.code().to_owned()),
@@ -84,7 +84,7 @@ pub(crate) fn to_row(holding: &Holding) -> HoldingRow {
             label: Some(deposit.name().to_owned()),
             quantity: deposit.amount().to_string(),
             maturity_date: Some(deposit.maturity_date().to_string()),
-            purchase_date: deposit.purchase_date().map(|date| date.to_string()),
+            start_date: deposit.start_date().map(|date| date.to_string()),
             apr: deposit.apr().map(|apr| apr.to_string()),
             ..Default::default()
         },
@@ -126,29 +126,18 @@ pub(crate) fn from_row(row: &HoldingRow) -> Result<Holding, StoreError> {
             let asset =
                 Crypto::from_code(code).ok_or_else(|| corrupt(&t!("store.field.crypto"), code))?;
             let mut balance = CryptoBalance::new(asset, quantity);
-            let total_cost =
-                optional_decimal(&t!("store.field.crypto_total_cost"), row.cost.as_deref())?;
             let unit_cost = optional_decimal(
                 &t!("store.field.crypto_unit_cost"),
-                row.crypto_unit_cost.as_deref(),
+                row.unit_cost.as_deref(),
             )?;
-            if total_cost.is_some() && unit_cost.is_some() {
-                return Err(StoreError::Corrupt(
-                    t!("store.crypto_two_costs").into_owned(),
-                ));
-            }
-            if let Some(cost) = unit_cost.or(total_cost) {
+            if let Some(cost) = unit_cost {
                 let code = required(
                     &t!("store.field.cost_currency"),
                     row.cost_currency.as_deref(),
                 )?;
                 let currency = Fiat::from_code(code)
                     .ok_or_else(|| corrupt(&t!("store.field.cost_currency"), code))?;
-                balance = if unit_cost.is_some() {
-                    balance.with_unit_cost(cost, currency)
-                } else {
-                    balance.with_total_cost(cost, currency)
-                };
+                balance = balance.with_unit_cost(cost, currency);
             }
             Ok(Holding::Crypto(balance))
         }
@@ -203,8 +192,8 @@ pub(crate) fn from_row(row: &HoldingRow) -> Result<Holding, StoreError> {
                 required(&t!("store.field.maturity"), row.maturity_date.as_deref())?,
             )?;
             let mut deposit = TermDeposit::new(name, quantity, currency, maturity);
-            if let Some(value) = row.purchase_date.as_deref() {
-                deposit = deposit.with_purchase_date(date(&t!("store.field.start"), value)?);
+            if let Some(value) = row.start_date.as_deref() {
+                deposit = deposit.with_start_date(date(&t!("store.field.start"), value)?);
             }
             if let Some(apr) = optional_decimal(&t!("store.field.apr"), row.apr.as_deref())? {
                 deposit = deposit.with_apr(apr);

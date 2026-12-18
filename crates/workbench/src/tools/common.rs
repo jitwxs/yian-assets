@@ -897,25 +897,15 @@ pub(crate) fn empty_note(
         .into_any_element()
 }
 
-/// `(读不懂的条目数, 归档保留的旧条目数)`。
-pub(crate) fn unreadable_notice(
-    (unreadable, archived): (usize, usize),
-    cx: &App,
-) -> Option<AnyElement> {
-    let mut parts = Vec::new();
-    if unreadable > 0 {
-        parts.push(t!("tools.unreadable", count = unreadable).into_owned());
-    }
-    if archived > 0 {
-        parts.push(t!("tools.archived", count = archived).into_owned());
-    }
-    (!parts.is_empty()).then(|| {
+/// 有读不懂的条目时的提示。
+pub(crate) fn unreadable_notice(unreadable: usize, cx: &App) -> Option<AnyElement> {
+    (unreadable > 0).then(|| {
         div()
             .id("tools-unreadable")
             .test_support()
             .text_sm()
             .text_color(cx.theme().danger)
-            .child(parts.join(" "))
+            .child(t!("tools.unreadable", count = unreadable))
             .into_any_element()
     })
 }

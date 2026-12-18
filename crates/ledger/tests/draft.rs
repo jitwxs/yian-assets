@@ -208,14 +208,14 @@ fn a_term_deposit_form_starts_today_for_a_year_and_needs_both_dates() {
 
     let original = Holding::TermDeposit(
         ledger::TermDeposit::new("存单", dec("100"), Fiat::Cny, day("2027-01-01"))
-            .with_purchase_date(day("2026-01-01")),
+            .with_start_date(day("2026-01-01")),
     );
     let mut form = HoldingForm::from_holding(&original);
     form.set_text(1, "200");
     match form.to_holding().unwrap() {
         Holding::TermDeposit(deposit) => {
             assert_eq!(deposit.amount(), dec("200"));
-            assert_eq!(deposit.purchase_date(), Some(day("2026-01-01")));
+            assert_eq!(deposit.start_date(), Some(day("2026-01-01")));
         }
         other => panic!("{other:?}"),
     }
@@ -247,16 +247,13 @@ fn a_term_deposit_return_is_computed_from_the_rate_and_the_dates() {
 }
 
 #[test]
-fn crypto_form_preserves_legacy_totals_and_recalculates_when_quantity_changes() {
+fn crypto_form_edits_the_unit_cost() {
     let original = Holding::Crypto(
         ledger::CryptoBalance::new(ledger::Crypto::Btc, dec("3"))
-            .with_total_cost(dec("100"), Fiat::Usd),
+            .with_unit_cost(dec("100"), Fiat::Usd),
     );
     let mut form = HoldingForm::from_holding(&original);
-    assert_eq!(
-        form.texts()[1].parse::<rust_decimal::Decimal>().unwrap(),
-        dec("100") / dec("3")
-    );
+    assert_eq!(form.texts()[1], "100");
     assert_eq!(form.to_holding().unwrap(), original);
 
     form.set_text(1, "60000");

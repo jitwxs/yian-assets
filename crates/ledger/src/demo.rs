@@ -163,15 +163,15 @@ pub fn ledger_at(today: NaiveDate) -> Ledger {
         Fiat::Cny,
         months_after(months_before(dates[0], 3), 36),
     )
-    .with_purchase_date(months_before(dates[0], 3))
+    .with_start_date(months_before(dates[0], 3))
     .with_apr(Decimal::new(325, 2));
     let term_maturity = today + Duration::days(14);
     let term = TermDeposit::new(term_name.as_str(), number(30_000), Fiat::Cny, term_maturity)
-        .with_purchase_date(months_before(term_maturity, 12))
+        .with_start_date(months_before(term_maturity, 12))
         .with_apr(Decimal::new(150, 2));
     let matured_on = today - Duration::days(30);
     let matured = TermDeposit::new(matured_name.as_str(), number(20_000), Fiat::Cny, matured_on)
-        .with_purchase_date(months_before(matured_on, 6))
+        .with_start_date(months_before(matured_on, 6))
         .with_apr(Decimal::new(180, 2));
     let notice_start = today - Duration::days(60);
     let notice = TermDeposit::new(
@@ -180,7 +180,7 @@ pub fn ledger_at(today: NaiveDate) -> Ledger {
         Fiat::Cny,
         today + Duration::days(120),
     )
-    .with_purchase_date(notice_start);
+    .with_start_date(notice_start);
 
     let mut fund_cost = Decimal::ZERO;
     let snapshots = dates
@@ -263,7 +263,7 @@ pub fn ledger_at(today: NaiveDate) -> Ledger {
             };
             for deposit in [&term, &matured, &notice] {
                 add(
-                    deposit.purchase_date().is_some_and(|start| start <= day),
+                    deposit.start_date().is_some_and(|start| start <= day),
                     &savings_account,
                     Holding::TermDeposit(deposit.clone()),
                 );
@@ -307,7 +307,7 @@ pub fn ledger_at(today: NaiveDate) -> Ledger {
                 &exchange_account,
                 Holding::Crypto(
                     CryptoBalance::new(Crypto::Eth, Decimal::new(12, 1))
-                        .with_total_cost(number(14_000), Fiat::Cny),
+                        .with_unit_cost(number(11_500), Fiat::Cny),
                 ),
             );
             add(

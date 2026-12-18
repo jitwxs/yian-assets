@@ -7,26 +7,10 @@ notice.card_due:
   en: "Credit card payment"
   zh-CN: "信用卡还款"
   zh-TW: "信用卡還款"
-notice.rent_due:
-  en: "Recurring payment"
-  zh-CN: "定期缴费"
-  zh-TW: "定期繳費"
 notice.loan_due:
   en: "Loan payment"
   zh-CN: "贷款月供"
   zh-TW: "貸款月供"
-notice.sub_renewal:
-  en: "Subscription renews"
-  zh-CN: "订阅续费"
-  zh-TW: "訂閱續費"
-notice.sub_expiry:
-  en: "Subscription ends"
-  zh-CN: "订阅到期"
-  zh-TW: "訂閱到期"
-notice.lease_end:
-  en: "Payments end"
-  zh-CN: "缴费结束"
-  zh-TW: "繳費結束"
 notice.warranty:
   en: "Warranty ends"
   zh-CN: "保修到期"
@@ -71,14 +55,6 @@ item.status.used:
   en: "Used up"
   zh-CN: "已用完"
   zh-TW: "已用完"
-subscription.state.renewing:
-  en: "Auto-renews"
-  zh-CN: "自动续费"
-  zh-TW: "自動續費"
-subscription.state.ending:
-  en: "Ends %{date}"
-  zh-CN: "%{date} 到期"
-  zh-TW: "%{date} 到期"
 subscription.state.ended:
   en: "Ended"
   zh-CN: "已结束"
@@ -87,10 +63,6 @@ liability.credit_card:
   en: "Credit card"
   zh-CN: "信用卡"
   zh-TW: "信用卡"
-liability.rent:
-  en: "Recurring payments"
-  zh-CN: "定期缴费"
-  zh-TW: "定期繳費"
 pdf.brand:
   en: "Yian Assets"
   zh-CN: "屹安资产"
@@ -311,18 +283,6 @@ pdf.items.missing:
   en: "%{count} lack exchange rates and are not in the totals."
   zh-CN: "%{count} 项缺汇率，未计入汇总。"
   zh-TW: "%{count} 項缺匯率，未計入彙總。"
-pdf.subs.monthly:
-  en: "Active subscriptions per month"
-  zh-CN: "有效订阅月均"
-  zh-TW: "有效訂閱月均"
-pdf.subs.yearly:
-  en: "Active subscriptions per year"
-  zh-CN: "有效订阅年合计"
-  zh-TW: "有效訂閱年合計"
-pdf.column.subscription:
-  en: "Subscription"
-  zh-CN: "订阅"
-  zh-TW: "訂閱"
 pdf.column.platform:
   en: "Platform"
   zh-CN: "平台"
@@ -331,10 +291,6 @@ pdf.column.amount_cycle:
   en: "Amount / cycle"
   zh-CN: "金额 / 周期"
   zh-TW: "金額 / 週期"
-pdf.column.next_charge:
-  en: "Next charge"
-  zh-CN: "下次扣费"
-  zh-TW: "下次扣費"
 pdf.liability.limit:
   en: "Limit %{amount}"
   zh-CN: "额度 %{amount}"
@@ -403,3 +359,31 @@ pdf.risk.drawdown:
   en: " The portfolio's max drawdown fell from the peak on %{peak} to the trough on %{trough}, %{recovered}."
   zh-CN: "组合最大回撤从 %{peak} 的高点跌到 %{trough} 的低点，%{recovered}。"
   zh-TW: "組合最大回撤從 %{peak} 的高點跌到 %{trough} 的低點，%{recovered}。"
+notice.recurring_due:
+  en: "Recurring payment"
+  zh-CN: "定期支出付款"
+  zh-TW: "定期支出付款"
+notice.recurring_end:
+  en: "Recurring payment ends"
+  zh-CN: "定期支出结束"
+  zh-TW: "定期支出結束"
+pdf.recurring.active:
+  en: "Renewing"
+  zh-CN: "续费中"
+  zh-TW: "續費中"
+pdf.recurring.until:
+  en: "Until %{date}"
+  zh-CN: "到 %{date} 为止"
+  zh-TW: "到 %{date} 為止"
+pdf.recurring.ended:
+  en: "Ended"
+  zh-CN: "已结束"
+  zh-TW: "已結束"
+pdf.recurring.monthly:
+  en: "Per month"
+  zh-CN: "每月"
+  zh-TW: "每月"
+pdf.recurring.yearly:
+  en: "Per year"
+  zh-CN: "每年"
+  zh-TW: "每年"

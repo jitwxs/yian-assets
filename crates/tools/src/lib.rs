@@ -1,4 +1,4 @@
-//! 小工具：攒钱计划、物品、订阅、负债、礼金，以及由它们派生的通知。
+//! 小工具：攒钱计划、物品、负债（含订阅等定期支出）、礼金，以及由它们派生的通知。
 //!
 //! 纯计算，不碰界面和存储：所有函数把 `today` 作为参数传入。
 //! 每个条目的金额按录入时的币种保存，汇总折算由调用方提供汇率。
@@ -13,24 +13,23 @@ mod items;
 mod liabilities;
 mod notices;
 mod savings;
-mod subscriptions;
 
 pub use cash_flow::{CashKind, CashMovement, CashSource, cash_movements};
-pub use data::{Collection, Data, Stored};
+pub use data::{Collection, Stored};
 pub use gifts::{
     Balance, Contact, Direction, Event, Gift, Period, Present, Relation, Totals, balances, events,
     occasions, returned, totals,
 };
 pub use items::{Cost, Item, Purchase, Repurchase, Status as ItemStatus};
 pub use liabilities::{
-    Bill, CardState, CardStatus, CreditCard, Due, DueKind, DueRule, Installment, Liability, Loan,
-    LoanKind, Payment, PaymentCycle, Recurring, Repayment,
+    Bill, CardState, CardStatus, Category, CreditCard, Due, DueKind, DueRule, Installment,
+    Liability, Loan, LoanKind, Payment, PaymentCycle, Platform, Recurring, RecurringState,
+    Repayment,
 };
 pub use notices::{
     Candidate, Notice, NoticeKind, TermDue, apply, candidates, sources, sync, unresolved_count,
 };
 pub use savings::{Goal, Plan, Progress, Scope, Status as PlanStatus};
-pub use subscriptions::{Cycle, Platform, State as SubscriptionState, Subscription};
 
 use chrono::{Datelike, NaiveDate};
 use rust_decimal::Decimal;

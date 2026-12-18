@@ -11,7 +11,6 @@ pub enum Destination {
     Records,
     Savings,
     Items,
-    Subscriptions,
     Liabilities,
     Gifts,
     CashFlow,
@@ -30,17 +29,16 @@ impl Destination {
     ];
 
     /// 侧栏里的工具页面。
-    pub const TOOLS: [Destination; 6] = [
+    pub const TOOLS: [Destination; 5] = [
         Self::Savings,
         Self::Items,
-        Self::Subscriptions,
         Self::Liabilities,
         Self::Gifts,
         Self::CashFlow,
     ];
 
     /// 命令面板里列出的全部页面。
-    pub const ALL: [Destination; 13] = [
+    pub const ALL: [Destination; 12] = [
         Self::Overview,
         Self::Assets,
         Self::Quotes,
@@ -48,7 +46,6 @@ impl Destination {
         Self::Records,
         Self::Savings,
         Self::Items,
-        Self::Subscriptions,
         Self::Liabilities,
         Self::Gifts,
         Self::CashFlow,
@@ -65,7 +62,6 @@ impl Destination {
             Self::Records => t!("nav.records"),
             Self::Savings => t!("nav.savings"),
             Self::Items => t!("nav.items"),
-            Self::Subscriptions => t!("nav.subscriptions"),
             Self::Liabilities => t!("nav.liabilities"),
             Self::Gifts => t!("nav.gifts"),
             Self::CashFlow => t!("nav.cash_flow"),
@@ -84,7 +80,6 @@ impl Destination {
             Self::Records => IconName::NotebookTabs,
             Self::Savings => IconName::PiggyBank,
             Self::Items => IconName::Package,
-            Self::Subscriptions => IconName::Receipt,
             Self::Liabilities => IconName::Landmark,
             Self::Gifts => IconName::Gift,
             Self::CashFlow => IconName::ArrowRightLeft,
@@ -103,7 +98,6 @@ impl Destination {
             Self::Records => "nav-records",
             Self::Savings => "nav-savings",
             Self::Items => "nav-items",
-            Self::Subscriptions => "nav-subscriptions",
             Self::Liabilities => "nav-liabilities",
             Self::Gifts => "nav-gifts",
             Self::CashFlow => "nav-cash-flow",

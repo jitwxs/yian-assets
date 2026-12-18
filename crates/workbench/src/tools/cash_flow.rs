@@ -179,9 +179,8 @@ fn project(
 fn kind_label(kind: CashKind) -> SharedString {
     match kind {
         CashKind::CardBill => t!("cash_flow.kind.card"),
-        CashKind::Recurring => t!("cash_flow.kind.rent"),
+        CashKind::Recurring => t!("cash_flow.kind.recurring"),
         CashKind::Loan => t!("cash_flow.kind.loan"),
-        CashKind::Subscription => t!("cash_flow.kind.subscription"),
         CashKind::Term => t!("cash_flow.kind.term"),
     }
     .into()
@@ -190,7 +189,6 @@ fn kind_label(kind: CashKind) -> SharedString {
 fn target(source: &CashSource) -> Target {
     match source {
         CashSource::Liability(id) => Target::Liability(*id),
-        CashSource::Subscription(id) => Target::Subscription(*id),
         CashSource::Term(key) => Target::Term(key.clone()),
     }
 }
@@ -713,20 +711,23 @@ mod tests {
     #[test]
     fn the_projection_tracks_the_lowest_day_and_daily_balances() {
         let mut data = tools::Collection::default();
-        data.subscriptions.push(tools::Stored {
+        data.liabilities.push(tools::Stored {
             id: 1,
-            value: tools::Subscription {
+            value: tools::Liability::Recurring(tools::Recurring {
                 name: "Music".into(),
-                platform: tools::Platform::AppStore,
-                amount: Decimal::from(30),
+                category: tools::Category::Subscription,
+                platform: Some(tools::Platform::AppStore),
                 currency: Fiat::Cny,
-                cycle: tools::Cycle::Monthly,
-                first_charge: date(1, 5),
-                auto_renew: true,
-                ended: None,
-                payment: None,
+                amount: Decimal::from(30),
+                cycle: tools::PaymentCycle::Monthly,
+                first: date(1, 5),
+                end: None,
+                auto_pay: true,
+                card: None,
+                deposit: None,
+                payments: Vec::new(),
                 note: None,
-            },
+            }),
         });
         let today = date(1, 1);
         let terms = [tools::TermDue {

@@ -1,4 +1,4 @@
-//! 负债：还款日历在先，信用卡、定期缴费、贷款三类分区。
+//! 负债：还款日历在先，信用卡、定期支出（订阅、房租、保险等）、贷款三类分区。
 
 use rust_i18n::t;
 use std::collections::BTreeMap;
@@ -20,8 +20,8 @@ use gpui_kit::{
 use ledger::Fiat;
 use rust_decimal::{Decimal, prelude::ToPrimitive as _};
 use tools::{
-    CardStatus, CreditCard, Due, DueKind, DueRule, Liability, Loan, LoanKind, PaymentCycle,
-    Recurring, Repayment, Stored,
+    CardStatus, Category, Collection, CreditCard, Due, DueKind, DueRule, Liability, Loan, LoanKind,
+    PaymentCycle, Platform, Recurring, RecurringState, Repayment, Stored,
 };
 
 use super::common::{
@@ -39,6 +39,8 @@ use crate::ui;
 pub(crate) struct Filter {
     /// 日历是否展开全部。
     pub calendar_all: bool,
+    /// 定期支出里是否显示已结束的。
+    pub show_ended: bool,
 }
 
 const CALENDAR_ROWS: usize = 8;
@@ -231,22 +233,78 @@ fn card_from_form(
     Ok(card)
 }
 
+/// 负债里的信用卡 `(id, 名称)`，定期支出可以选一张扣款。
+fn cards(data: &Collection) -> Vec<(i64, String)> {
+    data.liabilities
+        .iter()
+        .filter_map(|stored| match &stored.value {
+            Liability::CreditCard(card) => Some((stored.id, card.name.clone())),
+            _ => None,
+        })
+        .collect()
+}
+
+fn category_index(category: Category) -> usize {
+    Category::ALL
+        .iter()
+        .position(|c| *c == category)
+        .unwrap_or_default()
+}
+
 fn recurring_fields(
     window: &mut Window,
     cx: &mut gpui_kit::App,
     base: Option<&Recurring>,
+    cards: &[(i64, String)],
     hidden: bool,
 ) -> Vec<Field> {
     let today = today();
-    vec![
+    let subscription = category_index(Category::Subscription);
+    let (platform, other) = match base.and_then(|r| r.platform.as_ref()) {
+        Some(Platform::Other(name)) => (Platform::PRESETS.len(), name.clone()),
+        Some(platform) => (
+            Platform::PRESETS
+                .iter()
+                .position(|p| p == platform)
+                .unwrap_or(0),
+            String::new(),
+        ),
+        None => (0, String::new()),
+    };
+    let mut platforms: Vec<String> = Platform::PRESETS
+        .iter()
+        .map(|p| p.label().into_owned())
+        .collect();
+    platforms.push(t!("liabilities.platform_other").into_owned());
+    let mut fields = vec![
+        Field::choice(
+            "category",
+            t!("liabilities.category"),
+            Category::ALL.map(|c| c.label()),
+            base.map_or(subscription, |r| category_index(r.category)),
+        ),
         Field::text(
             window,
             cx,
             "name",
             t!("assets.column.name"),
             base.map_or_else(String::new, |r| r.name.clone()),
-            t!("liabilities.rent_placeholder"),
+            t!("liabilities.recurring_placeholder"),
         ),
+        Field::select("platform", t!("pdf.column.platform"), platforms, platform)
+            .show_if("category", subscription),
+        Field::text(
+            window,
+            cx,
+            "platform_other",
+            t!("liabilities.platform_name"),
+            other,
+            t!("liabilities.platform_name"),
+        )
+        .show_when(move |form, _| {
+            form.choice("category") == subscription
+                && form.choice("platform") == Platform::PRESETS.len()
+        }),
         Field::money(
             window,
             cx,
@@ -271,32 +329,46 @@ fn recurring_fields(
             base.and_then(|r| PaymentCycle::ALL.iter().position(|c| *c == r.cycle))
                 .unwrap_or(0),
         ),
-        Field::text(
-            window,
-            cx,
-            "pay_day",
-            t!("liabilities.pay_day_field"),
-            base.map_or("1".to_owned(), |r| r.pay_day.to_string()),
-            "1–31",
-        ),
         Field::date(
             window,
             cx,
-            "lease_start",
-            t!("liabilities.lease_start"),
-            base.map_or(today, |r| r.start).to_string(),
+            "first",
+            t!("liabilities.first_pay_date"),
+            base.map_or(today, |r| r.first).to_string(),
         )
         .half(),
         Field::date(
             window,
             cx,
-            "lease_end",
-            t!("liabilities.lease_end"),
+            "end",
+            t!("liabilities.end_date"),
             base.and_then(|r| r.end)
                 .map(|d| d.to_string())
                 .unwrap_or_default(),
         )
-        .half(),
+        .half()
+        .hint(t!("liabilities.end_hint")),
+        Field::switch(
+            "auto_pay",
+            t!("liabilities.auto_debit"),
+            base.is_none_or(|r| r.auto_pay),
+        ),
+    ];
+    if !cards.is_empty() {
+        let mut options = vec![t!("liabilities.card_none").into_owned()];
+        options.extend(cards.iter().map(|(_, name)| name.clone()));
+        let selected = base
+            .and_then(|r| r.card)
+            .and_then(|id| cards.iter().position(|(card, _)| *card == id))
+            .map_or(0, |index| index + 1);
+        fields.push(Field::select(
+            "card",
+            t!("liabilities.pay_card"),
+            options,
+            selected,
+        ));
+    }
+    fields.push(
         Field::money(
             window,
             cx,
@@ -306,41 +378,58 @@ fn recurring_fields(
                 .map(decimal_text)
                 .unwrap_or_default(),
             hidden,
-        ),
-        Field::switch(
-            "auto_pay",
-            t!("liabilities.auto_debit"),
-            base.is_some_and(|r| r.auto_pay),
-        ),
-        Field::text(
-            window,
-            cx,
-            "note",
-            t!("pdf.column.note"),
-            base.and_then(|r| r.note.clone()).unwrap_or_default(),
-            t!("tools.optional"),
-        ),
-    ]
+        )
+        .show_if("category", category_index(Category::Rent)),
+    );
+    fields.push(Field::text(
+        window,
+        cx,
+        "note",
+        t!("pdf.column.note"),
+        base.and_then(|r| r.note.clone()).unwrap_or_default(),
+        t!("tools.optional"),
+    ));
+    fields
 }
 
 fn recurring_from_form(
     form: &Form,
     cx: &gpui_kit::App,
     base: Option<&Recurring>,
+    cards: &[(i64, String)],
 ) -> Result<Recurring, String> {
+    let category = Category::ALL[form.choice("category")];
+    let platform = (category == Category::Subscription).then(|| {
+        let index = form.choice("platform");
+        if index < Platform::PRESETS.len() {
+            Platform::PRESETS[index].clone()
+        } else {
+            Platform::Other(form.text("platform_other", cx))
+        }
+    });
     let recurring = Recurring {
         name: form.text("name", cx),
+        category,
+        platform,
         currency: Fiat::ALL[form.choice("currency")],
         amount: parse_decimal(&form.text("amount", cx), &t!("tools.period_amount"))?,
         cycle: PaymentCycle::ALL[form.choice("cycle")],
-        pay_day: parse_day(&form.text("pay_day", cx), &t!("liabilities.pay_day"))?,
-        start: parse_date(
-            &form.text("lease_start", cx),
-            &t!("liabilities.lease_start"),
-        )?,
-        end: parse_optional_date(&form.text("lease_end", cx), &t!("liabilities.lease_end"))?,
-        deposit: parse_optional_decimal(&form.text("deposit", cx), &t!("liabilities.deposit"))?,
+        first: parse_date(&form.text("first", cx), &t!("liabilities.first_pay_date"))?,
+        end: parse_optional_date(&form.text("end", cx), &t!("liabilities.end_date"))?,
         auto_pay: form.on("auto_pay"),
+        card: if cards.is_empty() {
+            None
+        } else {
+            form.choice("card")
+                .checked_sub(1)
+                .and_then(|index| cards.get(index))
+                .map(|(id, _)| *id)
+        },
+        deposit: if category == Category::Rent {
+            parse_optional_decimal(&form.text("deposit", cx), &t!("liabilities.deposit"))?
+        } else {
+            None
+        },
         payments: base.map_or_else(Vec::new, |r| r.payments.clone()),
         note: optional_text(form.text("note", cx)),
     };
@@ -474,6 +563,7 @@ impl Shell {
         let hidden = self.preferences.read(cx).amounts_hidden();
         let id = existing.as_ref().map(|s| s.id);
         let base = existing.map(|s| s.value);
+        let cards = cards(&ToolsModel::global(cx).read(cx).snapshot());
         let (title, form_id, fields) = match (kind, base.as_ref()) {
             (Kind::Card, Some(Liability::CreditCard(c))) => (
                 t!("liabilities.edit_card"),
@@ -486,14 +576,14 @@ impl Shell {
                 card_fields(window, cx, None, hidden),
             ),
             (Kind::Recurring, Some(Liability::Recurring(r))) => (
-                t!("liabilities.edit_rent"),
-                "rent",
-                recurring_fields(window, cx, Some(r), hidden),
+                t!("liabilities.edit_recurring"),
+                "recurring",
+                recurring_fields(window, cx, Some(r), &cards, hidden),
             ),
             (Kind::Recurring, _) => (
-                t!("liabilities.add_rent"),
-                "rent",
-                recurring_fields(window, cx, None, hidden),
+                t!("liabilities.add_recurring"),
+                "recurring",
+                recurring_fields(window, cx, None, &cards, hidden),
             ),
             (Kind::Loan, Some(Liability::Loan(l))) => (
                 t!("liabilities.edit_loan"),
@@ -543,6 +633,7 @@ impl Shell {
                                 Some(Liability::Recurring(r)) => Some(r),
                                 _ => None,
                             },
+                            &cards,
                         )?),
                         Kind::Loan => Liability::Loan(loan_from_form(form, cx)?),
                     };
@@ -726,8 +817,9 @@ impl Shell {
                 }
             }
             Liability::Recurring(recurring) => {
-                if recurring.overdue_period(today()).is_some()
-                    || recurring.next_period(today()).is_some()
+                if !recurring.auto_pay
+                    && (recurring.overdue_period(today()).is_some()
+                        || recurring.next_period(today()).is_some())
                 {
                     let pay_shell = shell.clone();
                     actions.insert(
@@ -738,6 +830,46 @@ impl Shell {
                                 .ok();
                         }),
                     );
+                }
+                match recurring.state(today()) {
+                    RecurringState::Active => {
+                        actions.push(MenuAction::new(
+                            t!("liabilities.stop"),
+                            move |window, cx| {
+                                let result = edit(
+                                    id,
+                                    |liability| match liability {
+                                        Liability::Recurring(recurring) => {
+                                            recurring.stop(today());
+                                            Ok(())
+                                        }
+                                        _ => Err(t!("tools.entry_missing").into_owned()),
+                                    },
+                                    cx,
+                                );
+                                report(result, window, cx);
+                            },
+                        ));
+                    }
+                    RecurringState::Ending(_) | RecurringState::Ended => {
+                        actions.push(MenuAction::new(
+                            t!("liabilities.resume"),
+                            move |window, cx| {
+                                let result = edit(
+                                    id,
+                                    |liability| match liability {
+                                        Liability::Recurring(recurring) => {
+                                            recurring.resume();
+                                            Ok(())
+                                        }
+                                        _ => Err(t!("tools.entry_missing").into_owned()),
+                                    },
+                                    cx,
+                                );
+                                report(result, window, cx);
+                            },
+                        ));
+                    }
                 }
             }
             Liability::Loan(_) => {}
@@ -792,7 +924,7 @@ impl Shell {
             };
             vec![
                 make(t!("liability.credit_card"), Kind::Card),
-                make(t!("liability.rent"), Kind::Recurring),
+                make(t!("liabilities.recurring"), Kind::Recurring),
                 make(t!("liabilities.loans"), Kind::Loan),
             ]
         };
@@ -1120,7 +1252,36 @@ impl Shell {
                 .children(detail)
         });
         let recurring_section = (!recurring_items.is_empty()).then(|| {
-            let rows: Vec<AnyElement> = recurring_items
+            let show_ended = self.tools.liabilities_filter.show_ended;
+            let effective = |s: &&&Stored<Liability>| match &s.value {
+                Liability::Recurring(r) => r.is_effective(today),
+                _ => false,
+            };
+            let ended = recurring_items.iter().filter(|s| !effective(s)).count();
+            let per_month: Decimal = recurring_items
+                .iter()
+                .filter(effective)
+                .filter_map(|s| match &s.value {
+                    Liability::Recurring(r) => convert(r.per_month(), r.currency),
+                    _ => None,
+                })
+                .sum();
+            let mut shown: Vec<&&Stored<Liability>> = recurring_items
+                .iter()
+                .filter(|s| show_ended || effective(s))
+                .collect();
+            // 有效的在前，按下一次付款日；已结束的在后。
+            shown.sort_by_key(|s| match &s.value {
+                Liability::Recurring(r) => (
+                    !r.is_effective(today),
+                    r.overdue_period(today)
+                        .map(|i| r.pay_date(i))
+                        .or_else(|| r.next_payment(today))
+                        .unwrap_or(NaiveDate::MAX),
+                ),
+                _ => (true, NaiveDate::MAX),
+            });
+            let rows: Vec<AnyElement> = shown
                 .iter()
                 .map(|s| self.recurring_row(s, expanded == Some(s.id), display, hidden, today, cx))
                 .collect();
@@ -1129,10 +1290,43 @@ impl Shell {
                 .test_support()
                 .gap_1()
                 .child(
-                    div()
-                        .text_sm()
-                        .font_weight(gpui_kit::FontWeight::MEDIUM)
-                        .child(t!("liability.rent")),
+                    h_flex()
+                        .gap_3()
+                        .items_center()
+                        .child(
+                            div()
+                                .text_sm()
+                                .font_weight(gpui_kit::FontWeight::MEDIUM)
+                                .child(t!("liabilities.recurring")),
+                        )
+                        .child(ui::caption(
+                            t!(
+                                "liabilities.recurring_total",
+                                month = ui::money(per_month, display, hidden),
+                                year = ui::money(per_month * Decimal::from(12), display, hidden)
+                            ),
+                            cx,
+                        ))
+                        .child(div().flex_1())
+                        .when(ended > 0, |row| {
+                            row.child(
+                                Button::new("recurring-ended")
+                                    .ghost()
+                                    .h_8()
+                                    .px_3()
+                                    .rounded_lg()
+                                    .label(if show_ended {
+                                        t!("liabilities.hide_ended")
+                                    } else {
+                                        t!("liabilities.show_ended", count = ended)
+                                    })
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        let filter = &mut this.tools.liabilities_filter;
+                                        filter.show_ended = !filter.show_ended;
+                                        cx.notify();
+                                    })),
+                            )
+                        }),
                 )
                 .children(rows)
         });
@@ -1395,71 +1589,139 @@ impl Shell {
             cx.theme().warning,
             cx.theme().danger,
         );
+        let state = recurring.state(today);
         let overdue = recurring
             .overdue_period(today)
+            .filter(|_| !recurring.auto_pay)
             .map(|i| recurring.pay_date(i));
         let next = overdue.or_else(|| recurring.next_payment(today));
-        let lease_soon = recurring
-            .end
-            .is_some_and(|end| end >= today && (end - today).num_days() <= 30);
+        let ending_soon =
+            matches!(state, RecurringState::Ending(end) if (end - today).num_days() <= 30);
+        let kind = match &recurring.platform {
+            Some(platform) => platform.label().into_owned(),
+            None => recurring.category.label().into_owned(),
+        };
+        let subtitle = {
+            let mut parts = vec![kind, recurring.cycle.label().into_owned()];
+            match state {
+                RecurringState::Active => {}
+                RecurringState::Ending(end) => {
+                    parts.push(t!("liabilities.until", date = end).into_owned())
+                }
+                RecurringState::Ended => parts.push(t!("liabilities.ended").into_owned()),
+            }
+            if recurring.auto_pay {
+                parts.push(t!("liabilities.auto_debit").into_owned());
+            }
+            parts.join(" · ")
+        };
         let detail = expanded.then(|| {
+            let card = recurring.card.and_then(|card| {
+                ToolsModel::global(cx)
+                    .read(cx)
+                    .data()
+                    .card(card)
+                    .map(|c| c.name.clone())
+            });
             let mut payments = recurring.payments.clone();
             payments.sort_by_key(|p| std::cmp::Reverse(p.date));
+            let money = |amount| ui::money(amount, recurring.currency, hidden);
+            let stat = |label: std::borrow::Cow<'static, str>, value: String| {
+                v_flex()
+                    .gap_1()
+                    .child(ui::caption(label, cx))
+                    .child(ui::number(value).text_left())
+            };
             v_flex()
-                .id(SharedString::from(format!("rent-detail-{id}")))
+                .id(SharedString::from(format!("recurring-detail-{id}")))
                 .test_support()
-                .gap_2()
+                .gap_3()
                 .p_4()
                 .ml_10()
                 .rounded(px(8.))
                 .bg(cx.theme().secondary)
-                .child(div().text_sm().child({
-                    let mut text = t!(
-                        "liabilities.rent_monthly",
-                        amount = ui::money(recurring.per_month(), recurring.currency, hidden)
-                    )
-                    .into_owned();
-                    if let Some(deposit) = recurring.deposit {
-                        text.push_str(&t!(
-                            "liabilities.rent_deposit",
-                            amount = ui::money(deposit, recurring.currency, hidden)
-                        ));
-                    }
-                    text
-                }))
+                .child(
+                    h_flex()
+                        .gap_6()
+                        .flex_wrap()
+                        .child(stat(t!("liabilities.per_period"), money(recurring.amount)))
+                        .child(stat(
+                            t!("liabilities.monthly_average"),
+                            money(recurring.per_month()),
+                        ))
+                        .child(stat(
+                            t!("liabilities.yearly_total"),
+                            money(recurring.per_year()),
+                        ))
+                        .child(stat(
+                            t!("liabilities.first_pay_date"),
+                            recurring.first.to_string(),
+                        ))
+                        .child(stat(
+                            t!("liabilities.paid_so_far"),
+                            t!(
+                                "liabilities.paid_value",
+                                count = recurring.paid_count(today),
+                                amount = money(recurring.paid_total(today))
+                            )
+                            .into_owned(),
+                        ))
+                        .when_some(card, |row, card| {
+                            row.child(stat(t!("liabilities.pay_card"), card))
+                        })
+                        .when_some(recurring.deposit, |row, deposit| {
+                            row.child(stat(t!("liabilities.deposit"), money(deposit)))
+                        }),
+                )
                 .child(
                     div()
                         .text_sm()
-                        .text_color(if lease_soon { warning } else { muted })
+                        .text_color(if ending_soon { warning } else { muted })
                         .child(recurring.end.map_or_else(
-                            || t!("liabilities.lease_open"),
-                            |end| t!("liabilities.lease_until", date = end),
+                            || t!("liabilities.open_ended"),
+                            |end| t!("liabilities.until", date = end),
                         )),
                 )
-                .child(
-                    v_flex()
-                        .gap_1()
-                        .child(ui::caption(t!("liabilities.payments"), cx))
-                        .children(payments.iter().take(6).map(|p| {
-                            h_flex()
-                                .gap_4()
-                                .text_sm()
-                                .child(div().w(px(96.)).child(p.date.to_string()))
-                                .child(ui::number(p.amount.map_or("—".to_owned(), |amount| {
-                                    ui::money(amount, recurring.currency, hidden)
-                                })))
-                        }))
-                        .when(payments.is_empty(), |c| {
-                            c.child(ui::caption(t!("liabilities.no_payments"), cx))
-                        }),
-                )
+                .when(!recurring.auto_pay, |column| {
+                    column.child(
+                        v_flex()
+                            .gap_1()
+                            .child(ui::caption(t!("liabilities.payments"), cx))
+                            .children(payments.iter().take(6).map(|p| {
+                                h_flex()
+                                    .gap_4()
+                                    .text_sm()
+                                    .child(div().w(px(96.)).child(p.date.to_string()))
+                                    .child(ui::number(p.amount.map_or("—".to_owned(), &money)))
+                            }))
+                            .when(payments.is_empty(), |c| {
+                                c.child(ui::caption(t!("liabilities.no_payments"), cx))
+                            }),
+                    )
+                })
+                .when_some(recurring.note.clone(), |column, note| {
+                    column.child(ui::caption(note, cx))
+                })
         });
+        let avatar = if recurring.category == Category::Subscription {
+            ui::subscription_avatar(&recurring.name, cx.theme().chart_1).into_any_element()
+        } else {
+            ui::product_avatar(cx.theme().chart_4).into_any_element()
+        };
+        let status = match (state, next) {
+            (RecurringState::Ended, _) => t!("liabilities.ended").into_owned(),
+            (_, Some(date)) if overdue.is_some() => {
+                t!("liabilities.overdue_on", date = date.format("%m-%d")).into_owned()
+            }
+            (_, Some(date)) => date.format("%m-%d").to_string(),
+            (_, None) => "—".to_owned(),
+        };
         v_flex()
-            .id(SharedString::from(format!("rent-{id}")))
+            .id(SharedString::from(format!("recurring-{id}")))
             .test_support()
             .child(
                 h_flex()
-                    .id(SharedString::from(format!("rent-row-{id}")))
+                    .id(SharedString::from(format!("recurring-row-{id}")))
                     .test_support()
                     .gap_3()
                     .px_2()
@@ -1477,25 +1739,18 @@ impl Shell {
                         };
                         cx.notify();
                     }))
-                    .child(ui::product_avatar(cx.theme().chart_4))
+                    .child(avatar)
                     .child(
                         v_flex()
                             .flex_1()
                             .min_w_0()
                             .child(div().text_sm().child(recurring.name.clone()))
-                            .child(div().text_xs().text_color(muted).child({
-                                let mut text = t!(
-                                    "liabilities.rent_subtitle",
-                                    cycle = recurring.cycle.label(),
-                                    day = recurring.pay_day
-                                )
-                                .into_owned();
-                                if let Some(end) = recurring.end {
-                                    text.push_str(" · ");
-                                    text.push_str(&t!("liabilities.lease_until", date = end));
-                                }
-                                text
-                            })),
+                            .child(
+                                div()
+                                    .text_xs()
+                                    .text_color(if ending_soon { warning } else { muted })
+                                    .child(subtitle),
+                            ),
                     )
                     .child(div().w(px(120.)).child(ui::number(ui::money(
                         recurring.amount,
@@ -1508,14 +1763,7 @@ impl Shell {
                             .text_right()
                             .text_sm()
                             .text_color(if overdue.is_some() { danger } else { muted })
-                            .child(next.map_or("—".to_owned(), |d| {
-                                if overdue.is_some() {
-                                    t!("liabilities.overdue_on", date = d.format("%m-%d"))
-                                        .into_owned()
-                                } else {
-                                    d.format("%m-%d").to_string()
-                                }
-                            })),
+                            .child(status),
                     )
                     .child(self.liability_menu(stored, Kind::Recurring, cx)),
             )

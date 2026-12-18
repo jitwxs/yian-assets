@@ -139,7 +139,6 @@ fn numbers(holding: &Holding) -> Vec<(Decimal, String)> {
         Holding::Crypto(balance) => {
             add(Some(balance.amount()), &t!("value.crypto_amount"));
             add(balance.unit_cost(), &t!("value.crypto_unit_cost"));
-            add(balance.stored_total_cost(), &t!("value.crypto_total_cost"));
         }
         Holding::Gold(balance) => add(Some(balance.grams()), &t!("value.gold_grams")),
         Holding::GoldBar(bar) => {
@@ -198,20 +197,13 @@ fn check_values(holding: &Holding) -> Vec<String> {
         Holding::Crypto(balance) => {
             non_negative(balance.amount(), &t!("value.crypto_amount"), &mut problems);
             let unit_cost = balance.unit_cost();
-            let total_cost = balance.stored_total_cost();
             if let Some(cost) = unit_cost {
                 non_negative(cost, &t!("value.crypto_unit_cost"), &mut problems);
                 if cost.checked_mul(balance.amount()).is_none() {
                     problems.push(t!("issue.crypto_total_too_large").to_string());
                 }
             }
-            if let Some(cost) = total_cost {
-                non_negative(cost, &t!("value.crypto_total_cost"), &mut problems);
-            }
-            if unit_cost.is_some() && total_cost.is_some() {
-                problems.push(t!("issue.crypto_cost_both").to_string());
-            }
-            if unit_cost.or(total_cost).is_some() != balance.cost_currency().is_some() {
+            if unit_cost.is_some() != balance.cost_currency().is_some() {
                 problems.push(t!("issue.crypto_cost_currency").to_string());
             }
         }
@@ -268,7 +260,7 @@ fn check_values(holding: &Holding) -> Vec<String> {
                 problems.push(t!("issue.term_name").to_string());
             }
             positive(deposit.amount(), &t!("value.term_amount"), &mut problems);
-            if let Some(purchase) = deposit.purchase_date()
+            if let Some(purchase) = deposit.start_date()
                 && purchase > deposit.maturity_date()
             {
                 problems.push(t!("issue.term_dates").to_string());

@@ -27,10 +27,6 @@ nav.items:
   en: "Items"
   zh-CN: "物品"
   zh-TW: "物品"
-nav.subscriptions:
-  en: "Subscriptions"
-  zh-CN: "订阅"
-  zh-TW: "訂閱"
 nav.liabilities:
   en: "Liabilities"
   zh-CN: "负债"

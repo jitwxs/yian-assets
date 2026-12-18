@@ -25,9 +25,9 @@ use gpui_kit::{
 
 use crate::actions::{
     CONTEXT, CycleAppearance, ExportBackup, ImportBackup, NewSnapshot, NextAccount, OpenPalette,
-    PreviousAccount, Quit, RefreshMarket, SaveSnapshot, ShowAnalysis, ShowAssets, ShowItems,
-    ShowLiabilities, ShowOverview, ShowQuotes, ShowRecords, ShowSavings, ShowSettings,
-    ShowSubscriptions, TogglePrivacy,
+    PreviousAccount, Quit, RefreshMarket, SaveSnapshot, ShowAnalysis, ShowAssets, ShowGifts,
+    ShowItems, ShowLiabilities, ShowOverview, ShowQuotes, ShowRecords, ShowSavings, ShowSettings,
+    TogglePrivacy,
 };
 use crate::ledger_model::{DataSource, LedgerEvent, LedgerModel};
 use crate::market_service::{MarketService, MarketStatus};
@@ -409,9 +409,8 @@ impl Shell {
             Destination::Records => Some("5"),
             Destination::Savings => Some("6"),
             Destination::Items => Some("7"),
-            Destination::Subscriptions => Some("8"),
-            Destination::Liabilities => Some("9"),
-            Destination::Gifts => None,
+            Destination::Liabilities => Some("8"),
+            Destination::Gifts => Some("9"),
             Destination::CashFlow => None,
             Destination::Statement => None,
             Destination::Settings => Some(","),
@@ -869,11 +868,11 @@ impl Render for Shell {
             .on_action(cx.listener(|this, _: &ShowItems, window, cx| {
                 this.navigate(Destination::Items, window, cx)
             }))
-            .on_action(cx.listener(|this, _: &ShowSubscriptions, window, cx| {
-                this.navigate(Destination::Subscriptions, window, cx)
-            }))
             .on_action(cx.listener(|this, _: &ShowLiabilities, window, cx| {
                 this.navigate(Destination::Liabilities, window, cx)
+            }))
+            .on_action(cx.listener(|this, _: &ShowGifts, window, cx| {
+                this.navigate(Destination::Gifts, window, cx)
             }))
             .on_action(cx.listener(|this, _: &ShowSettings, window, cx| {
                 this.navigate(Destination::Settings, window, cx)

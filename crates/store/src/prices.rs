@@ -54,19 +54,18 @@ impl Store {
     pub fn price_coverage(&self) -> Result<HashMap<String, Cached>, StoreError> {
         let mut statement = self
             .connection
-            .prepare("SELECT symbol, from_date, to_date, fetched_at, events FROM coverage")?;
+            .prepare("SELECT symbol, from_date, to_date, fetched_at FROM coverage")?;
         let rows = statement.query_map([], |row| {
             Ok((
                 row.get::<_, String>(0)?,
                 row.get::<_, String>(1)?,
                 row.get::<_, String>(2)?,
                 row.get::<_, i64>(3)?,
-                row.get::<_, bool>(4)?,
             ))
         })?;
         let mut coverage = HashMap::new();
         for row in rows {
-            let (symbol, from, to, fetched_at, events) = row?;
+            let (symbol, from, to, fetched_at) = row?;
             let fetched_at = DateTime::from_timestamp(fetched_at, 0)
                 .ok_or_else(|| corrupt(&t!("store.field.fetched_at"), &fetched_at.to_string()))?;
             coverage.insert(
@@ -75,7 +74,6 @@ impl Store {
                     from: date(&t!("store.field.from"), &from)?,
                     to: date(&t!("store.field.to"), &to)?,
                     fetched_at,
-                    events,
                 },
             );
         }
@@ -258,16 +256,16 @@ fn put_one(
         ])?;
     }
 
-    let existing: Option<(String, String, bool)> = transaction
+    let existing: Option<(String, String)> = transaction
         .query_row(
-            "SELECT from_date, to_date, events FROM coverage WHERE symbol = ?1",
+            "SELECT from_date, to_date FROM coverage WHERE symbol = ?1",
             [&series.symbol],
-            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            |row| Ok((row.get(0)?, row.get(1)?)),
         )
         .ok();
-    // 这次的范围总是带着分红拆股取的；和旧范围合并时，旧的没带就只有完全覆盖才算齐。
-    let (from, to, events) = match existing {
-        Some((old_from, old_to, old_events)) => {
+    // 和旧范围相接或重叠就合并成一段，否则只记这次的。
+    let (from, to) = match existing {
+        Some((old_from, old_to)) => {
             let (old_from, old_to) = (
                 date(&t!("store.field.from"), &old_from)?,
                 date(&t!("store.field.to"), &old_to)?,
@@ -275,20 +273,19 @@ fn put_one(
             let touching = from <= old_to.succ_opt().unwrap_or(old_to)
                 && old_from <= to.succ_opt().unwrap_or(to);
             if touching {
-                let covers = from <= old_from && to >= old_to;
-                (from.min(old_from), to.max(old_to), old_events || covers)
+                (from.min(old_from), to.max(old_to))
             } else {
-                (from, to, true)
+                (from, to)
             }
         }
-        None => (from, to, true),
+        None => (from, to),
     };
     transaction.execute(
-            "INSERT INTO coverage (symbol, currency, from_date, to_date, fetched_at, events) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+            "INSERT INTO coverage (symbol, currency, from_date, to_date, fetched_at) VALUES (?1, ?2, ?3, ?4, ?5)
              ON CONFLICT(symbol) DO UPDATE SET
                 currency = excluded.currency, from_date = excluded.from_date,
-                to_date = excluded.to_date, fetched_at = excluded.fetched_at, events = excluded.events",
-            params![series.symbol, series.currency, from.to_string(), to.to_string(), fetched_at.timestamp(), events],
+                to_date = excluded.to_date, fetched_at = excluded.fetched_at",
+            params![series.symbol, series.currency, from.to_string(), to.to_string(), fetched_at.timestamp()],
         )?;
     Ok(())
 }

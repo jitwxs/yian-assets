@@ -163,10 +163,6 @@ value.crypto_unit_cost:
   en: "Crypto cost per coin"
   zh-CN: "加密货币每枚成本价"
   zh-TW: "加密貨幣每枚成本價"
-value.crypto_total_cost:
-  en: "Crypto total cost"
-  zh-CN: "加密货币总成本"
-  zh-TW: "加密貨幣總成本"
 value.gold_grams:
   en: "Gold grams"
   zh-CN: "黄金克数"
@@ -271,10 +267,6 @@ issue.crypto_total_too_large:
   en: "The crypto total cost is out of range"
   zh-CN: "加密货币总成本超出可记录范围"
   zh-TW: "加密貨幣總成本超出可記錄範圍"
-issue.crypto_cost_both:
-  en: "Enter either the crypto cost per coin or the total cost, not both"
-  zh-CN: "加密货币的每枚成本价和总成本只能填写一项"
-  zh-TW: "加密貨幣的每枚成本價和總成本只能填寫一項"
 issue.crypto_cost_currency:
   en: "Enter the crypto cost and its currency together"
   zh-CN: "加密货币成本和成本币种需要同时填写"
@@ -343,46 +335,6 @@ issue.nav_date_format:
   en: "Write the NAV date like 2026-12-04"
   zh-CN: "净值日期要写成 2026-12-04 这样"
   zh-TW: "淨值日期要寫成 2026-12-04 這樣"
-backup.invalid_json:
-  en: "Not valid JSON: %{error}"
-  zh-CN: "不是合法的 JSON：%{error}"
-  zh-TW: "不是合法的 JSON：%{error}"
-backup.not_backup:
-  en: "Not a Yian Assets backup file (expected “%{format}”)"
-  zh-CN: "不是 Yian Assets 备份文件（应为「%{format}」）"
-  zh-TW: "不是 Yian Assets 備份檔案（應為「%{format}」）"
-backup.version:
-  en: "Unsupported version %{version}; version %{supported} is supported"
-  zh-CN: "不支持的版本 %{version}，当前支持 %{supported}"
-  zh-TW: "不支援的版本 %{version}，當前支援 %{supported}"
-backup.version_missing:
-  en: "The version is missing"
-  zh-CN: "缺少版本号"
-  zh-TW: "缺少版本號"
-backup.symbol_invalid:
-  en: "The symbol cannot be empty or contain spaces"
-  zh-CN: "代码不能为空，也不能含空白"
-  zh-TW: "程式碼不能為空，也不能含空白"
-backup.symbol_duplicate:
-  en: "Duplicate symbol"
-  zh-CN: "代码重复"
-  zh-TW: "程式碼重複"
-backup.name_invalid:
-  en: "The name cannot be empty or contain line breaks"
-  zh-CN: "名称不能为空，也不能含换行"
-  zh-TW: "名稱不能為空，也不能含換行"
-backup.tools_not_object:
-  en: "Must be an object"
-  zh-CN: "必须是对象"
-  zh-TW: "必須是物件"
-backup.tools_not_array:
-  en: "Must be an array (may be empty)"
-  zh-CN: "必须是数组（可以为空）"
-  zh-TW: "必須是陣列（可以為空）"
-backup.unknown_field:
-  en: "Unknown field"
-  zh-CN: "未知字段"
-  zh-TW: "未知欄位"
 labelled:
   en: "%{label}: %{text}"
   zh-CN: "%{label}：%{text}"

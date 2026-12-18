@@ -7,10 +7,6 @@ tools.unreadable:
   en: "%{count} entries could not be read and were skipped."
   zh-CN: "有 %{count} 条数据无法读取，已跳过。"
   zh-TW: "有 %{count} 條資料無法讀取，已跳過。"
-tools.archived:
-  en: "%{count} entries in an old format were not migrated; they are kept as they were in the tool_item_archive table of the local database."
-  zh-CN: "有 %{count} 条旧版本格式的数据没有迁移，已原样保留在本机数据库的 tool_item_archive 表里。"
-  zh-TW: "有 %{count} 條舊版本格式的資料沒有遷移，已原樣保留在本機資料庫的 tool_item_archive 表裡。"
 tools.currency:
   en: "Currency"
   zh-CN: "币种"
@@ -43,10 +39,6 @@ items.search:
   en: "Search items"
   zh-CN: "搜索物品"
   zh-TW: "搜尋物品"
-subscriptions.search:
-  en: "Search subscriptions"
-  zh-CN: "搜索订阅"
-  zh-TW: "搜尋訂閱"
 savings.account_count:
   en: "%{count} accounts"
   zh-CN: "%{count} 个账户"
@@ -211,3 +203,7 @@ savings.per_month:
   en: "Needed per month"
   zh-CN: "每月还需"
   zh-TW: "每月還需"
+tools.period_amount:
+  en: "Amount per period"
+  zh-CN: "每期金额"
+  zh-TW: "每期金額"

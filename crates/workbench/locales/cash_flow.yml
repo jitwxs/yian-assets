@@ -103,18 +103,10 @@ cash_flow.kind.card:
   en: "Card payment"
   zh-CN: "信用卡还款"
   zh-TW: "信用卡還款"
-cash_flow.kind.rent:
-  en: "Recurring payment"
-  zh-CN: "定期缴费"
-  zh-TW: "定期繳費"
 cash_flow.kind.loan:
   en: "Loan payment"
   zh-CN: "贷款月供"
   zh-TW: "貸款月供"
-cash_flow.kind.subscription:
-  en: "Subscription"
-  zh-CN: "订阅续费"
-  zh-TW: "訂閱續費"
 cash_flow.kind.term:
   en: "Deposit maturity"
   zh-CN: "存单到期"
@@ -132,6 +124,10 @@ cash_flow.empty.title:
   zh-CN: "暂无已知收付款"
   zh-TW: "暫無已知收付款"
 cash_flow.empty.description:
-  en: "Card payments, loans, recurring payments, subscriptions and maturing deposits appear here."
-  zh-CN: "信用卡还款、贷款、定期缴费、订阅续费和到期存单会出现在这里。"
-  zh-TW: "信用卡還款、貸款、定期繳費、訂閱續費和到期存單會出現在這裡。"
+  en: "Card payments, loans, recurring payments such as subscriptions and rent, and maturing deposits appear here."
+  zh-CN: "信用卡还款、贷款、订阅和房租等定期支出，以及到期存单会出现在这里。"
+  zh-TW: "信用卡還款、貸款、訂閱和房租等定期支出，以及到期存單會出現在這裡。"
+cash_flow.kind.recurring:
+  en: "Recurring payment"
+  zh-CN: "定期支出"
+  zh-TW: "定期支出"

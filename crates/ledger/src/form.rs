@@ -117,8 +117,6 @@ pub struct HoldingForm {
     texts: Vec<String>,
     choice: usize,
     crypto_cost_currency: Fiat,
-    // 旧记录的总成本可能无法精确换算成每枚成本价。保留原数，直到用户更改数量或成本价。
-    legacy_crypto_cost: Option<(Decimal, Decimal)>,
 }
 
 fn plain(value: Decimal) -> String {
@@ -177,7 +175,6 @@ impl HoldingForm {
             texts,
             choice: 0,
             crypto_cost_currency: Fiat::Usd,
-            legacy_crypto_cost: None,
         }
     }
 
@@ -189,7 +186,7 @@ impl HoldingForm {
                 position_of(&Fiat::ALL, balance.currency()),
             ),
             Holding::Crypto(balance) => (
-                vec![plain(balance.amount()), optional(balance.cost_per_coin())],
+                vec![plain(balance.amount()), optional(balance.unit_cost())],
                 position_of(&Crypto::ALL, balance.asset()),
             ),
             Holding::Gold(balance) => (vec![plain(balance.grams())], 0),
@@ -225,7 +222,7 @@ impl HoldingForm {
                     deposit.name().to_owned(),
                     plain(deposit.amount()),
                     deposit
-                        .purchase_date()
+                        .start_date()
                         .map(|date| date.to_string())
                         .unwrap_or_default(),
                     deposit.maturity_date().to_string(),
@@ -241,12 +238,6 @@ impl HoldingForm {
             crypto_cost_currency: match holding {
                 Holding::Crypto(balance) => balance.cost_currency().unwrap_or(Fiat::Usd),
                 _ => Fiat::Usd,
-            },
-            legacy_crypto_cost: match holding {
-                Holding::Crypto(balance) => balance
-                    .stored_total_cost()
-                    .map(|cost| (balance.amount(), cost)),
-                _ => None,
             },
         }
     }
@@ -287,13 +278,7 @@ impl HoldingForm {
                         .ok_or_else(|| t!("issue.choose_currency").to_string())?,
                     self.number(0)?,
                 );
-                let cost = self.optional_number(1)?;
-                if let Some((amount, total)) = self.legacy_crypto_cost
-                    && amount == balance.amount()
-                    && cost == total.checked_div(amount)
-                {
-                    balance = balance.with_total_cost(total, self.crypto_cost_currency);
-                } else if let Some(cost) = cost {
+                if let Some(cost) = self.optional_number(1)? {
                     balance = balance.with_unit_cost(cost, self.crypto_cost_currency);
                     if balance.total_cost().is_none() {
                         return Err(t!("issue.crypto_total_too_large").to_string());
@@ -349,7 +334,7 @@ impl HoldingForm {
                 }
                 let mut deposit =
                     TermDeposit::new(self.texts[0].trim(), self.number(1)?, fiat()?, maturity)
-                        .with_purchase_date(start);
+                        .with_start_date(start);
                 if let Some(apr) = self.optional_number(4)? {
                     deposit = deposit.with_apr(apr);
                 }

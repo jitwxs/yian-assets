@@ -12,10 +12,11 @@ pub enum StoreError {
         found: i32,
         supported: i32,
     },
-    /// 工具数据来自更新版本的应用。
-    ToolsTooNew {
+    /// 不是本版本能导入的备份文件。
+    UnsupportedBackup(String),
+    /// 数据库来自旧版本的应用。旧结构不再读取，需要从备份导入。
+    TooOld {
         found: i32,
-        supported: i32,
     },
 }
 
@@ -28,11 +29,8 @@ impl fmt::Display for StoreError {
             Self::TooNew { found, supported } => {
                 formatter.write_str(&t!("store.too_new", found = found, supported = supported))
             }
-            Self::ToolsTooNew { found, supported } => formatter.write_str(&t!(
-                "store.tools_too_new",
-                found = found,
-                supported = supported
-            )),
+            Self::UnsupportedBackup(reason) => formatter.write_str(reason),
+            Self::TooOld { found } => formatter.write_str(&t!("store.too_old", found = found)),
         }
     }
 }

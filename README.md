@@ -16,7 +16,7 @@ A local-first desktop asset ledger for seeing your financial picture over time. 
 - Record periodic snapshots of holdings across accounts and currencies.
 - Follow net worth, market quotes, dividends and portfolio allocation.
 - Explore trends, returns, risk, historical allocation and periodic reviews.
-- Track savings goals, purchases, subscriptions, liabilities and gifts alongside your ledger.
+- Track savings goals, purchases, liabilities (credit cards, loans and recurring payments such as subscriptions and rent) and gifts alongside your ledger.
 - Preview a statement and export it as a PDF; export and import JSON backups.
 - Hide amounts with privacy mode and navigate quickly with the command palette.
 

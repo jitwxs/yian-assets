@@ -9,30 +9,26 @@ use chrono::{Duration, NaiveDate};
 use ledger::Fiat;
 use rust_decimal::Decimal;
 
-use crate::{Collection, DueKind, ItemStatus, Liability, SubscriptionState, items::Item};
+use crate::{Category, Collection, DueKind, ItemStatus, Liability, items::Item};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum NoticeKind {
     Term,
     CardDue,
-    RentDue,
+    RecurringDue,
     LoanDue,
-    SubRenewal,
-    SubExpiry,
-    LeaseEnd,
+    RecurringEnd,
     Warranty,
     PlanDeadline,
 }
 
 impl NoticeKind {
-    pub const ALL: [NoticeKind; 9] = [
+    pub const ALL: [NoticeKind; 7] = [
         Self::Term,
         Self::CardDue,
-        Self::RentDue,
+        Self::RecurringDue,
         Self::LoanDue,
-        Self::SubRenewal,
-        Self::SubExpiry,
-        Self::LeaseEnd,
+        Self::RecurringEnd,
         Self::Warranty,
         Self::PlanDeadline,
     ];
@@ -41,11 +37,9 @@ impl NoticeKind {
         match self {
             Self::Term => "term",
             Self::CardDue => "card_due",
-            Self::RentDue => "rent_due",
+            Self::RecurringDue => "recurring_due",
             Self::LoanDue => "loan_due",
-            Self::SubRenewal => "sub_renewal",
-            Self::SubExpiry => "sub_expiry",
-            Self::LeaseEnd => "lease_end",
+            Self::RecurringEnd => "recurring_end",
             Self::Warranty => "warranty",
             Self::PlanDeadline => "plan_deadline",
         }
@@ -55,12 +49,12 @@ impl NoticeKind {
         Self::ALL.into_iter().find(|kind| kind.code() == code)
     }
 
-    /// 到期前多少天开始提醒。
+    /// 到期前多少天开始提醒。定期支出的结束提醒另按类别定，见 [`Category::end_notice_days`]。
     pub fn lead_days(self) -> i64 {
         match self {
-            Self::CardDue | Self::RentDue | Self::LoanDue | Self::SubRenewal => 3,
-            Self::SubExpiry | Self::PlanDeadline => 7,
-            Self::Term | Self::LeaseEnd | Self::Warranty => 30,
+            Self::CardDue | Self::RecurringDue | Self::LoanDue => 3,
+            Self::RecurringEnd | Self::PlanDeadline => 7,
+            Self::Term | Self::Warranty => 30,
         }
     }
 }
@@ -71,7 +65,7 @@ pub struct Notice {
     /// `{kind}:{source}:{due}`
     pub key: String,
     pub kind: NoticeKind,
-    /// 来源：`term:{键}`、`liability:{id}`、`subscription:{id}`、`item:{id}`、`plan:{id}`。
+    /// 来源：`term:{键}`、`liability:{id}`、`item:{id}`、`plan:{id}`。
     pub source: String,
     pub title: String,
     pub amount: Option<Decimal>,
@@ -111,6 +105,8 @@ pub struct Candidate {
     pub currency: Option<Fiat>,
     pub due: NaiveDate,
     pub resolved: bool,
+    /// 到期前多少天开始提醒。
+    pub lead_days: i64,
 }
 
 impl Candidate {
@@ -120,8 +116,7 @@ impl Candidate {
 
     /// 已进入提醒窗口，且不是太久以前的。
     fn in_window(&self, today: NaiveDate) -> bool {
-        today >= self.due - Duration::days(self.kind.lead_days())
-            && self.due >= today - Duration::days(60)
+        today >= self.due - Duration::days(self.lead_days) && self.due >= today - Duration::days(60)
     }
 }
 
@@ -149,12 +144,6 @@ pub fn sources(collection: &Collection, terms: &[TermDue]) -> HashSet<String> {
         .chain(collection.items.iter().map(|s| item_source(s.id)))
         .chain(
             collection
-                .subscriptions
-                .iter()
-                .map(|s| format!("subscription:{}", s.id)),
-        )
-        .chain(
-            collection
                 .liabilities
                 .iter()
                 .map(|s| format!("liability:{}", s.id)),
@@ -179,67 +168,54 @@ pub fn candidates(
             currency: Some(term.currency),
             due: term.maturity,
             resolved: false,
+            lead_days: NoticeKind::Term.lead_days(),
         });
     }
     for stored in &collection.liabilities {
         let source = format!("liability:{}", stored.id);
+        let recurring = match &stored.value {
+            Liability::Recurring(recurring) => Some(recurring),
+            _ => None,
+        };
+        let subscription = recurring.is_some_and(|r| r.category == Category::Subscription);
         for due in stored.value.dues(today) {
-            let (kind, suffix) = match due.kind {
+            let (kind, title) = match due.kind {
                 DueKind::Card => (NoticeKind::CardDue, "notice.title.card"),
-                DueKind::Recurring => (NoticeKind::RentDue, "notice.title.rent"),
+                DueKind::Recurring if subscription => {
+                    (NoticeKind::RecurringDue, "notice.title.renewal")
+                }
+                DueKind::Recurring => (NoticeKind::RecurringDue, "notice.title.recurring"),
                 DueKind::Loan => (NoticeKind::LoanDue, "notice.title.loan"),
             };
             out.push(Candidate {
                 kind,
                 source: source.clone(),
-                title: t!(suffix, name = stored.value.name()).into_owned(),
+                title: t!(title, name = stored.value.name()).into_owned(),
                 amount: due.amount,
                 currency: Some(due.currency),
                 due: due.date,
                 resolved: due.settled,
+                lead_days: kind.lead_days(),
             });
         }
-        if let Liability::Recurring(recurring) = &stored.value
+        if let Some(recurring) = recurring
             && let Some(end) = recurring.end
         {
+            let title = if subscription {
+                "notice.title.subscription_end"
+            } else {
+                "notice.title.recurring_end"
+            };
             out.push(Candidate {
-                kind: NoticeKind::LeaseEnd,
+                kind: NoticeKind::RecurringEnd,
                 source,
-                title: t!("notice.title.lease_end", name = recurring.name).into_owned(),
+                title: t!(title, name = recurring.name).into_owned(),
                 amount: None,
                 currency: None,
                 due: end,
                 resolved: false,
+                lead_days: recurring.category.end_notice_days(),
             });
-        }
-    }
-    for stored in &collection.subscriptions {
-        let subscription = &stored.value;
-        let source = format!("subscription:{}", stored.id);
-        match subscription.state(today) {
-            SubscriptionState::Renewing => {
-                if let Some(date) = subscription.next_charge(today) {
-                    out.push(Candidate {
-                        kind: NoticeKind::SubRenewal,
-                        source,
-                        title: t!("notice.title.renewal", name = subscription.name).into_owned(),
-                        amount: Some(subscription.amount),
-                        currency: Some(subscription.currency),
-                        due: date,
-                        resolved: false,
-                    });
-                }
-            }
-            SubscriptionState::Ending(ended) => out.push(Candidate {
-                kind: NoticeKind::SubExpiry,
-                source,
-                title: t!("notice.title.sub_expiry", name = subscription.name).into_owned(),
-                amount: None,
-                currency: None,
-                due: ended,
-                resolved: false,
-            }),
-            SubscriptionState::Ended => {}
         }
     }
     for stored in &collection.items {
@@ -255,6 +231,7 @@ pub fn candidates(
                 currency: None,
                 due: until,
                 resolved: false,
+                lead_days: NoticeKind::Warranty.lead_days(),
             });
         }
     }
@@ -268,6 +245,7 @@ pub fn candidates(
             currency: None,
             due: plan.end,
             resolved: achieved.contains(&stored.id),
+            lead_days: NoticeKind::PlanDeadline.lead_days(),
         });
     }
     out
@@ -354,7 +332,9 @@ pub fn apply(existing: &mut Vec<Notice>, changed: Vec<Notice>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{Cycle, DueRule, Platform, Stored, Subscription, liabilities::CreditCard};
+    use crate::{
+        Category, DueRule, PaymentCycle, Platform, Recurring, Stored, liabilities::CreditCard,
+    };
 
     fn day(text: &str) -> NaiveDate {
         text.parse().unwrap()
@@ -377,27 +357,32 @@ mod tests {
             }],
             note: None,
         };
-        let subscription = Subscription {
+        let subscription = Recurring {
             name: "iCloud+".into(),
-            platform: Platform::AppStore,
-            amount: "21".parse().unwrap(),
+            category: Category::Subscription,
+            platform: Some(Platform::AppStore),
             currency: Fiat::Cny,
-            cycle: Cycle::Monthly,
-            first_charge: day("2026-01-08"),
-            auto_renew: true,
-            ended: None,
-            payment: None,
+            amount: "21".parse().unwrap(),
+            cycle: PaymentCycle::Monthly,
+            first: day("2026-01-08"),
+            end: None,
+            auto_pay: true,
+            card: None,
+            deposit: None,
+            payments: Vec::new(),
             note: None,
         };
         Collection {
-            subscriptions: vec![Stored {
-                id: 7,
-                value: subscription,
-            }],
-            liabilities: vec![Stored {
-                id: 3,
-                value: Liability::CreditCard(card),
-            }],
+            liabilities: vec![
+                Stored {
+                    id: 3,
+                    value: Liability::CreditCard(card),
+                },
+                Stored {
+                    id: 7,
+                    value: Liability::Recurring(subscription),
+                },
+            ],
             ..Default::default()
         }
     }
@@ -415,15 +400,14 @@ mod tests {
         let collection = collection();
         let mut notices = Vec::new();
         // 12-04：离 12-08 还有 4 天，还没进入 3 天窗口。
+        let renewal =
+            |n: &&Notice| n.kind == NoticeKind::RecurringDue && n.due == day("2026-12-08");
         let first = run(&mut notices, &collection, "2026-12-04");
-        assert!(first.iter().all(|n| n.kind != NoticeKind::SubRenewal));
+        assert!(!first.iter().any(|n| renewal(&n)));
         let second = run(&mut notices, &collection, "2026-12-05");
-        let renewal: Vec<_> = second
-            .iter()
-            .filter(|n| n.kind == NoticeKind::SubRenewal)
-            .collect();
+        let renewal: Vec<_> = second.iter().filter(renewal).collect();
         assert_eq!(renewal.len(), 1);
-        assert_eq!(renewal[0].key, "sub_renewal:subscription:7:2026-12-08");
+        assert_eq!(renewal[0].key, "recurring_due:liability:7:2026-12-08");
         assert_eq!(renewal[0].created, day("2026-12-05"));
         // 重复同步不产生新记录。
         assert!(run(&mut notices, &collection, "2026-12-05").is_empty());
@@ -437,13 +421,13 @@ mod tests {
         let renewal = |today: &str| {
             notices
                 .iter()
-                .filter(|n| n.kind == NoticeKind::SubRenewal && n.counts(day(today)))
+                .filter(|n| n.kind == NoticeKind::RecurringDue && n.counts(day(today)))
                 .count()
         };
         assert_eq!(renewal("2026-12-08"), 1);
         assert_eq!(renewal("2026-12-09"), 0);
         // 过期后记录仍在。
-        assert!(notices.iter().any(|n| n.kind == NoticeKind::SubRenewal));
+        assert!(notices.iter().any(|n| n.kind == NoticeKind::RecurringDue));
     }
 
     #[test]
@@ -478,37 +462,58 @@ mod tests {
         let mut notices = Vec::new();
         run(&mut notices, &collection, "2026-12-06");
         let before = notices.len();
-        collection.subscriptions.clear();
+        collection.liabilities.retain(|stored| stored.id != 7);
         run(&mut notices, &collection, "2026-12-06");
         assert_eq!(notices.len(), before);
         let orphan = notices
             .iter()
-            .find(|n| n.kind == NoticeKind::SubRenewal)
+            .find(|n| n.kind == NoticeKind::RecurringDue)
             .unwrap();
         assert!(orphan.orphaned && orphan.greyed(day("2026-12-06")));
         assert!(!orphan.counts(day("2026-12-06")));
     }
 
     #[test]
-    fn ending_a_subscription_resolves_its_renewal_and_adds_an_expiry_later() {
+    fn stopping_a_subscription_resolves_its_renewal_and_notifies_the_end() {
         let mut collection = collection();
         let mut notices = Vec::new();
         run(&mut notices, &collection, "2026-12-06");
-        collection.subscriptions[0].value.end_on(day("2027-02-01"));
+        let Liability::Recurring(subscription) = &mut collection.liabilities[1].value else {
+            unreachable!()
+        };
+        // 12-06 停：到本期最后一天 12-07 为止，12-08 不再续费。
+        subscription.stop(day("2026-12-06"));
         run(&mut notices, &collection, "2026-12-06");
         let renewal = notices
             .iter()
-            .find(|n| n.kind == NoticeKind::SubRenewal)
+            .find(|n| n.kind == NoticeKind::RecurringDue && n.due == day("2026-12-08"))
             .unwrap();
         assert!(renewal.resolved.is_some());
-        // 到期日在 7 天窗口之外，临近时才出现。
-        assert!(notices.iter().all(|n| n.kind != NoticeKind::SubExpiry));
-        run(&mut notices, &collection, "2027-01-26");
-        assert!(
-            notices
-                .iter()
-                .any(|n| n.kind == NoticeKind::SubExpiry && n.due == day("2027-02-01"))
-        );
+        let end = notices
+            .iter()
+            .find(|n| n.kind == NoticeKind::RecurringEnd)
+            .unwrap();
+        assert_eq!(end.due, day("2026-12-07"));
+    }
+
+    #[test]
+    fn rent_ends_are_announced_a_month_ahead() {
+        let mut collection = collection();
+        let Liability::Recurring(rent) = &mut collection.liabilities[1].value else {
+            unreachable!()
+        };
+        rent.category = Category::Rent;
+        rent.platform = None;
+        rent.end = Some(day("2027-06-30"));
+        let ends = |today: &str| {
+            let today = day(today);
+            candidates(&collection, &[], &[], today)
+                .into_iter()
+                .filter(|c| c.kind == NoticeKind::RecurringEnd && c.in_window(today))
+                .count()
+        };
+        assert_eq!(ends("2027-05-30"), 0);
+        assert_eq!(ends("2027-05-31"), 1);
     }
 
     #[test]

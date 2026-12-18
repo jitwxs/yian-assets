@@ -51,11 +51,33 @@ impl Store {
         Self::data_dir().map(|dir| dir.join("backups"))
     }
 
+    /// 打开数据库。旧版本的数据库不再读取：整库复制到同目录的
+    /// `yian-v{版本}-{时间}.db` 留存，再换成新建的空库，之后从备份导入。
     pub fn open(path: &Path) -> Result<Self, StoreError> {
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent)?;
         }
-        Self::from_connection(Connection::open(path)?)
+        let connection = Connection::open(path)?;
+        let found = schema::version(&connection)?;
+        if found > 0 && found < LATEST_VERSION {
+            let stamp = chrono::Local::now().format("%Y%m%d-%H%M%S");
+            let kept =
+                path.with_file_name(format!("{BACKUP_PREFIX}v{found}-{stamp}{BACKUP_SUFFIX}"));
+            connection.execute("VACUUM INTO ?1", [kept.to_string_lossy().as_ref()])?;
+            drop(connection);
+            for suffix in ["", "-wal", "-shm"] {
+                let mut file = path.as_os_str().to_owned();
+                file.push(suffix);
+                match fs::remove_file(&file) {
+                    Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+                        return Err(error.into());
+                    }
+                    _ => {}
+                }
+            }
+            return Self::from_connection(Connection::open(path)?);
+        }
+        Self::from_connection(connection)
     }
 
     pub fn open_in_memory() -> Result<Self, StoreError> {
@@ -67,10 +89,8 @@ impl Store {
         // 内存数据库没有日志文件，设置会被忽略。
         let _: String =
             connection.pragma_update_and_check(None, "journal_mode", "WAL", |row| row.get(0))?;
-        schema::migrate(&mut connection)?;
-        let mut store = Self { connection };
-        store.ensure_tools_schema()?;
-        Ok(store)
+        schema::create(&mut connection)?;
+        Ok(Self { connection })
     }
 
     /// 读取整本账本。读回来的内容会重新校验。
@@ -114,10 +134,10 @@ impl Store {
 
         let mut statement = self.connection.prepare(
             "SELECT snapshot.date, account.name,
-                    holding.kind, holding.unit, holding.quantity, holding.cost,
-                    holding.cost_currency, holding.label, holding.maturity_date,
-                    holding.purchase_date, holding.apr,
-                    holding.nav, holding.nav_date, holding.crypto_unit_cost
+                    holding.kind, holding.unit, holding.label, holding.quantity,
+                    holding.cost, holding.unit_cost, holding.cost_currency,
+                    holding.start_date, holding.maturity_date, holding.apr,
+                    holding.nav, holding.nav_date
              FROM snapshot
              LEFT JOIN holding ON holding.snapshot_id = snapshot.id
              LEFT JOIN account ON account.id = holding.account_id
@@ -146,16 +166,16 @@ impl Store {
             let holding_row = HoldingRow {
                 kind: "",
                 unit: row.get(3)?,
-                quantity: row.get(4)?,
-                cost: row.get(5)?,
-                cost_currency: row.get(6)?,
-                label: row.get(7)?,
-                maturity_date: row.get(8)?,
-                purchase_date: row.get(9)?,
-                apr: row.get(10)?,
-                nav: row.get(11)?,
-                nav_date: row.get(12)?,
-                crypto_unit_cost: row.get(13)?,
+                label: row.get(4)?,
+                quantity: row.get(5)?,
+                cost: row.get(6)?,
+                unit_cost: row.get(7)?,
+                cost_currency: row.get(8)?,
+                start_date: row.get(9)?,
+                maturity_date: row.get(10)?,
+                apr: row.get(11)?,
+                nav: row.get(12)?,
+                nav_date: row.get(13)?,
             };
             let kind: String = row.get(2)?;
             let holding = rows::from_row(&HoldingRow {
@@ -184,17 +204,11 @@ impl Store {
         Ok(())
     }
 
-    /// 导入备份：账本和工具数据在同一个事务里整体替换，任何一步失败都保持原样。
-    /// `first`、`rest` 的含义同 [`Store::replace_tool_items`]。
-    pub fn replace_ledger_and_tools(
-        &mut self,
-        ledger: &Ledger,
-        first: &[(String, String)],
-        rest: impl FnOnce(&[i64]) -> Vec<(String, String)>,
-    ) -> Result<(), StoreError> {
+    /// 清空账本和全部工具数据，在一个事务里完成。设置、行情缓存和通知不动。
+    pub fn clear_ledger_and_tools(&mut self) -> Result<(), StoreError> {
         let transaction = self.connection.transaction()?;
-        write_ledger(&transaction, ledger)?;
-        tool_items::write_tool_items(&transaction, first, rest)?;
+        write_ledger(&transaction, &Ledger::default())?;
+        transaction.execute("DELETE FROM tool_item", [])?;
         transaction.commit()?;
         Ok(())
     }
@@ -330,9 +344,8 @@ fn write_ledger(
             let row = rows::to_row(position.holding());
             transaction.execute(
                 "INSERT INTO holding
-                    (snapshot_id, account_id, kind, unit, quantity, cost, cost_currency,
-                     label, maturity_date, purchase_date, apr,
-                     nav, nav_date, crypto_unit_cost)
+                    (snapshot_id, account_id, kind, unit, label, quantity, cost, unit_cost,
+                     cost_currency, start_date, maturity_date, apr, nav, nav_date)
                  VALUES (?1, (SELECT id FROM account WHERE name = ?2),
                          ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
                 params![
@@ -340,16 +353,16 @@ fn write_ledger(
                     position.account(),
                     row.kind,
                     row.unit,
+                    row.label,
                     row.quantity,
                     row.cost,
+                    row.unit_cost,
                     row.cost_currency,
-                    row.label,
+                    row.start_date,
                     row.maturity_date,
-                    row.purchase_date,
                     row.apr,
                     row.nav,
                     row.nav_date,
-                    row.crypto_unit_cost,
                 ],
             )?;
         }
