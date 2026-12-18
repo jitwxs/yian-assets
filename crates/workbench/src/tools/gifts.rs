@@ -349,7 +349,7 @@ fn gift_fields(
         Field::money(window, cx, "value", t!("gifts.value"), value, hidden)
             .half()
             .show_if("kind", 1),
-        Field::choice(
+        Field::select(
             "currency",
             t!("tools.currency"),
             Fiat::ALL.map(|f| f.code()),

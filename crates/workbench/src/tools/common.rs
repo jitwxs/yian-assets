@@ -33,6 +33,11 @@ pub(crate) enum Control {
         options: Vec<String>,
         selected: usize,
     },
+    /// 下拉单选，选项多或会增加时用（如币种）。
+    Select {
+        options: Vec<String>,
+        selected: usize,
+    },
     Switch(bool),
     /// 日期控件，可清空。
     Date(Entity<DatePickerState>),
@@ -163,6 +168,22 @@ impl Field {
         Self::new(key, label, Control::Suggest { input, options })
     }
 
+    pub fn select(
+        key: &'static str,
+        label: impl Into<SharedString>,
+        options: impl IntoIterator<Item = impl Into<String>>,
+        selected: usize,
+    ) -> Self {
+        Self::new(
+            key,
+            label,
+            Control::Select {
+                options: options.into_iter().map(Into::into).collect(),
+                selected,
+            },
+        )
+    }
+
     pub fn switch(key: &'static str, label: impl Into<SharedString>, on: bool) -> Self {
         Self::new(key, label, Control::Switch(on))
     }
@@ -228,7 +249,7 @@ impl Form {
 
     pub fn choice(&self, key: &str) -> usize {
         match &self.field(key).control {
-            Control::Choice { selected, .. } => *selected,
+            Control::Choice { selected, .. } | Control::Select { selected, .. } => *selected,
             _ => 0,
         }
     }
@@ -440,6 +461,29 @@ impl FormView {
                             }),
                         ))
                     })
+                    .into_any_element()
+            }
+            Control::Select { options, selected } => {
+                let view = cx.entity().downgrade();
+                h_flex()
+                    .child(crate::ui::dropdown(
+                        id.clone(),
+                        options.iter().cloned().map(SharedString::from).collect(),
+                        *selected,
+                        move |index, _, cx| {
+                            view.update(cx, |this, cx| {
+                                if let Some(field) =
+                                    this.form.fields.iter_mut().find(|f| f.key == key)
+                                    && let Control::Select { selected, .. } = &mut field.control
+                                {
+                                    *selected = index;
+                                }
+                                this.error = None;
+                                cx.notify();
+                            })
+                            .ok();
+                        },
+                    ))
                     .into_any_element()
             }
             Control::Date(state) => div()

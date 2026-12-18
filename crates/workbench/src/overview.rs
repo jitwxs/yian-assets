@@ -387,19 +387,14 @@ impl Shell {
                                     .dropdown_menu({
                                         let preferences = self.preferences.clone();
                                         move |menu, _, _| {
-                                            [
-                                                DisplayCurrency::Cny,
-                                                DisplayCurrency::Usd,
-                                                DisplayCurrency::Sgd,
-                                            ]
-                                            .into_iter()
-                                            .fold(
+                                            DisplayCurrency::ALL.into_iter().fold(
                                                 menu,
                                                 |menu, option| {
                                                     let preferences = preferences.clone();
                                                     menu.item(
-                                                        PopupMenuItem::new(option.code()).on_click(
-                                                            move |_, _, cx| {
+                                                        PopupMenuItem::new(option.code())
+                                                            .checked(option.fiat() == currency)
+                                                            .on_click(move |_, _, cx| {
                                                                 preferences.update(
                                                                     cx,
                                                                     |prefs, cx| {
@@ -408,8 +403,7 @@ impl Shell {
                                                                         )
                                                                     },
                                                                 );
-                                                            },
-                                                        ),
+                                                            }),
                                                     )
                                                 },
                                             )

@@ -62,25 +62,21 @@ impl Shell {
         let preferences = self.preferences.clone();
         let currency = {
             let selected = preferences.read(cx).currency();
-            let options = [
-                DisplayCurrency::Cny,
-                DisplayCurrency::Usd,
-                DisplayCurrency::Sgd,
-            ];
-            setting_row(t!("settings.currency")).child(
-                ui::segmented("setting-currency")
-                    .children(options.map(|option| {
-                        ui::Toggle::new(SharedString::from(format!("currency-{}", option.code())))
-                            .label(option.code())
-                            .tooltip(option.code())
-                            .checked(option == selected)
-                    }))
-                    .on_click(move |checked, _, cx| {
-                        if let Some(index) = checked.iter().position(|on| *on) {
-                            preferences.update(cx, |p, cx| p.set_currency(options[index], cx));
-                        }
-                    }),
-            )
+            let options = DisplayCurrency::ALL;
+            setting_row(t!("settings.currency")).child(ui::dropdown(
+                "setting-currency",
+                options
+                    .iter()
+                    .map(|option| SharedString::from(option.code()))
+                    .collect(),
+                options
+                    .iter()
+                    .position(|option| *option == selected)
+                    .unwrap_or(0),
+                move |index, _, cx| {
+                    preferences.update(cx, |p, cx| p.set_currency(options[index], cx));
+                },
+            ))
         };
 
         let preferences = self.preferences.clone();

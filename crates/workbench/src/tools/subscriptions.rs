@@ -158,7 +158,7 @@ fn subscription_fields(
             hidden,
         )
         .half(),
-        Field::choice(
+        Field::select(
             "currency",
             t!("tools.currency"),
             Fiat::ALL.map(|f| f.code()),

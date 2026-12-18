@@ -132,7 +132,7 @@ fn card_fields(
             t!("tools.optional"),
         )
         .half(),
-        Field::choice(
+        Field::select(
             "currency",
             t!("tools.currency"),
             Fiat::ALL.map(|f| f.code()),
@@ -256,7 +256,7 @@ fn recurring_fields(
             hidden,
         )
         .half(),
-        Field::choice(
+        Field::select(
             "currency",
             t!("tools.currency"),
             Fiat::ALL.map(|f| f.code()),
@@ -388,7 +388,7 @@ fn loan_fields(
             hidden,
         )
         .half(),
-        Field::choice(
+        Field::select(
             "currency",
             t!("tools.currency"),
             Fiat::ALL.map(|f| f.code()),

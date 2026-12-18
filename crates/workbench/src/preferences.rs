@@ -110,6 +110,9 @@ pub enum DisplayCurrency {
 }
 
 impl DisplayCurrency {
+    /// 可选的计价货币，按菜单里的顺序。
+    pub const ALL: [DisplayCurrency; 3] = [Self::Cny, Self::Usd, Self::Sgd];
+
     pub fn fiat(self) -> ledger::Fiat {
         match self {
             Self::Cny => ledger::Fiat::Cny,
@@ -119,7 +122,7 @@ impl DisplayCurrency {
     }
 
     pub fn from_code(code: &str) -> Option<Self> {
-        [Self::Cny, Self::Usd, Self::Sgd]
+        Self::ALL
             .into_iter()
             .find(|currency| currency.code() == code)
     }

@@ -115,7 +115,7 @@ fn plan_form_fields(
             name,
             t!("savings.name_placeholder"),
         ),
-        Field::choice(
+        Field::select(
             "currency",
             t!("tools.currency"),
             Fiat::ALL.map(|f| f.code()),

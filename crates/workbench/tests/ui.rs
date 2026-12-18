@@ -1352,8 +1352,7 @@ fn settings_change_preferences_immediately(cx: &mut TestAppContext) {
         )
     });
 
-    cx.update_window(handle, |_, window, cx| window.click("currency-USD", cx))
-        .unwrap();
+    pick(cx, handle, "setting-currency", 1);
     cx.update(|cx| assert_eq!(preferences.read(cx).currency().code(), "USD"));
 
     cx.update_window(handle, |_, window, cx| {
@@ -1515,6 +1514,25 @@ fn click(cx: &mut TestAppContext, handle: gpui_kit::AnyWindowHandle, id: &'stati
     cx.update_window(handle, |_, window, cx| {
         window.render_frame(cx);
         window.click(id, cx);
+        window.render_frame(cx);
+    })
+    .unwrap();
+    cx.run_until_parked();
+}
+
+/// 在下拉框 `id` 里选第 `index` 项（从 0 起）：点开后用方向键移到那一项再回车。
+fn pick(
+    cx: &mut TestAppContext,
+    handle: gpui_kit::AnyWindowHandle,
+    id: &'static str,
+    index: usize,
+) {
+    click(cx, handle, id);
+    cx.update_window(handle, |_, window, cx| {
+        for _ in 0..=index {
+            window.press("down", cx);
+        }
+        window.press("enter", cx);
         window.render_frame(cx);
     })
     .unwrap();
@@ -1686,6 +1704,8 @@ fn a_gift_creates_its_person_and_the_next_one_can_follow(cx: &mut TestAppContext
     click(cx, handle, "gift-save");
     assert!(exists(cx, handle, "gift-error"));
     type_into(cx, handle, "gift-occasion", "婚礼");
+    // 币种是下拉框。
+    pick(cx, handle, "gift-currency", 1);
     click(cx, handle, "gift-again");
     let model = tools_model(cx);
     let (contacts, gifts) = cx.update(|cx| {
@@ -1698,6 +1718,7 @@ fn a_gift_creates_its_person_and_the_next_one_can_follow(cx: &mut TestAppContext
     assert_eq!(gifts[0].value.contact, contacts[0].id);
     assert_eq!(gifts[0].value.direction, tools::Direction::Given);
     assert_eq!(gifts[0].value.occasion, "婚礼");
+    assert_eq!(gifts[0].value.present.currency(), ledger::Fiat::Usd);
 
     // 「再记一笔」打开了新表单：点建议里的人员，不再要求选关系。
     assert!(exists(cx, handle, "gift-form"));
@@ -2728,7 +2749,7 @@ fn crypto_cost_can_be_set_and_cleared_in_the_snapshot_editor(cx: &mut TestAppCon
 
     edit(cx);
     type_into(cx, handle, "field-0-1", "60000");
-    click(cx, handle, "cost-currency-0-2");
+    pick(cx, handle, "cost-currency-0", 2);
     click(cx, handle, "editor-save");
     assert_eq!(
         saved_cost(),

@@ -853,21 +853,22 @@ impl Shell {
                     .gap_2()
                     .items_center()
                     .child(div().text_sm().text_color(muted).child(label))
-                    .child(
-                        ui::segmented(SharedString::from(format!("{id}-{row_index}")))
-                            .children(options.iter().enumerate().map(|(index, option)| {
-                                ui::Toggle::new(SharedString::from(format!(
-                                    "{id}-{row_index}-{index}"
-                                )))
-                                .label(*option)
-                                .checked(index == selected)
-                            }))
-                            .on_click(cx.listener(move |this, checked: &Vec<bool>, _, cx| {
-                                if let Some(index) = checked.iter().position(|on| *on) {
-                                    select(this, row_index, index, cx);
-                                }
-                            })),
-                    )
+                    .child({
+                        let shell = cx.weak_entity();
+                        ui::dropdown(
+                            SharedString::from(format!("{id}-{row_index}")),
+                            options
+                                .iter()
+                                .map(|option| SharedString::from(*option))
+                                .collect(),
+                            selected,
+                            move |index, _, cx| {
+                                shell
+                                    .update(cx, |this, cx| select(this, row_index, index, cx))
+                                    .ok();
+                            },
+                        )
+                    })
             };
         let choice = kind.choice().map(|(label, options)| {
             picker(
