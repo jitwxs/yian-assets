@@ -333,55 +333,68 @@ impl Shell {
                             .stroke(compare)
                             .linear()
                             .grid(false)
-                            .y_axis(true)
+                            .y_axis(false)
                             .y_domain(pct_scale.low, pct_scale.high)
-                            .y_padding(0., 0.)
                             .y_tick_count(pct_scale.count())
-                            .y_tick_format(tick)
                             .tick_margin(2)
                             .interactive(false)
                             .appear_key((range.label(), benchmark.clone()))
                             .accessibility_label(t!("analysis.benchmark.chart")),
                     )
                 });
-                div()
+                let axis = crate::quotes::value_axis(
+                    pct_scale.low,
+                    pct_scale.high,
+                    260.,
+                    &pct_scale.ticks(),
+                    pct_scale.step,
+                    move |value, _| tick(value),
+                )
+                .text_color(muted);
+                h_flex()
                     .id("trends-return-chart")
                     .test_support()
-                    .relative()
                     .h(px(260.))
-                    .children(bench_line)
+                    .items_start()
                     .child(
-                        div().absolute().top_0().left_0().size_full().child(
-                            AreaChart::new(data)
-                                .id("trends-return-area")
-                                .x(|(date, _, _)| SharedString::from(date.to_string()))
-                                .y(|(_, pct, _)| pct.to_f64().unwrap_or_default())
-                                .stroke(color)
-                                .fill(color.opacity(0.15))
-                                .linear()
-                                .y_axis(true)
-                                .y_domain(pct_scale.low, pct_scale.high)
-                                .y_padding(0., 0.)
-                                .y_tick_count(pct_scale.count())
-                                .reference_line(0.)
-                                .y_tick_format(tick)
-                                .tooltip_value(|(_, pct, other), _, _| {
-                                    match other {
-                                        Some(other) => t!(
-                                            "analysis.return.tooltip",
-                                            mine = format::percent(*pct, true),
-                                            benchmark = format::percent(*other, true)
-                                        )
-                                        .to_string(),
-                                        None => format::percent(*pct, true),
-                                    }
-                                    .into()
-                                })
-                                .tick_margin(2)
-                                .appear_key(range.label())
-                                .accessibility_label(t!("analysis.return.chart")),
-                        ),
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .relative()
+                            .h_full()
+                            .children(bench_line)
+                            .child(
+                                div().absolute().top_0().left_0().size_full().child(
+                                    AreaChart::new(data)
+                                        .id("trends-return-area")
+                                        .x(|(date, _, _)| SharedString::from(date.to_string()))
+                                        .y(|(_, pct, _)| pct.to_f64().unwrap_or_default())
+                                        .stroke(color)
+                                        .fill(ui::area_fill(color))
+                                        .linear()
+                                        .y_axis(false)
+                                        .y_domain(pct_scale.low, pct_scale.high)
+                                        .y_tick_count(pct_scale.count())
+                                        .reference_line(0.)
+                                        .tooltip_value(|(_, pct, other), _, _| {
+                                            match other {
+                                                Some(other) => t!(
+                                                    "analysis.return.tooltip",
+                                                    mine = format::percent(*pct, true),
+                                                    benchmark = format::percent(*other, true)
+                                                )
+                                                .to_string(),
+                                                None => format::percent(*pct, true),
+                                            }
+                                            .into()
+                                        })
+                                        .tick_margin(2)
+                                        .appear_key(range.label())
+                                        .accessibility_label(t!("analysis.return.chart")),
+                                ),
+                            ),
                     )
+                    .child(axis)
                     .into_any_element()
             }
         } else if shown.len() < 2 {
@@ -391,42 +404,51 @@ impl Shell {
                 .child(t!("analysis.too_few"))
                 .into_any_element()
         } else if kind == ChartKind::Area {
-            div()
+            let axis = if hidden {
+                div().w(px(64.)).flex_shrink_0()
+            } else {
+                crate::quotes::value_axis(
+                    worth_scale.low,
+                    worth_scale.high,
+                    260.,
+                    &worth_scale.ticks(),
+                    worth_scale.step,
+                    |value, _| format::compact_tick(value),
+                )
+                .text_color(muted)
+            };
+            h_flex()
                 .id("trends-area")
                 .test_support()
                 .h(px(260.))
+                .items_start()
                 .child(
-                    AreaChart::new(shown.clone())
-                        .id("trends-area-chart")
-                        .x(|point| SharedString::from(point.date.format("%Y-%m").to_string()))
-                        .y(move |point| to_f64(point.net_worth))
-                        .stroke(chart_color)
-                        .fill(chart_color.opacity(0.16))
-                        .linear()
-                        .y_axis(true)
-                        .y_domain(worth_scale.low, worth_scale.high)
-                        .y_padding(0., 0.)
-                        .y_tick_count(worth_scale.count())
-                        .y_tick_format(move |value| {
-                            if hidden {
-                                String::new()
-                            } else {
-                                format::integer_tick(value)
-                            }
-                        })
-                        .tick_margin(2)
-                        .interactive(!hidden)
-                        .appear_key(range.label())
-                        .tooltip_value(move |_, _, value| {
-                            ui::money(
-                                Decimal::try_from(value).unwrap_or_default(),
-                                currency,
-                                false,
-                            )
-                            .into()
-                        })
-                        .accessibility_label(t!("analysis.net_worth.chart")),
+                    div().flex_1().min_w_0().h_full().child(
+                        AreaChart::new(shown.clone())
+                            .id("trends-area-chart")
+                            .x(|point| SharedString::from(point.date.format("%Y-%m").to_string()))
+                            .y(move |point| to_f64(point.net_worth))
+                            .stroke(chart_color)
+                            .fill(ui::area_fill(chart_color))
+                            .linear()
+                            .y_axis(false)
+                            .y_domain(worth_scale.low, worth_scale.high)
+                            .y_tick_count(worth_scale.count())
+                            .tick_margin(2)
+                            .interactive(!hidden)
+                            .appear_key(range.label())
+                            .tooltip_value(move |_, _, value| {
+                                ui::money(
+                                    Decimal::try_from(value).unwrap_or_default(),
+                                    currency,
+                                    false,
+                                )
+                                .into()
+                            })
+                            .accessibility_label(t!("analysis.net_worth.chart")),
+                    ),
                 )
+                .child(axis)
                 .into_any_element()
         } else {
             let candles = valuation::snapshot_candles(&shown, MAX_CANDLES);
@@ -440,7 +462,7 @@ impl Shell {
                 .fold(f64::MIN, f64::max);
             let (ticks, step) = format::NiceScale::ticks_within(lows, highs, 5);
             let axis = crate::quotes::value_axis(lows, highs, 260.0, &ticks, step, |value, _| {
-                format::integer_tick(value)
+                format::compact_tick(value)
             });
             v_flex()
                 .gap_1()
@@ -449,11 +471,6 @@ impl Shell {
                         .id("trends-candles")
                         .test_support()
                         .h(px(260.))
-                        .child(if hidden {
-                            div().w(px(64.)).flex_shrink_0()
-                        } else {
-                            axis.text_color(muted)
-                        })
                         .child(
                             div().flex_1().min_w_0().h_full().child(
                                 CandlestickChart::new(candles)
@@ -472,7 +489,12 @@ impl Shell {
                                     .appear_key(range.label())
                                     .accessibility_label(t!("analysis.candles.chart")),
                             ),
-                        ),
+                        )
+                        .child(if hidden {
+                            div().w(px(64.)).flex_shrink_0()
+                        } else {
+                            axis.text_color(muted)
+                        }),
                 )
                 .child(ui::info_tip(
                     "record-candle-info",

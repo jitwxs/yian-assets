@@ -217,7 +217,7 @@ fn the_sidebar_collapses_to_icon_width_and_keeps_navigation_operable(cx: &mut Te
         let initial = window.find("page").bounds().left();
         window.click("navigation-collapse", cx);
         window.render_frame(cx);
-        assert_eq!(initial - window.find("page").bounds().left(), px(164.));
+        assert_eq!(initial - window.find("page").bounds().left(), px(148.));
         assert_eq!(
             window.find("navigation-collapse").label(),
             Some("展开侧边栏")

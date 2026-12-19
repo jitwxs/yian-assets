@@ -83,11 +83,11 @@ impl SidebarItem for NavigationItem {
                             div()
                                 .absolute()
                                 .left_0()
-                                .top_1()
+                                .top(px(8.))
                                 .w(px(3.))
                                 .h_5()
                                 .rounded_full()
-                                .bg(cx.theme().foreground.opacity(0.65)),
+                                .bg(cx.theme().primary),
                         )
                     }),
             )
@@ -434,8 +434,8 @@ impl Shell {
                 })
             })
             .icon(destination.icon())
-            .text_base()
-            .min_h(px(40.))
+            .text_sm()
+            .min_h(px(36.))
             .px_3()
             .active(self.destination == destination)
             .on_click(cx.listener(move |this, _, window, cx| {
@@ -473,8 +473,8 @@ impl Shell {
                     )
             })
             .icon(IconName::Plus)
-            .text_base()
-            .min_h(px(40.))
+            .text_sm()
+            .min_h(px(36.))
             .px_3()
             .on_click(cx.listener(|this, _, window, cx| this.new_snapshot(window, cx)));
         NavigationItem {
@@ -683,13 +683,14 @@ impl Shell {
                         t!("status.market_failed", symbols = failed).to_string(),
                     )
                 };
+                // 在线时直接写出行情更新到几点，一眼看出数据新不新。
                 let label = if *offline {
-                    t!("status.offline")
+                    t!("status.offline").to_string()
                 } else {
-                    t!("status.online")
+                    t!("status.online_at", time = time).to_string()
                 };
                 (
-                    label.to_string(),
+                    label,
                     color,
                     t!("status.market_updated_at", detail = detail, time = time).to_string(),
                 )
@@ -825,7 +826,7 @@ impl Render for Shell {
         let navigation = Sidebar::new("navigation")
             .side(Side::Left)
             .collapsible(false)
-            .w(px(if collapsed { 60. } else { 224. }))
+            .w(px(if collapsed { 60. } else { 208. }))
             .footer(footer)
             .children(items);
         let title_bar = self.title_bar(window, cx);

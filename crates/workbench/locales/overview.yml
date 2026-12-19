@@ -15,6 +15,10 @@ range.half_year:
   en: "6M"
   zh-CN: "6月"
   zh-TW: "6月"
+range.ytd:
+  en: "YTD"
+  zh-CN: "今年"
+  zh-TW: "今年"
 range.year:
   en: "1Y"
   zh-CN: "1年"
@@ -307,3 +311,7 @@ calendar.today:
   en: "%{day} Today"
   zh-CN: "%{day} 今天"
   zh-TW: "%{day} 今天"
+overview.kpi.ytd:
+  en: "This year"
+  zh-CN: "今年以来"
+  zh-TW: "今年以來"

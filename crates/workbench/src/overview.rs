@@ -20,6 +20,9 @@ use crate::{Destination, preferences::DisplayCurrency, shell::Shell};
 
 /// 距上一期记录多少天后提醒记录新的一期。
 const STALE_DAYS: i64 = 35;
+/// 首页走势图的高度，和顶部留给最高点的空白。
+const CHART_HEIGHT: f32 = 188.;
+const CHART_TOP: f32 = 10.;
 /// 多少天没导出备份就提醒。
 const BACKUP_REMINDER_DAYS: i64 = 30;
 
@@ -29,16 +32,19 @@ pub enum TrendRange {
     Month,
     Quarter,
     HalfYear,
+    /// 今年以来：从上一年最后一期起算。
+    YearToDate,
     Year,
     #[default]
     All,
 }
 
 impl TrendRange {
-    pub const ALL: [TrendRange; 5] = [
+    pub const ALL: [TrendRange; 6] = [
         Self::Month,
         Self::Quarter,
         Self::HalfYear,
+        Self::YearToDate,
         Self::Year,
         Self::All,
     ];
@@ -48,6 +54,7 @@ impl TrendRange {
             Self::Month => t!("range.month"),
             Self::Quarter => t!("range.quarter"),
             Self::HalfYear => t!("range.half_year"),
+            Self::YearToDate => t!("range.ytd"),
             Self::Year => t!("range.year"),
             Self::All => t!("range.all"),
         }
@@ -60,6 +67,7 @@ impl TrendRange {
             Self::Month => "1m",
             Self::Quarter => "3m",
             Self::HalfYear => "6m",
+            Self::YearToDate => "ytd",
             Self::Year => "1y",
             Self::All => "all",
         }
@@ -71,7 +79,7 @@ impl TrendRange {
             Self::Quarter => Some(92),
             Self::HalfYear => Some(183),
             Self::Year => Some(366),
-            Self::All => None,
+            Self::YearToDate | Self::All => None,
         }
     }
 
@@ -80,6 +88,15 @@ impl TrendRange {
         let Some(last) = points.last() else {
             return Vec::new();
         };
+        if self == Self::YearToDate {
+            use chrono::Datelike as _;
+            // 今年的各期，前面加上去年最后一期作起点，涨跌才是「今年以来」。
+            let start = points
+                .iter()
+                .rposition(|point| point.date.year() < last.date.year())
+                .unwrap_or(0);
+            return points[start..].to_vec();
+        }
         match self.days() {
             None => points.to_vec(),
             Some(days) => points
@@ -191,6 +208,7 @@ impl Shell {
         // 首页紧挨净资产，百分比按净资产计，避免把「有行情持仓」的涨跌读成净资产涨跌。
         let daily = valuation::today_pnl(latest, book, currency).against_total(current.net_worth());
         let dividends = valuation::dividend_income(latest, book, currency, today);
+        let kpis = self.overview_kpis(points, &shown, current, latest, currency, hidden, cx);
         let chart_color = shown
             .first()
             .zip(shown.last())
@@ -268,95 +286,92 @@ impl Shell {
             });
         let padding = ((max - min) * 0.08).max(1.);
 
+        // 待办提醒不再占首屏横幅，收成净资产卡片右上角的一行。
+        let attention_chip = (!attention.is_empty()).then(|| {
+            let message = attention
+                .iter()
+                .map(|(_, (_, text, _))| text.as_str())
+                .collect::<Vec<_>>()
+                .join(" · ");
+            let kinds: Vec<_> = attention.iter().map(|(kind, _)| *kind).collect();
+            let shell = cx.weak_entity();
+            h_flex()
+                .id("attention")
+                .test_support()
+                .min_w_0()
+                .gap_1()
+                .pl_2()
+                .rounded_md()
+                .bg(cx.theme().warning.opacity(0.08))
+                .child(
+                    Icon::new(IconName::TriangleAlert)
+                        .size_3p5()
+                        .flex_shrink_0()
+                        .text_color(cx.theme().warning),
+                )
+                .child(div().min_w_0().truncate().text_xs().child(message))
+                .child(
+                    Popover::new("attention-popover")
+                        .trigger(
+                            Button::new("attention-process")
+                                .ghost()
+                                .xsmall()
+                                .label(t!("overview.attention.handle")),
+                        )
+                        .content(move |_, _, _| {
+                            v_flex().gap_2().children(attention.iter().map(
+                                |(kind, (id, text, label))| {
+                                    let shell = shell.clone();
+                                    let kind = *kind;
+                                    h_flex()
+                                        .gap_4()
+                                        .justify_between()
+                                        .child(text.clone())
+                                        .child(
+                                            Button::new(*id)
+                                                .h_8()
+                                                .px_3()
+                                                .rounded_lg()
+                                                .label(label.clone())
+                                                .on_click(move |_, window, cx| {
+                                                    shell
+                                                        .update(cx, |this, cx| match kind {
+                                                            AttentionKind::Record(_) => {
+                                                                this.new_snapshot(window, cx)
+                                                            }
+                                                            AttentionKind::Backup(_) => {
+                                                                this.export_backup(window, cx)
+                                                            }
+                                                            AttentionKind::Quotes => {
+                                                                this.refresh_market(true, cx)
+                                                            }
+                                                        })
+                                                        .ok();
+                                                }),
+                                        )
+                                },
+                            ))
+                        }),
+                )
+                .child(
+                    Button::new("attention-close")
+                        .ghost()
+                        .xsmall()
+                        .icon(IconName::Close)
+                        .accessibility_label(t!("overview.attention.dismiss"))
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            this.dismissed_attention.extend(kinds.iter().copied());
+                            cx.notify();
+                        })),
+                )
+        });
+
         v_flex()
             .id("overview-content")
             .size_full()
             .overflow_y_scroll()
             .p_6()
             .gap_4()
-            .when(!attention.is_empty(), |column| {
-                let message = attention
-                    .iter()
-                    .map(|(_, (_, text, _))| text.as_str())
-                    .collect::<Vec<_>>()
-                    .join(" · ");
-                let kinds: Vec<_> = attention.iter().map(|(kind, _)| *kind).collect();
-                let shell = cx.weak_entity();
-                column.child(
-                    h_flex()
-                        .id("attention")
-                        .test_support()
-                        .gap_3()
-                        .px_3()
-                        .py_2()
-                        .rounded_md()
-                        .bg(cx.theme().warning.opacity(0.08))
-                        .child(
-                            Icon::new(IconName::TriangleAlert)
-                                .size_4()
-                                .text_color(cx.theme().warning),
-                        )
-                        .child(div().flex_1().text_sm().child(message))
-                        .child(
-                            Popover::new("attention-popover")
-                                .trigger(
-                                    Button::new("attention-process")
-                                        .h_8()
-                                        .px_3()
-                                        .rounded_lg()
-                                        .label(t!("overview.attention.handle")),
-                                )
-                                .content(move |_, _, _| {
-                                    v_flex().gap_2().children(attention.iter().map(
-                                        |(kind, (id, text, label))| {
-                                            let shell = shell.clone();
-                                            let kind = *kind;
-                                            h_flex()
-                                                .gap_4()
-                                                .justify_between()
-                                                .child(text.clone())
-                                                .child(
-                                                    Button::new(*id)
-                                                        .h_8()
-                                                        .px_3()
-                                                        .rounded_lg()
-                                                        .label(label.clone())
-                                                        .on_click(move |_, window, cx| {
-                                                            shell
-                                                                .update(cx, |this, cx| match kind {
-                                                                    AttentionKind::Record(_) => {
-                                                                        this.new_snapshot(
-                                                                            window, cx,
-                                                                        )
-                                                                    }
-                                                                    AttentionKind::Backup(_) => {
-                                                                        this.export_backup(
-                                                                            window, cx,
-                                                                        )
-                                                                    }
-                                                                    AttentionKind::Quotes => this
-                                                                        .refresh_market(true, cx),
-                                                                })
-                                                                .ok();
-                                                        }),
-                                                )
-                                        },
-                                    ))
-                                }),
-                        )
-                        .child(
-                            Button::new("attention-close")
-                                .ghost()
-                                .xsmall()
-                                .icon(IconName::Close)
-                                .accessibility_label(t!("overview.attention.dismiss"))
-                                .on_click(cx.listener(move |this, _, _, cx| {
-                                    this.dismissed_attention.extend(kinds.iter().copied());
-                                    cx.notify();
-                                })),
-                        ),
-                )
-            })
             .child(
                 ui::card(cx)
                     .flex_shrink_0()
@@ -366,7 +381,7 @@ impl Shell {
                         h_flex()
                             .gap_2()
                             .child(ui::fade_price(
-                                ui::display(show(display)),
+                                ui::display(show(display), cx),
                                 self.market.read(cx).price_fade(),
                             ))
                             .when(use_record && selected.is_none(), |row| {
@@ -427,33 +442,62 @@ impl Shell {
                                     text.push_str(&t!("overview.net_worth.stale", days = days));
                                 }
                                 text
-                            })),
+                            }))
+                            .child(div().flex_1())
+                            .children(attention_chip),
                         subtitle,
                     ))
                     .when(shown.len() >= 2, |card| {
+                        let scrubbing = self.overview_point.is_some();
                         let count = shown.len();
                         let shell = cx.weak_entity();
+                        // 终点圆点：位置按图表的比例尺算（顶部留 10px，没有横轴）。
+                        let last = shown
+                            .last()
+                            .map(|point| point.net_worth.to_f64().unwrap_or_default());
+                        let (low, high) = (min - padding, max + padding);
+                        let end_dot = last.filter(|_| high > low).map(|value| {
+                            let y = CHART_TOP
+                                + (1. - ((value - low) / (high - low)) as f32)
+                                    * (CHART_HEIGHT - CHART_TOP);
+                            div()
+                                .absolute()
+                                .right(px(-4.))
+                                .top(px(y - 4.))
+                                .size_2()
+                                .rounded_full()
+                                .bg(chart_color)
+                                .border_1()
+                                .border_color(cx.theme().secondary)
+                        });
                         card.child(ui::scrub_chart(
                             "overview-scrub",
                             div()
                                 .id("overview-chart")
                                 .test_support()
-                                .h(px(188.))
+                                .relative()
+                                .h(px(CHART_HEIGHT))
                                 .w_full()
+                                .children(end_dot.filter(|_| !scrubbing))
                                 .child(
                                     AreaChart::new(shown)
                                         .id("net-worth-area")
                                         .x(|p| SharedString::from(p.date.to_string()))
                                         .y(|p| p.net_worth.to_f64().unwrap_or_default())
                                         .stroke(chart_color)
-                                        .fill(chart_color.opacity(0.13))
+                                        .fill(ui::area_fill(chart_color))
                                         .linear()
                                         .x_axis(false)
                                         .y_axis(false)
                                         .grid(false)
                                         .point_count(count)
                                         .y_domain(min - padding, max + padding)
-                                        .interactive(false)
+                                        .y_padding(CHART_TOP, 0.)
+                                        // 十字线和圆点跟随鼠标；金额在上面的大数字里，
+                                        // 浮层只写日期。
+                                        .tooltip_content(|point, _, cx| {
+                                            ui::caption(point.date.to_string(), cx)
+                                        })
                                         .appear_key(range.key())
                                         .accessibility_label(t!("overview.chart")),
                                 ),
@@ -497,6 +541,7 @@ impl Shell {
                             .child(ui::caption(t!("overview.chart.points"), cx)),
                     ),
             )
+            .child(kpis)
             .child(
                 h_flex()
                     .gap_4()
@@ -527,41 +572,80 @@ impl Shell {
                                 let assets = current.assets();
                                 let chart = PieChart::new(slices.clone())
                                     .id("overview-donut")
-                                    .inner_radius_ratio(0.71)
-                                    .outer_radius(39.)
+                                    .inner_radius_ratio(0.74)
+                                    .outer_radius(52.)
+                                    .pad_angle(0.035)
                                     .value(|(_, value, _)| value.to_f32().unwrap_or_default())
                                     .color(|(_, _, color)| *color)
                                     .interactive(false);
+                                let share = |value: Decimal| {
+                                    crate::format::percent(
+                                        value / assets * Decimal::ONE_HUNDRED,
+                                        false,
+                                    )
+                                };
                                 h_flex()
-                                    .items_start()
-                                    .gap_2()
-                                    .child(div().size(px(82.)).flex_shrink_0().child(chart))
-                                    .child(v_flex().flex_1().gap_1().children(
+                                    .items_center()
+                                    .gap_4()
+                                    .child(
+                                        div()
+                                            .relative()
+                                            .size(px(108.))
+                                            .flex_shrink_0()
+                                            .child(chart)
+                                            .child(
+                                                v_flex()
+                                                    .absolute()
+                                                    .inset_0()
+                                                    .items_center()
+                                                    .justify_center()
+                                                    .child(ui::caption(
+                                                        t!("allocation.total_assets"),
+                                                        cx,
+                                                    ))
+                                                    .child(
+                                                        div()
+                                                            .text_xs()
+                                                            .font_features(ui::tabular_numbers())
+                                                            .child(if hidden {
+                                                                crate::format::HIDDEN.to_owned()
+                                                            } else {
+                                                                crate::format::compact_tick(
+                                                                    assets
+                                                                        .to_f64()
+                                                                        .unwrap_or_default(),
+                                                                )
+                                                            }),
+                                                    ),
+                                            ),
+                                    )
+                                    .child(v_flex().flex_1().min_w_0().gap_1().children(
                                         slices.into_iter().map(|(class, value, color)| {
                                             h_flex()
-                                                .gap_1()
-                                                .justify_between()
+                                                .gap_2()
+                                                .items_center()
+                                                .text_xs()
                                                 .child(
-                                                    h_flex()
-                                                        .gap_1()
-                                                        .child(
-                                                            div()
-                                                                .size_1p5()
-                                                                .rounded_full()
-                                                                .bg(color),
-                                                        )
-                                                        .child(ui::caption(
-                                                            ui::asset_class_label(class),
-                                                            cx,
-                                                        )),
+                                                    div()
+                                                        .size_2()
+                                                        .rounded(px(2.))
+                                                        .flex_shrink_0()
+                                                        .bg(color),
                                                 )
-                                                .child(ui::caption(
-                                                    crate::format::percent(
-                                                        value / assets * Decimal::ONE_HUNDRED,
-                                                        false,
-                                                    ),
-                                                    cx,
-                                                ))
+                                                .child(
+                                                    div()
+                                                        .flex_1()
+                                                        .min_w(px(40.))
+                                                        .truncate()
+                                                        .child(ui::asset_class_label(class)),
+                                                )
+                                                .child(
+                                                    ui::number(share(value))
+                                                        .text_xs()
+                                                        .w(px(48.))
+                                                        .flex_shrink_0()
+                                                        .text_color(muted),
+                                                )
                                         }),
                                     ))
                             })
@@ -704,6 +788,111 @@ impl Shell {
             )
             .into_any_element()
     }
+
+    /// 净资产卡片下面的一排指标：总资产、负债、持仓盈亏、今年以来，前两个和最后一个带迷你走势。
+    #[allow(clippy::too_many_arguments)]
+    fn overview_kpis(
+        &self,
+        points: &[valuation::Point],
+        shown: &[valuation::Point],
+        current: &valuation::Valuation,
+        latest: &ledger::Snapshot,
+        currency: ledger::Fiat,
+        hidden: bool,
+        cx: &gpui_kit::App,
+    ) -> AnyElement {
+        let book = self.market.read(cx).book();
+        let fade = self.market.read(cx).price_fade();
+        let tile = |id: &'static str, label: SharedString| {
+            ui::card(cx)
+                .id(id)
+                .test_support()
+                .flex_1()
+                .min_w(px(180.))
+                .p_4()
+                .gap_1()
+                .child(ui::caption(label, cx))
+        };
+        let series = |pick: fn(&valuation::Point) -> Decimal| -> Vec<Decimal> {
+            shown.iter().map(pick).collect()
+        };
+        let spark = |id: &'static str, values: Vec<Decimal>, cx: &gpui_kit::App| {
+            let values = if hidden { Vec::new() } else { values };
+            div()
+                .w(px(84.))
+                .flex_shrink_0()
+                .child(ui::sparkline(id, &values, cx))
+        };
+        let amount_row = |value: gpui_kit::Div, spark: gpui_kit::Div| {
+            h_flex()
+                .justify_between()
+                .items_end()
+                .gap_2()
+                .child(div().min_w_0().child(ui::fade_price(value, fade)))
+                .child(spark)
+        };
+
+        let pnl = valuation::holding_pnl(latest, book, currency);
+        let year = TrendRange::YearToDate.select(points);
+        let ytd = year
+            .first()
+            .zip(year.last())
+            .filter(|_| year.len() >= 2)
+            .map(|(first, last)| valuation::change(first.net_worth, last.net_worth));
+        let ytd_values: Vec<Decimal> = year.iter().map(|point| point.net_worth).collect();
+
+        h_flex()
+            .id("overview-kpis")
+            .test_support()
+            .items_stretch()
+            .gap_4()
+            .flex_wrap()
+            .flex_shrink_0()
+            .child(
+                tile("overview-kpi-assets", t!("allocation.total_assets").into()).child(
+                    amount_row(
+                        ui::title_amount(ui::money(current.assets(), currency, hidden), cx),
+                        spark("overview-kpi-assets-spark", series(|p| p.assets), cx),
+                    ),
+                ),
+            )
+            .child(
+                tile(
+                    "overview-kpi-liabilities",
+                    t!("asset_class.liability").into(),
+                )
+                // 负债每月随账单起落，迷你走势只是噪声，不画。
+                .child(ui::fade_price(
+                    ui::title_amount(ui::money(current.liabilities(), currency, hidden), cx),
+                    fade,
+                )),
+            )
+            .child(
+                tile("overview-kpi-pnl", t!("assets.column.pnl").into()).child(ui::fade_price(
+                    ui::pnl_title(pnl, currency, hidden, cx),
+                    fade,
+                )),
+            )
+            .child(
+                tile("overview-kpi-ytd", t!("overview.kpi.ytd").into()).child(amount_row(
+                    match ytd {
+                        Some((delta, percent)) => ui::pnl_title(
+                            valuation::Pnl {
+                                amount: delta,
+                                percent,
+                                count: 1,
+                            },
+                            currency,
+                            hidden,
+                            cx,
+                        ),
+                        None => ui::title_number("—"),
+                    },
+                    spark("overview-kpi-ytd-spark", ytd_values, cx),
+                )),
+            )
+            .into_any_element()
+    }
 }
 
 #[cfg(test)]
@@ -743,6 +932,22 @@ mod tests {
             .collect::<Vec<_>>(),
             [AttentionKind::Quotes, newer_backup],
         );
+    }
+
+    #[test]
+    fn year_to_date_starts_from_the_last_record_of_the_previous_year() {
+        let points = [
+            point("2025-11-30"),
+            point("2025-12-31"),
+            point("2026-01-31"),
+            point("2026-02-28"),
+        ];
+        let dates: Vec<_> = TrendRange::YearToDate
+            .select(&points)
+            .iter()
+            .map(|point| point.date.to_string())
+            .collect();
+        assert_eq!(dates, ["2025-12-31", "2026-01-31", "2026-02-28"]);
     }
 
     #[test]

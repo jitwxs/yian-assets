@@ -119,3 +119,7 @@ status.exit_demo:
   en: "Exit Demo"
   zh-CN: "退出演示"
   zh-TW: "退出演示"
+status.online_at:
+  en: "Online · updated %{time}"
+  zh-CN: "已连接 · 更新于 %{time}"
+  zh-TW: "已連線 · 更新於 %{time}"

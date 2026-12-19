@@ -85,6 +85,8 @@ pub struct MarketService {
     search_task: Option<Task<()>>,
     price_generation: usize,
     last_price_change: Option<std::time::Instant>,
+    /// 最近一次取价里最新价变了的品种：涨为 true。供价格闪一下涨跌色。
+    moves: BTreeMap<String, bool>,
     /// 行情簿每变一次加一，供估值缓存判断是否过期。
     book_revision: u64,
 }
@@ -122,6 +124,7 @@ impl MarketService {
             search_task: None,
             price_generation: 0,
             last_price_change: None,
+            moves: BTreeMap::new(),
             book_revision: 0,
         }
     }
@@ -142,6 +145,14 @@ impl MarketService {
         self.last_price_change
             .filter(|instant| instant.elapsed() < crate::ui::PRICE_FADE_DURATION)
             .map(|_| self.price_generation)
+    }
+
+    /// 这个品种的价格刚刚变过：返回（本次取价的序号，是否上涨），闪烁结束后返回 `None`。
+    pub(crate) fn price_flash(&self, symbol: &str) -> Option<(usize, bool)> {
+        let rising = *self.moves.get(symbol)?;
+        self.last_price_change
+            .filter(|instant| instant.elapsed() < crate::ui::PRICE_FLASH_DURATION)
+            .map(|_| (self.price_generation, rising))
     }
 
     fn mark_price_change(&mut self) {
@@ -482,9 +493,18 @@ impl MarketService {
         if let Some(Err(error)) = self.storage.with(|store| store.put_many(&batch, now)) {
             eprintln!("cannot cache quotes: {error}");
         }
+        self.moves.clear();
         for (_, series) in fetched {
+            let symbol = series.symbol.clone();
+            let before = self.book.latest(&symbol).map(|price| price.value);
             self.book.insert(series);
             self.book_revision += 1;
+            let after = self.book.latest(&symbol).map(|price| price.value);
+            if let (Some(before), Some(after)) = (before, after)
+                && before != after
+            {
+                self.moves.insert(symbol, after > before);
+            }
         }
         failed
     }

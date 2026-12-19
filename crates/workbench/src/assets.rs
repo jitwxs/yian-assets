@@ -372,7 +372,8 @@ impl Shell {
         let prefs = self.preferences.read(cx);
         let currency = prefs.currency().fiat();
         let hidden = prefs.amounts_hidden();
-        let book = self.market.read(cx).book();
+        let market_service = self.market.read(cx);
+        let book = market_service.book();
         let values = valuation::value_snapshot(snapshot, book, currency, Basis::Latest);
         let recorded = valuation::value_snapshot(snapshot, book, currency, Basis::SnapshotDate);
         let previous = ledger.snapshots().iter().rev().nth(1).map(|snapshot| {
@@ -586,10 +587,27 @@ impl Shell {
                         .map_or_else(
                             || ui::number("—"),
                             |(trading, last, cost)| {
-                                ui::two_line(
-                                    ui::price(last, Some(trading), hidden),
-                                    masked(|| cost.map_or("—".to_owned(), ui::price_text), hidden),
-                                    cx,
+                                // 行情簿以雅虎代码为键。
+                                // 第一个价格来源就是这项持仓自己的价格（股票、币、金价）。
+                                let flash = market::instruments_for(holding)
+                                    .first()
+                                    .and_then(market::Instrument::yahoo_symbol)
+                                    .and_then(|symbol| market_service.price_flash(&symbol));
+                                ui::two_line_elements(
+                                    ui::flash_price(
+                                        ui::price(last, Some(trading), hidden),
+                                        flash.filter(|_| !hidden),
+                                        cx,
+                                    ),
+                                    ui::caption(
+                                        masked(
+                                            || cost.map_or("—".to_owned(), ui::price_text),
+                                            hidden,
+                                        ),
+                                        cx,
+                                    )
+                                    .font_features(ui::tabular_numbers())
+                                    .text_right(),
                                 )
                             },
                         ),
@@ -658,7 +676,7 @@ impl Shell {
                         .aria_expanded(expanded)
                         .px_3()
                         .gap_3()
-                        .h(px(52.))
+                        .h(px(42.))
                         .flex_shrink_0()
                         .border_b_1()
                         .border_color(border)
@@ -669,11 +687,14 @@ impl Shell {
                                 .flex_1()
                                 .min_w_0()
                                 .gap_2()
-                                .child(ui::holding_avatar(
-                                    entry.holding,
-                                    ledger.account(entry.account),
-                                    cx,
-                                ))
+                                .child(
+                                    ui::holding_avatar(
+                                        entry.holding,
+                                        ledger.account(entry.account),
+                                        cx,
+                                    )
+                                    .size_6(),
+                                )
                                 .child(ui::asset_title(name, ui::caption(subtitle, cx).truncate())),
                         )
                         .child(div().w(px(142.)).flex_shrink_0().child(ui::two_line(
@@ -779,10 +800,18 @@ impl Shell {
                         h_flex()
                             .gap_2()
                             .h_6()
-                            .child(ui::caption(t!("allocation.total_assets"), cx)),
+                            .justify_between()
+                            .child(ui::caption(t!("allocation.total_assets"), cx))
+                            // 各期总资产的走势，和总览一致；隐私模式下不画。
+                            .when(!hidden, |row| {
+                                let history = crate::valuations::history(cx);
+                                let assets: Vec<Decimal> =
+                                    history.points.iter().map(|point| point.assets).collect();
+                                row.child(ui::sparkline("assets-card-total-spark", &assets, cx))
+                            }),
                     )
                     .child(ui::fade_price(
-                        ui::title_number(ui::money(values.assets(), currency, hidden)),
+                        ui::title_amount(ui::money(values.assets(), currency, hidden), cx),
                         self.market.read(cx).price_fade(),
                     ))
                     .child(

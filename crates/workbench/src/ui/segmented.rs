@@ -54,8 +54,8 @@ impl Toggle {
         let mut toggle = BaseToggle::new(self.id)
             .checked(self.checked)
             .px_3()
-            .h_8()
-            .rounded(px(8.))
+            .h_7()
+            .rounded(px(7.))
             .text_sm();
         if let Some(label) = self.label {
             toggle = toggle.label(label);
@@ -66,7 +66,7 @@ impl Toggle {
         if self.checked {
             toggle
                 .bg(selected)
-                .text_color(theme.foreground)
+                .text_color(theme.primary)
                 .border_1()
                 .border_color(theme.border)
                 .shadow_sm()

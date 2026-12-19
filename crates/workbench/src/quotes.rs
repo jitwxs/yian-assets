@@ -630,7 +630,7 @@ impl Shell {
         let book = self.market.read(cx).book();
         let code = entry.code.clone();
         let picked = code.clone();
-        let (price, pill, closes) = if entry.is_fund() {
+        let (price, pill, closes, flash) = if entry.is_fund() {
             (
                 ui::two_line(
                     ui::number(if hidden {
@@ -644,6 +644,7 @@ impl Shell {
                 ),
                 div().w(px(72.)),
                 Vec::new(),
+                None,
             )
         } else {
             let feed = self.feed(entry, book, display);
@@ -661,6 +662,7 @@ impl Shell {
                 price,
                 ui::change_pill(feed_book.change_percent(&feed.symbol), cx),
                 closes,
+                self.market.read(cx).price_flash(&feed.symbol),
             )
         };
         let id = SharedString::from(format!("quote-{code}"));
@@ -685,7 +687,7 @@ impl Shell {
                 )
                 .flex_1(),
             )
-            .child(price.flex_shrink_0())
+            .child(ui::flash_price(price.flex_shrink_0().px_1(), flash, cx))
             .child(pill.flex_shrink_0());
         let pick = cx.listener(move |this, _, _, cx| {
             this.select_quote(picked.clone(), cx);
@@ -841,19 +843,14 @@ impl Shell {
         let muted = cx.theme().muted_foreground;
         let price_text = |price: Decimal| feed.currency.format(price);
         let height = 276.;
-        let chart: AnyElement = if bars.len() < 2 {
+        let chart: AnyElement = if bars.len() < 2 && loading {
+            ui::chart_skeleton(height, t!("quotes.chart.loading"), cx)
+        } else if bars.len() < 2 {
             v_flex()
                 .h(px(height))
                 .justify_center()
                 .items_center()
-                .child(ui::caption(
-                    if loading {
-                        t!("quotes.chart.loading")
-                    } else {
-                        t!("quotes.chart.not_enough")
-                    },
-                    cx,
-                ))
+                .child(ui::caption(t!("quotes.chart.not_enough"), cx))
                 .into_any_element()
         } else {
             let is_candle = self.quotes.chart == ChartKind::Candles;
@@ -923,7 +920,7 @@ impl Shell {
                             .x(date)
                             .y(|bar| bar.close.to_f64().unwrap_or_default())
                             .stroke(color)
-                            .fill(color.opacity(0.15))
+                            .fill(ui::area_fill(color))
                             .linear()
                             .point_count(count)
                             .y_domain(min, max)
@@ -1100,7 +1097,7 @@ impl Shell {
                     .role(Role::Label)
                     .aria_label(text.clone())
                     .child(ui::fade_price(
-                        ui::display(text),
+                        ui::display(text, cx),
                         self.market.read(cx).price_fade(),
                     ))
                     .when(entry.kind == Kind::Gold, |row| {
@@ -1224,12 +1221,9 @@ impl Shell {
                     )
                     .into_any_element()
             }
-            Some(IntradayStatus::Loading) => v_flex()
-                .h(px(height))
-                .justify_center()
-                .items_center()
-                .child(ui::caption(t!("quotes.intraday.loading"), cx))
-                .into_any_element(),
+            Some(IntradayStatus::Loading) => {
+                ui::chart_skeleton(height, t!("quotes.intraday.loading"), cx)
+            }
             Some(IntradayStatus::Unavailable) | None => v_flex()
                 .h(px(height))
                 .justify_center()
@@ -1687,7 +1681,7 @@ impl Shell {
                     .x(|(date, _)| SharedString::from(date.to_string()))
                     .y(|(_, nav)| nav.to_f64().unwrap_or_default())
                     .stroke(color)
-                    .fill(color.opacity(0.15))
+                    .fill(ui::area_fill(color))
                     .linear()
                     .y_domain(scale.low, scale.high)
                     .y_tick_count(scale.count())
@@ -1767,7 +1761,7 @@ impl Shell {
                     .child(
                         h_flex()
                             .gap_2()
-                            .child(ui::display(show_nav(nav)))
+                            .child(ui::display(show_nav(nav), cx))
                             .child(ui::info_tip("quote-fund-info", t!("quotes.fund_info"))),
                     )
                     .child(

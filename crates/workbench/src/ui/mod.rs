@@ -130,11 +130,14 @@ fn pnl_amount(delta: Decimal, currency: Fiat, hidden: bool, cx: &App) -> Div {
 fn pnl_parts(amount: Div, percent: Option<Decimal>, cx: &App) -> Div {
     h_flex()
         .items_baseline()
-        .gap_2()
+        .gap_1p5()
         .flex_wrap()
         .child(amount)
         .when_some(percent, |row, percent| {
-            row.child(change_percent(percent, cx))
+            row.child(
+                number(format!("({})", format::percent(percent, true)))
+                    .text_color(change_color(percent, cx).opacity(0.85)),
+            )
         })
 }
 
@@ -164,7 +167,7 @@ fn change_text(delta: Decimal, percent: Option<Decimal>, currency: Fiat, hidden:
     };
     let amount = money(delta, currency, hidden);
     match percent {
-        Some(percent) => format!("{arrow}{sign}{amount}  {}", format::percent(percent, true)),
+        Some(percent) => format!("{arrow}{sign}{amount} ({})", format::percent(percent, true)),
         None => format!("{arrow}{sign}{amount}"),
     }
 }
@@ -205,8 +208,50 @@ pub(crate) fn number(value: impl Into<SharedString>) -> Div {
         .child(value.into())
 }
 
-pub(crate) fn display(value: impl Into<SharedString>) -> Div {
-    number(value).text_size(px(40.)).text_left()
+/// 首屏的大金额：40px，货币符号和小数部分小一号、浅一色。
+pub(crate) fn display(value: impl Into<SharedString>, cx: &App) -> Div {
+    split_amount_view(value.into(), px(40.), cx)
+}
+
+/// 卡片标题处的金额：20px，同样弱化符号和小数。
+pub(crate) fn title_amount(value: impl Into<SharedString>, cx: &App) -> Div {
+    split_amount_view(value.into(), px(20.), cx)
+}
+
+fn split_amount_view(text: SharedString, size: gpui_kit::Pixels, cx: &App) -> Div {
+    let (prefix, whole, rest) = split_amount(&text);
+    let small = size * 0.58;
+    let muted = cx.theme().muted_foreground;
+    h_flex()
+        .items_baseline()
+        .font_features(tabular_numbers())
+        .when(!prefix.is_empty(), |row| {
+            row.child(
+                div()
+                    .text_size(small)
+                    .text_color(muted)
+                    .mr(size * 0.06)
+                    .child(prefix),
+            )
+        })
+        .child(div().text_size(size).child(whole))
+        .when(!rest.is_empty(), |row| {
+            row.child(div().text_size(small).text_color(muted).child(rest))
+        })
+}
+
+/// 把金额拆成「符号 / 整数 / 小数及单位」：`¥1,234.56` → (`¥`, `1,234`, `.56`)。
+/// 没有数字（例如隐私模式的圆点）时整段当作整数部分。
+fn split_amount(text: &str) -> (String, String, String) {
+    let Some(start) = text.find(|c: char| c.is_ascii_digit()) else {
+        return (String::new(), text.to_owned(), String::new());
+    };
+    let (prefix, body) = text.split_at(start);
+    let end = body
+        .find(|c: char| !(c.is_ascii_digit() || c == ','))
+        .unwrap_or(body.len());
+    let (whole, rest) = body.split_at(end);
+    (prefix.to_owned(), whole.to_owned(), rest.to_owned())
 }
 
 pub(crate) fn caption(value: impl Into<SharedString>, cx: &App) -> Div {
@@ -246,17 +291,13 @@ pub(crate) fn change_percent(percent: Decimal, cx: &App) -> Div {
     number(format::percent(percent, true)).text_color(change_color(percent, cx))
 }
 
+/// 列表里的涨跌幅：只给文字上色，不铺底色，一屏十几行也不吵。
 pub(crate) fn change_pill(percent: Option<Decimal>, cx: &App) -> Div {
-    let background = percent
-        .filter(|p| !p.is_zero())
-        .map_or(cx.theme().muted, |p| change_color(p, cx).opacity(0.15));
     percent
-        .map_or_else(|| caption("—", cx), |p| change_percent(p, cx).text_xs())
+        .map_or_else(|| caption("—", cx), |p| change_percent(p, cx))
         .w(px(72.))
         .py_1()
-        .rounded(px(6.))
-        .bg(background)
-        .text_center()
+        .text_right()
 }
 
 pub(crate) fn quantity_change(delta: Decimal, hidden: bool, cx: &App) -> Div {
@@ -357,6 +398,15 @@ pub(crate) fn hero_balance(
                 .aria_label(label),
         )
         .child(changes)
+}
+
+/// 面积图的填充：从线的颜色向下渐变到透明。
+pub(crate) fn area_fill(color: Hsla) -> gpui_kit::Background {
+    gpui_kit::linear_gradient(
+        180.,
+        gpui_kit::linear_color_stop(color.opacity(0.30), 0.),
+        gpui_kit::linear_color_stop(color.opacity(0.), 1.),
+    )
 }
 
 pub(crate) fn range_chips(
@@ -481,6 +531,58 @@ pub(crate) fn fade_price(value: Div, generation: Option<usize>) -> impl IntoElem
     })
 }
 
+/// 图表还在加载：一块和图表同高的骨架，中间写着在加载什么。
+pub(crate) fn chart_skeleton(
+    height: f32,
+    label: impl Into<SharedString>,
+    cx: &App,
+) -> gpui_kit::AnyElement {
+    div()
+        .relative()
+        .h(px(height))
+        .w_full()
+        .child(
+            gpui_kit::component::skeleton::Skeleton::new()
+                .size_full()
+                .rounded(px(8.)),
+        )
+        .child(
+            h_flex()
+                .absolute()
+                .inset_0()
+                .justify_center()
+                .items_center()
+                .child(caption(label, cx)),
+        )
+        .into_any_element()
+}
+
+/// 价格变动后底色闪一下的时长。
+pub(crate) const PRICE_FLASH_DURATION: std::time::Duration = std::time::Duration::from_millis(700);
+
+/// 刷新行情后价格变了：底色按涨跌色闪一下再褪去，像行情终端那样。
+/// 系统开了「减弱动态效果」时不闪。
+pub(crate) fn flash_price(
+    value: Div,
+    flash: Option<(usize, bool)>,
+    cx: &App,
+) -> gpui_kit::AnyElement {
+    let Some((generation, rising)) = flash.filter(|_| !cx.reduce_motion()) else {
+        return value.into_any_element();
+    };
+    use gpui_kit::{Animation, AnimationExt as _};
+    let delta = if rising { Decimal::ONE } else { -Decimal::ONE };
+    let color = change_color(delta, cx);
+    value
+        .rounded(px(4.))
+        .with_animation(
+            ("market-price-flash", generation),
+            Animation::new(PRICE_FLASH_DURATION),
+            move |value, frame| value.bg(color.opacity(0.28 * (1. - frame))),
+        )
+        .into_any_element()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -494,7 +596,7 @@ mod tests {
                 Fiat::Cny,
                 false
             ),
-            "▲ +¥1,234.50  +1.26%"
+            "▲ +¥1,234.50 (+1.26%)"
         );
         assert_eq!(
             change_text(Decimal::new(-80, 0), None, Fiat::Usd, false),
@@ -507,11 +609,11 @@ mod tests {
                 Fiat::Cny,
                 true
             ),
-            format!("▼ {}  -2.00%", format::HIDDEN)
+            format!("▼ {} (-2.00%)", format::HIDDEN)
         );
         assert_eq!(
             change_text(Decimal::ZERO, Some(Decimal::ZERO), Fiat::Cny, false),
-            "+¥0.00  +0.00%"
+            "+¥0.00 (+0.00%)"
         );
     }
 
@@ -535,6 +637,31 @@ mod tests {
         assert_eq!(
             tabular_numbers().tag_value_list(),
             &[("tnum".to_owned(), 1)]
+        );
+    }
+
+    #[test]
+    fn amounts_split_into_symbol_whole_and_fraction() {
+        let split = |text: &str| {
+            let (a, b, c) = split_amount(text);
+            (a, b, c)
+        };
+        assert_eq!(
+            split("¥1,234.56"),
+            ("¥".into(), "1,234".into(), ".56".into())
+        );
+        assert_eq!(
+            split("HK$341.00"),
+            ("HK$".into(), "341".into(), ".00".into())
+        );
+        assert_eq!(
+            split("7.1234 X"),
+            (String::new(), "7".into(), ".1234 X".into())
+        );
+        assert_eq!(split("-$80"), ("-$".into(), "80".into(), String::new()));
+        assert_eq!(
+            split(format::HIDDEN),
+            (String::new(), format::HIDDEN.into(), String::new())
         );
     }
 

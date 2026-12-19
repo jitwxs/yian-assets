@@ -669,32 +669,48 @@ fn balance_chart(projection: &Projection, display: Fiat, cx: &App) -> AnyElement
         .gap_2()
         .child(ui::caption(title.clone(), cx))
         .child(
-            div()
+            h_flex()
                 .id("cash-flow-balance-plot")
                 .test_support()
                 .w_full()
                 .h_48()
+                .items_start()
                 .child(
-                    AreaChart::new(projection.series.clone())
-                        .id("cash-flow-balance-area")
-                        .name(t!("cash_flow.series"))
-                        .accessibility_label(title)
-                        .x(|point| point.0.format("%m/%d").to_string())
-                        .y(|point| point.1.to_f64().unwrap_or_default())
-                        .tooltip_title(|point| point.0.to_string().into())
-                        .tooltip_value(move |point, _, _| ui::money(point.1, display, false).into())
-                        .stroke(color)
-                        .fill(color.opacity(0.12))
-                        .step_after()
-                        .point_count(count)
-                        .y_axis(true)
-                        .y_domain(scale.low, scale.high)
-                        .y_tick_count(4)
-                        .x_tick_count(6)
-                        .reference_line(0.0)
-                        .grid(true)
-                        .grid_dashed(true)
-                        .appear(false),
+                    div().flex_1().min_w_0().h_full().child(
+                        AreaChart::new(projection.series.clone())
+                            .id("cash-flow-balance-area")
+                            .name(t!("cash_flow.series"))
+                            .accessibility_label(title)
+                            .x(|point| point.0.format("%m/%d").to_string())
+                            .y(|point| point.1.to_f64().unwrap_or_default())
+                            .tooltip_title(|point| point.0.to_string().into())
+                            .tooltip_value(move |point, _, _| {
+                                ui::money(point.1, display, false).into()
+                            })
+                            .stroke(color)
+                            .fill(ui::area_fill(color))
+                            .step_after()
+                            .point_count(count)
+                            .y_axis(false)
+                            .y_domain(scale.low, scale.high)
+                            .y_tick_count(scale.count())
+                            .x_tick_count(6)
+                            .reference_line(0.0)
+                            .grid(true)
+                            .grid_dashed(true)
+                            .appear(false),
+                    ),
+                )
+                .child(
+                    crate::quotes::value_axis(
+                        scale.low,
+                        scale.high,
+                        192.,
+                        &scale.ticks(),
+                        scale.step,
+                        |value, _| crate::format::compact_tick(value),
+                    )
+                    .text_color(cx.theme().muted_foreground),
                 ),
         )
         .into_any_element()

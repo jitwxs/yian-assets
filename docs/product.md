@@ -13,7 +13,7 @@ Yian Assets is a local-first desktop ledger for recording assets over time, unde
 
 ## Overview
 
-Overview brings together net worth, today's change and change since the previous record, estimated annual dividends, a net-worth chart, allocation, daily movers and accounts. Change the chart period or follow the links to allocation, quotes and accounts for details.
+Overview brings together net worth, today's change and change since the previous record, estimated annual dividends and a net-worth chart. Below it a row of tiles shows total assets, liabilities, holding P&L and the change this year, followed by allocation, daily movers and accounts. The chart period can be 1M, 3M, 6M, YTD, 1Y or All; hover over the chart to see the date and amount of a record. Reminders such as an overdue backup sit in the top-right corner of the net-worth card. Follow the links to allocation, quotes and accounts for details.
 
 ![Overview with demo data](images/overview.png)
 

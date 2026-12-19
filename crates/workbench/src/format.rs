@@ -100,6 +100,35 @@ pub(crate) fn integer_tick(value: f64) -> String {
     group_digits(&format!("{value:.0}"))
 }
 
+/// 坐标轴上的大数缩写：中文用「万 / 亿」，其他语言用 K / M / B。
+pub(crate) fn compact_tick(value: f64) -> String {
+    compact_number(value, rust_i18n::locale().starts_with("zh"))
+}
+
+fn compact_number(value: f64, chinese: bool) -> String {
+    let magnitude = value.abs();
+    let (scaled, unit) = if chinese {
+        if magnitude >= 1e8 {
+            (value / 1e8, "亿")
+        } else if magnitude >= 1e4 {
+            (value / 1e4, "万")
+        } else {
+            (value, "")
+        }
+    } else if magnitude >= 1e9 {
+        (value / 1e9, "B")
+    } else if magnitude >= 1e6 {
+        (value / 1e6, "M")
+    } else if magnitude >= 1e3 {
+        (value / 1e3, "K")
+    } else {
+        (value, "")
+    };
+    let text = format!("{scaled:.2}");
+    let text = text.trim_end_matches('0').trim_end_matches('.');
+    format!("{text}{unit}")
+}
+
 /// 按三位一组格式化十进制字符串的整数部分，保留符号和小数。
 pub(crate) fn group_digits(text: &str) -> String {
     let (sign, magnitude) = text
@@ -154,6 +183,15 @@ pub fn rise_fall(cx: &gpui_kit::App) -> (gpui_kit::Hsla, gpui_kit::Hsla) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn axis_ticks_abbreviate_large_numbers_by_language() {
+        assert_eq!(compact_number(1_200_000., true), "120万");
+        assert_eq!(compact_number(250_000_000., true), "2.5亿");
+        assert_eq!(compact_number(800., true), "800");
+        assert_eq!(compact_number(1_200_000., false), "1.2M");
+        assert_eq!(compact_number(-45_000., false), "-45K");
+    }
 
     fn dec(text: &str) -> Decimal {
         text.parse().unwrap()

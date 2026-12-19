@@ -290,7 +290,7 @@ impl Shell {
                     .justify_center()
                     .items_center()
                     .child(ui::caption(t!("allocation.total_assets"), cx))
-                    .child(ui::title_number(ui::money(total, currency, hidden))),
+                    .child(ui::title_amount(ui::money(total, currency, hidden), cx)),
             );
         let current = ui::card(cx).id("allocation-current").test_support().child(
             h_flex().gap_6().items_center().child(ring).child(
