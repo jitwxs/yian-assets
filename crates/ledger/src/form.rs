@@ -24,7 +24,7 @@ pub enum FormKind {
 
 impl FormKind {
     /// 文本字段的标签键，按表单顺序。
-    fn keys(self) -> &'static [&'static str] {
+    pub fn keys(self) -> &'static [&'static str] {
         match self {
             Self::Fiat => &["form.amount"],
             Self::Crypto => &["form.quantity", "form.unit_cost"],

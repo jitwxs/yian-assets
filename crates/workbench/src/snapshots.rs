@@ -13,14 +13,15 @@ use gpui_kit::{
     SharedString, StatefulInteractiveElement as _, Styled as _, TestSupportExt as _, div,
     prelude::FluentBuilder as _, px,
 };
-use ledger::{AccountKind, Draft, Fiat, FormKind, Holding, identity, primary_amount};
+use ledger::{Draft, Fiat, FormKind, Holding, identity, primary_amount};
 use rust_i18n::t;
 
 use crate::assets::quantity;
-use crate::editor::{Editor, FieldInput, Row, addable};
+use crate::editor::{Editor, Row, SheetTarget, addable, primary_field};
 use crate::format;
 use crate::ledger_model::DataSource;
 use crate::shell::Shell;
+use crate::tools::common::{MenuAction, menu_button, row_menu};
 use crate::ui;
 
 impl Shell {
@@ -349,85 +350,16 @@ impl Shell {
                     })),
             );
         }
-        list = list.child(match &editor.adding {
-            None => Button::new("editor-new-account")
+        list = list.child(
+            Button::new("editor-new-account")
                 .ghost()
                 .h_8()
                 .px_3()
                 .rounded_lg()
+                .icon(IconName::Plus)
                 .label(t!("editor.new_account"))
-                .on_click(cx.listener(|this, _, window, cx| this.begin_new_account(window, cx)))
-                .into_any_element(),
-            Some(adding) => v_flex()
-                .gap_2()
-                .p_2()
-                .border_1()
-                .border_color(border)
-                .rounded_md()
-                .child(
-                    div()
-                        .id("new-account-name")
-                        .test_support()
-                        .child(Input::new(&adding.name)),
-                )
-                .child(
-                    ui::segmented("new-account-kind")
-                        .children(AccountKind::ALL.iter().enumerate().map(|(index, kind)| {
-                            ui::Toggle::new(SharedString::from(format!("kind-{index}")))
-                                .label(kind.label())
-                                .checked(index == adding.kind)
-                        }))
-                        .on_click(cx.listener(|this, checked: &Vec<bool>, _, cx| {
-                            if let Some(index) = checked.iter().position(|on| *on) {
-                                this.set_new_account_kind(index, cx);
-                            }
-                        })),
-                )
-                .child(
-                    ui::segmented("new-account-region")
-                        .children(crate::editor::REGIONS.iter().enumerate().map(
-                            |(index, region)| {
-                                ui::Toggle::new(SharedString::from(format!("region-{index}")))
-                                    .label(region.label())
-                                    .checked(index == adding.region)
-                            },
-                        ))
-                        .on_click(cx.listener(|this, checked: &Vec<bool>, _, cx| {
-                            if let Some(index) = checked.iter().position(|on| *on) {
-                                this.set_new_account_region(index, cx);
-                            }
-                        })),
-                )
-                .when_some(adding.error.clone(), |column, error| {
-                    column.child(div().text_xs().text_color(danger).child(error))
-                })
-                .child(
-                    h_flex()
-                        .gap_2()
-                        .child(
-                            Button::new("new-account-add")
-                                .h_8()
-                                .px_3()
-                                .rounded_lg()
-                                .label(t!("common.add"))
-                                .on_click(cx.listener(|this, _, window, cx| {
-                                    this.confirm_new_account(window, cx)
-                                })),
-                        )
-                        .child(
-                            Button::new("new-account-cancel")
-                                .ghost()
-                                .h_8()
-                                .px_3()
-                                .rounded_lg()
-                                .label(t!("common.cancel"))
-                                .on_click(
-                                    cx.listener(|this, _, _, cx| this.cancel_new_account(cx)),
-                                ),
-                        ),
-                )
-                .into_any_element(),
-        });
+                .on_click(cx.listener(|this, _, window, cx| this.open_new_account(window, cx))),
+        );
 
         let left = v_flex()
             .w(px(260.))
@@ -594,26 +526,132 @@ impl Shell {
             .collect();
         let hidden = self.preferences.read(cx).amounts_hidden();
 
-        let mut rows = v_flex().gap_4();
+        let header = h_flex()
+            .px_2()
+            .pb_1()
+            .gap_3()
+            .border_b_1()
+            .border_color(border)
+            .text_xs()
+            .text_color(muted)
+            .child(div().flex_1().min_w_0().child(t!("editor.column.holding")))
+            .child(
+                div()
+                    .w(PREVIOUS_WIDTH)
+                    .text_right()
+                    .child(t!("editor.column.previous")),
+            )
+            .child(div().w(CURRENT_WIDTH).child(t!("editor.column.current")))
+            .child(
+                div()
+                    .w(CHANGE_WIDTH)
+                    .text_right()
+                    .child(t!("editor.column.change")),
+            )
+            .child(div().w(MENU_WIDTH));
+        let empty = editor.rows.is_empty() && removed.is_empty();
+        let mut table = v_flex().id("editor-holdings").test_support().child(header);
         for (row_index, row) in editor.rows.iter().enumerate() {
-            rows = rows.child(self.editor_row(editor, row_index, row, &base, window, cx));
+            table = table.child(self.editor_row(editor, row_index, row, &base, window, cx));
         }
-
-        let mut adders = h_flex().gap_2().flex_wrap();
-        for kind in addable(account.kind()) {
-            let kind = *kind;
-            adders = adders.child(
-                Button::new(SharedString::from(format!("add-{kind:?}")))
-                    .outline()
-                    .h_8()
-                    .px_3()
-                    .rounded_lg()
-                    .label(t!("editor.add_holding", kind = kind.title()))
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.add_editor_row(kind, window, cx)
-                    })),
+        if !removed.is_empty() {
+            table = table.child(v_flex().id("editor-removed").test_support().children(
+                removed.into_iter().map(|(id, before)| {
+                    let prior = if hidden {
+                        format::HIDDEN.to_owned()
+                    } else {
+                        quantity(&before)
+                    };
+                    h_flex()
+                        .px_2()
+                        .py_2()
+                        .gap_3()
+                        .items_center()
+                        .border_b_1()
+                        .border_color(border)
+                        .text_sm()
+                        .text_color(muted)
+                        .child(
+                            h_flex()
+                                .flex_1()
+                                .min_w_0()
+                                .gap_2()
+                                .child(
+                                    ui::holding_avatar(&before, Some(account), cx)
+                                        .size_6()
+                                        .opacity(0.52),
+                                )
+                                .child(
+                                    div().truncate().line_through().child(holding_name(&before)),
+                                ),
+                        )
+                        .child(
+                            div()
+                                .w(PREVIOUS_WIDTH)
+                                .text_right()
+                                .line_through()
+                                .child(prior),
+                        )
+                        .child(div().w(CURRENT_WIDTH).child(t!("editor.removed")))
+                        .child(
+                            h_flex().w(CHANGE_WIDTH + MENU_WIDTH).justify_end().child(
+                                Button::new(id)
+                                    .ghost()
+                                    .small()
+                                    .label(t!("common.undo"))
+                                    .on_click(cx.listener(move |this, _, window, cx| {
+                                        this.restore_editor_holding(before.clone(), window, cx)
+                                    })),
+                            ),
+                        )
+                }),
+            ));
+        }
+        if empty {
+            table = table.child(
+                div()
+                    .id("editor-no-holdings")
+                    .test_support()
+                    .px_2()
+                    .py_4()
+                    .text_sm()
+                    .text_color(muted)
+                    .child(t!("editor.no_holdings")),
             );
         }
+
+        let kinds = addable(account.kind());
+        let add_button = Button::new("add-holding")
+            .outline()
+            .h_8()
+            .px_3()
+            .rounded_lg()
+            .icon(IconName::Plus);
+        let adder = if let [kind] = kinds {
+            let kind = *kind;
+            add_button
+                .label(t!("editor.add_holding", kind = kind.title()))
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    this.open_holding_sheet(SheetTarget::New(kind), window, cx)
+                }))
+                .into_any_element()
+        } else {
+            let shell = cx.weak_entity();
+            let actions = kinds
+                .iter()
+                .map(|&kind| {
+                    let shell = shell.clone();
+                    MenuAction::new(kind.title(), move |window, cx| {
+                        shell
+                            .update(cx, |this, cx| {
+                                this.open_holding_sheet(SheetTarget::New(kind), window, cx)
+                            })
+                            .ok();
+                    })
+                })
+                .collect();
+            menu_button(add_button.label(t!("editor.add_holding_menu")), actions).into_any_element()
+        };
 
         let issues: Vec<AnyElement> = if editor.show_errors {
             editor
@@ -678,61 +716,8 @@ impl Shell {
                                 account.region().label()
                             ))),
                     )
-                    .child(rows)
-                    .when(!removed.is_empty(), |column| {
-                        column.child(
-                            v_flex()
-                                .id("editor-removed")
-                                .test_support()
-                                .gap_1()
-                                .children(removed.into_iter().map(|(id, before)| {
-                                    let prior = if hidden {
-                                        format::HIDDEN.to_owned()
-                                    } else {
-                                        quantity(&before)
-                                    };
-                                    h_flex()
-                                        .gap_3()
-                                        .py_1()
-                                        .border_b_1()
-                                        .border_color(border)
-                                        .text_sm()
-                                        .text_color(muted)
-                                        .child(
-                                            div()
-                                                .w(gpui_kit::rems(7.))
-                                                .line_through()
-                                                .child(before.label()),
-                                        )
-                                        .child(
-                                            div()
-                                                .w(gpui_kit::rems(7.))
-                                                .text_right()
-                                                .line_through()
-                                                .child(prior),
-                                        )
-                                        .child(div().flex_1().line_through().child("—"))
-                                        .child(
-                                            Button::new(id)
-                                                .ghost()
-                                                .h_8()
-                                                .px_3()
-                                                .rounded_lg()
-                                                .label(t!("common.undo"))
-                                                .on_click(cx.listener(
-                                                    move |this, _, window, cx| {
-                                                        this.restore_editor_holding(
-                                                            before.clone(),
-                                                            window,
-                                                            cx,
-                                                        )
-                                                    },
-                                                )),
-                                        )
-                                })),
-                        )
-                    })
-                    .child(adders)
+                    .child(table)
+                    .child(h_flex().child(adder))
                     .when(!issues.is_empty(), |column| {
                         column.child(
                             v_flex()
@@ -797,14 +782,15 @@ impl Shell {
         window: &gpui_kit::Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let muted = cx.theme().muted_foreground;
-        let danger = cx.theme().danger;
+        let theme = cx.theme();
+        let (muted, danger, border, hover, active) = (
+            theme.muted_foreground,
+            theme.danger,
+            theme.border,
+            theme.list_hover,
+            theme.list_active,
+        );
         let kind = row.form.kind();
-        let amount_field = match kind {
-            FormKind::Fiat | FormKind::Crypto | FormKind::Gold => 0,
-            FormKind::GoldBar | FormKind::Stock | FormKind::TermDeposit => 1,
-            FormKind::Fund => 2,
-        };
         let current = row
             .index
             .and_then(|index| editor.draft.position(index))
@@ -825,171 +811,195 @@ impl Shell {
         });
         let change = current
             .zip(previous)
-            .map(|(now, before)| primary_amount(now) - primary_amount(before));
+            .map(|(now, before)| primary_amount(now) - primary_amount(before))
+            .map(|delta| ui::quantity_change(delta, hidden, cx));
         let name = current.map_or_else(|| kind.title().into_owned(), holding_name);
-        let change = change.map(|delta| ui::quantity_change(delta, hidden, cx));
-        // 定期填了年化就当场算出到期收益。
-        let interest = match row.form.to_holding() {
-            Ok(Holding::TermDeposit(deposit)) => deposit
-                .expected_return()
-                .map(|value| ui::money(value, deposit.currency(), hidden)),
-            _ => None,
-        };
+        let error = row.error.clone().filter(|_| editor.show_errors);
         let invalid = editor.show_errors
-            && (row.error.is_some()
-                || row.index.is_some_and(|position| {
-                    editor
-                        .issues
-                        .iter()
-                        .any(|issue| Draft::position_index(issue.path()) == Some(position))
-                }));
-        let picker =
-            |id: &'static str,
-             label,
-             options: Vec<&'static str>,
-             selected,
-             select: fn(&mut Shell, usize, usize, &mut Context<Shell>)| {
-                h_flex()
-                    .gap_2()
-                    .items_center()
-                    .child(div().text_sm().text_color(muted).child(label))
-                    .child({
-                        let shell = cx.weak_entity();
-                        ui::dropdown(
-                            SharedString::from(format!("{id}-{row_index}")),
-                            options
-                                .iter()
-                                .map(|option| SharedString::from(*option))
-                                .collect(),
-                            selected,
-                            move |index, _, cx| {
-                                shell
-                                    .update(cx, |this, cx| select(this, row_index, index, cx))
-                                    .ok();
-                            },
-                        )
+            && (row.error.is_some() || row.index.is_some_and(|index| editor.has_issue(index)));
+        let detail = current.map_or_else(
+            || kind.title().into_owned(),
+            |holding| holding_detail(holding, hidden),
+        );
+        let focused = row.focus_handle(cx).is_focused(window);
+        let unit = crate::holding_sheet::unit(&row.form);
+        let avatar = current
+            .map_or_else(
+                || ui::form_avatar(kind, cx),
+                |holding| ui::holding_avatar(holding, editor.account(), cx),
+            )
+            .size_6();
+        let shell = cx.weak_entity();
+        let open = {
+            let shell = shell.clone();
+            MenuAction::new(t!("editor.edit_details"), move |window, cx| {
+                shell
+                    .update(cx, |this, cx| {
+                        this.open_holding_sheet(SheetTarget::Row(row_index), window, cx)
                     })
-            };
-        let choice = kind.choice().map(|(label, options)| {
-            picker(
-                "choice",
-                label,
-                options,
-                row.form.choice_index(),
-                Self::set_row_choice,
-            )
-        });
-        let cost_currency = (kind == FormKind::Crypto).then(|| {
-            let selected = Fiat::ALL
-                .iter()
-                .position(|&currency| currency == row.form.crypto_cost_currency())
-                .expect("all supported cost currencies are selectable");
-            picker(
-                "cost-currency",
-                t!("editor.cost_currency"),
-                Fiat::ALL.iter().map(|currency| currency.code()).collect(),
-                selected,
-                Self::set_row_crypto_cost_currency,
-            )
-        });
+                    .ok();
+            })
+        };
+        let remove = MenuAction::new(t!("common.remove"), move |window, cx| {
+            shell
+                .update(cx, |this, cx| this.remove_editor_row(row_index, window, cx))
+                .ok();
+        })
+        .danger();
 
-        let fields =
-            kind.labels().into_iter().zip(&row.inputs).enumerate().map(
-                |(field, (label, input))| {
-                    v_flex()
-                        .gap_1()
-                        .min_w_24()
-                        .flex_1()
-                        .child(div().text_xs().text_color(muted).child(
-                            if kind.is_optional(field) {
-                                t!("editor.optional", field = label)
-                            } else {
-                                label
-                            },
-                        ))
-                        .child(
-                            div()
-                                .id(SharedString::from(format!("field-{row_index}-{field}")))
-                                .test_support()
-                                .when(invalid, |field| {
-                                    field.border_1().border_color(danger).rounded_md()
-                                })
-                                .child(match input {
-                                    FieldInput::Text(input) => Input::new(input)
-                                        .small()
-                                        .when(field == amount_field, |input| {
-                                            input
-                                                .font_features(ui::tabular_numbers())
-                                                .text_size(px(20.))
-                                        })
-                                        .into_any_element(),
-                                    // 选填的日期可以清空，必填的不行。
-                                    FieldInput::Date(state) => DatePicker::new(state)
-                                        .small()
-                                        .placeholder(t!("editor.choose_date"))
-                                        .cleanable(kind.is_optional(field))
-                                        .into_any_element(),
-                                }),
-                        )
-                },
-            );
-
-        let focused = row
-            .inputs
-            .iter()
-            .any(|input| input.focus_handle(cx).is_focused(window));
-        ui::card(cx)
+        h_flex()
             .id(SharedString::from(format!("row-{row_index}")))
             .test_support()
-            .p_3()
-            .gap_2()
-            .when(focused, |card| card.bg(cx.theme().list_active))
+            .px_2()
+            .py_1p5()
+            .gap_3()
+            .items_center()
+            .border_b_1()
+            .border_color(border)
+            .when(focused, |row| row.bg(active))
             .child(
                 h_flex()
+                    .id(SharedString::from(format!("row-open-{row_index}")))
+                    .test_support()
+                    .flex_1()
+                    .min_w_0()
                     .gap_2()
+                    .px_1()
+                    .py_0p5()
+                    .rounded_md()
+                    .items_center()
+                    .hover(|cell| cell.bg(hover))
+                    .child(avatar)
                     .child(
-                        current
-                            .map_or_else(
-                                || ui::form_avatar(kind, cx),
-                                |holding| ui::holding_avatar(holding, editor.account(), cx),
-                            )
-                            .size_6(),
+                        v_flex()
+                            .min_w_0()
+                            .child(div().text_sm().truncate().child(name))
+                            .child(match error {
+                                Some(error) => div().text_xs().text_color(danger).child(error),
+                                None => div().text_xs().text_color(muted).truncate().child(detail),
+                            }),
                     )
-                    .child(div().flex_1().text_sm().child(name))
-                    .child(ui::caption(
-                        t!("editor.previous_value", value = previous_text),
-                        cx,
-                    ))
-                    .children(change)
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.open_holding_sheet(SheetTarget::Row(row_index), window, cx)
+                    })),
+            )
+            .child(
+                div()
+                    .w(PREVIOUS_WIDTH)
+                    .text_right()
+                    .text_sm()
+                    .text_color(muted)
+                    .font_features(ui::tabular_numbers())
+                    .child(previous_text),
+            )
+            .child(
+                div()
+                    .id(SharedString::from(format!(
+                        "field-{row_index}-{}",
+                        primary_field(kind)
+                    )))
+                    .test_support()
+                    .w(CURRENT_WIDTH)
+                    .when(invalid, |field| {
+                        field.border_1().border_color(danger).rounded_md()
+                    })
                     .child(
-                        Button::new(SharedString::from(format!("remove-{row_index}")))
-                            .ghost()
-                            .h_8()
-                            .px_3()
-                            .rounded_lg()
-                            .label(t!("common.remove"))
-                            .on_click(cx.listener(move |this, _, window, cx| {
-                                this.remove_editor_row(row_index, window, cx)
-                            })),
+                        Input::new(&row.input)
+                            .small()
+                            .font_features(ui::tabular_numbers())
+                            .suffix(div().text_xs().text_color(muted).child(unit)),
                     ),
             )
-            .children(choice)
-            .child(h_flex().items_end().gap_2().flex_wrap().children(fields))
-            .children(
-                interest.map(|interest| {
-                    ui::caption(t!("editor.term_interest", interest = interest), cx)
-                }),
+            .child(
+                h_flex()
+                    .w(CHANGE_WIDTH)
+                    .justify_end()
+                    .text_sm()
+                    .children(change),
             )
-            .children(cost_currency)
-            .when_some(
-                row.error.clone().filter(|_| editor.show_errors),
-                |column, error| column.child(div().text_xs().text_color(danger).child(error)),
-            )
+            .child(div().w(MENU_WIDTH).child(row_menu(
+                SharedString::from(format!("row-menu-{row_index}")),
+                t!("editor.row_actions", name = holding_label(current, kind)),
+                vec![open, remove],
+            )))
             .into_any_element()
     }
 }
 
-fn holding_name(holding: &Holding) -> String {
+const PREVIOUS_WIDTH: gpui_kit::Pixels = px(132.);
+const CURRENT_WIDTH: gpui_kit::Pixels = px(176.);
+const CHANGE_WIDTH: gpui_kit::Pixels = px(96.);
+const MENU_WIDTH: gpui_kit::Pixels = px(28.);
+
+fn holding_label(holding: Option<&Holding>, kind: FormKind) -> String {
+    holding.map_or_else(|| kind.title().into_owned(), holding_name)
+}
+
+/// 表格里名称下面的一行：种类，以及详情里才改的那些字段的当前值。
+fn holding_detail(holding: &Holding, hidden: bool) -> String {
+    let number = |value: rust_decimal::Decimal| {
+        if hidden {
+            format::HIDDEN.to_owned()
+        } else {
+            format::group_digits(&value.normalize().to_string())
+        }
+    };
+    let mut parts = vec![FormKind::of(holding).title().into_owned()];
+    match holding {
+        Holding::Fiat(_) | Holding::Gold(_) => {}
+        Holding::Crypto(coin) => {
+            if let (Some(cost), Some(currency)) = (coin.unit_cost(), coin.cost_currency()) {
+                parts.push(
+                    t!(
+                        "editor.detail.unit_cost",
+                        cost = number(cost),
+                        currency = currency.code()
+                    )
+                    .into_owned(),
+                );
+            }
+        }
+        Holding::GoldBar(bar) => {
+            if let Some(cost) = bar.cost() {
+                parts.push(
+                    t!(
+                        "editor.detail.cost",
+                        cost = number(cost),
+                        currency = Fiat::Cny.code()
+                    )
+                    .into_owned(),
+                );
+            }
+        }
+        Holding::Stock(stock) => parts.push(
+            t!(
+                "editor.detail.cost",
+                cost = number(stock.total_cost()),
+                currency = stock.cost_currency().code()
+            )
+            .into_owned(),
+        ),
+        Holding::Fund(fund) => {
+            parts.push(fund.code().to_owned());
+            parts.push(t!("editor.detail.nav", nav = fund.nav().normalize()).into_owned());
+            if let Some(date) = fund.nav_date() {
+                parts.push(date.to_string());
+            }
+        }
+        Holding::TermDeposit(term) => {
+            parts.push(match term.start_date() {
+                Some(start) => format!("{start} → {}", term.maturity_date()),
+                None => format!("→ {}", term.maturity_date()),
+            });
+            if let Some(apr) = term.apr() {
+                parts.push(t!("editor.detail.apr", apr = apr.normalize()).into_owned());
+            }
+        }
+    }
+    parts.join(" · ")
+}
+
+pub(crate) fn holding_name(holding: &Holding) -> String {
     match holding {
         Holding::Fiat(balance) => balance.currency().code(),
         Holding::Crypto(coin) => coin.asset().code(),

@@ -41,7 +41,7 @@ Quotes combines holdings and a watchlist with prices, changes, charts and statis
 
 ## Records
 
-Records lists snapshots by date and provides actions to review, edit and compare them. Choose **New** to enter a snapshot manually or use AI-assisted entry, then save it. Periodic records provide the history used throughout the app. Demo records are read-only.
+Records lists snapshots by date and provides actions to review, edit and compare them. Choose **New** to enter a snapshot manually or use AI-assisted entry, then save it. Entry goes account by account: each holding is one row showing last time's figure, and you only type this time's amount or quantity, then press Return to confirm the account and move to the next. Details that rarely change, such as the name, currency, dates or APR, are edited in a side drawer opened from the holding's name; new holdings are added there too. Periodic records provide the history used throughout the app. Demo records are read-only.
 
 ![Snapshot records](images/records.png)
 

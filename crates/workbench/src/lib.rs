@@ -8,6 +8,7 @@ mod assets;
 mod data_flow;
 mod editor;
 mod format;
+mod holding_sheet;
 mod i18n;
 mod icon_assets;
 mod ledger_model;

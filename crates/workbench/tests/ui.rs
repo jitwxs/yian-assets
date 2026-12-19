@@ -1181,13 +1181,83 @@ fn a_new_account_can_be_added_in_the_editor(cx: &mut TestAppContext) {
         window.render_frame(cx);
         window.click("editor-new-account", cx);
         window.render_frame(cx);
+        // 新账户在对话框里填，不在账户列表里展开。
+        assert!(window.has_active_dialog(cx));
         window.click("new-account-name", cx);
         window.input("新钱包", cx);
-        window.click("new-account-add", cx);
+        window.click("new-account-save", cx);
         window.render_frame(cx);
+        assert!(!window.has_active_dialog(cx));
         assert!(window.try_find("editor-account-新钱包").is_some());
+        // 新账户还没有持仓：表格里给出说明。
+        assert!(window.try_find("editor-no-holdings").is_some());
     })
     .unwrap();
+}
+
+#[gpui_kit::test]
+fn the_editor_lists_one_amount_per_holding_and_edits_the_rest_in_a_drawer(cx: &mut TestAppContext) {
+    let (handle, shell) = open_demo(cx);
+    cx.simulate_window_resize(handle, size(px(1200.), px(2400.)));
+    cx.update_window(handle, |_, window, cx| {
+        window.press(workbench::shortcut!("n"), cx);
+        window.render_frame(cx);
+        assert!(window.try_find("editor-holdings").is_some());
+        // 表格里每行只有数量一个输入框，其余字段不展开。
+        assert!(window.try_find("row-0").is_some());
+        assert!(window.try_find("holding-form").is_none());
+    })
+    .unwrap();
+    let draft_amount =
+        |cx: &mut TestAppContext| cx.update(|cx| shell.read(cx).has_unsaved_snapshot());
+
+    // 点名称打开详情抽屉；取消后什么都不变。
+    click(cx, handle, "row-open-0");
+    assert!(exists(cx, handle, "holding-form"));
+    click(cx, handle, "holding-cancel");
+    assert!(!exists(cx, handle, "holding-form"));
+    assert!(!draft_amount(cx));
+
+    // 在银行账户里加一笔定期：选种类后在抽屉里填，点「添加」才进表格。
+    let bank = cx.update(|cx| {
+        let ledger = workbench::LedgerModel::global(cx).read(cx).ledger().clone();
+        ledger
+            .accounts()
+            .iter()
+            .find(|account| account.kind() == ledger::AccountKind::Bank)
+            .unwrap()
+            .name()
+            .to_owned()
+    });
+    cx.update_window(handle, |_, window, cx| {
+        shell.update(cx, |shell, cx| {
+            shell.select_editor_account(&bank, window, cx)
+        });
+        window.render_frame(cx);
+    })
+    .unwrap();
+    let rows_before = cx.update_window(handle, |_, window, _| {
+        (0..50)
+            .take_while(|index| {
+                window
+                    .try_find(gpui_kit::SharedString::from(format!("row-{index}")))
+                    .is_some()
+            })
+            .count()
+    });
+    let rows_before = rows_before.unwrap();
+    // 银行账户能加法币、定期、基金：第二项是定期。
+    pick(cx, handle, "add-holding", 1);
+    assert!(exists(cx, handle, "holding-form"));
+    type_into(cx, handle, "holding-name", "三年期");
+    type_into(cx, handle, "holding-principal", "50000");
+    type_into(cx, handle, "holding-apr", "2.5");
+    // 填了年化就算出到期收益。
+    assert!(exists(cx, handle, "holding-preview"));
+    click(cx, handle, "holding-save");
+    assert!(!exists(cx, handle, "holding-form"));
+    assert!(exists(cx, handle, leak(format!("row-{rows_before}"))));
+    assert!(draft_amount(cx));
 }
 
 #[gpui_kit::test]
@@ -2255,8 +2325,8 @@ fn the_editor_shows_progress_and_what_was_dropped_since_last_time(cx: &mut TestA
         );
     })
     .unwrap();
-    cx.update_window(handle, |_, window, cx| window.click("remove-0", cx))
-        .unwrap();
+    // 行尾菜单的第二项是「移除」。
+    pick(cx, handle, "row-menu-0", 1);
     cx.update_window(handle, |_, window, cx| {
         window.render_frame(cx);
         assert!(
@@ -2827,8 +2897,10 @@ fn crypto_cost_can_be_set_and_cleared_in_the_snapshot_editor(cx: &mut TestAppCon
     };
 
     edit(cx);
-    type_into(cx, handle, "field-0-1", "60000");
-    pick(cx, handle, "cost-currency-0", 2);
+    click(cx, handle, "row-open-0");
+    type_into(cx, handle, "holding-unit_cost", "60000");
+    pick(cx, handle, "holding-cost_currency", 2);
+    click(cx, handle, "holding-save");
     click(cx, handle, "editor-save");
     assert_eq!(
         saved_cost(),
@@ -2840,13 +2912,15 @@ fn crypto_cost_can_be_set_and_cleared_in_the_snapshot_editor(cx: &mut TestAppCon
     );
 
     edit(cx);
+    click(cx, handle, "row-open-0");
     cx.update_window(handle, |_, window, cx| {
         window.render_frame(cx);
-        window.click("field-0-1", cx);
+        window.click("holding-unit_cost", cx);
         window.press(workbench::shortcut!("a"), cx);
         window.press("backspace", cx);
     })
     .unwrap();
+    click(cx, handle, "holding-save");
     assert!(cx.update(|cx| shell.read(cx).has_unsaved_snapshot()));
     cx.update_window(handle, |_, window, cx| {
         window.press(workbench::shortcut!("s"), cx);

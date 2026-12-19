@@ -10,42 +10,41 @@ use gpui_kit::component::{WindowExt as _, button::ButtonVariant, notification::N
 use gpui_kit::{
     App, AppContext as _, Context, Entity, FocusHandle, Focusable as _, Subscription, Window,
 };
-use ledger::{Account, AccountKind, Draft, Fiat, FormKind, Holding, HoldingForm, Issue, Region};
+use ledger::{Account, AccountKind, Draft, FormKind, Holding, HoldingForm, Issue, Region};
 
 use crate::data_flow::show_problem;
 use crate::navigation::Destination;
 use crate::shell::Shell;
 
-/// 编辑器里的一行持仓。
+/// 编辑器里的一行持仓。表格里只直接改数量（`input`），其余字段在详情抽屉里改。
 pub(crate) struct Row {
-    /// 在草稿里的序号。表单还没填到合法时为 `None`，此时草稿里没有这一项。
+    /// 在草稿里的序号。数量写不合法时，草稿保持最后一次合法的值。
     pub index: Option<usize>,
     pub form: HoldingForm,
-    pub inputs: Vec<FieldInput>,
+    pub input: Entity<InputState>,
     pub error: Option<String>,
 }
 
-/// 一个字段的控件：文本框，或者日期字段用的日期控件。
-pub(crate) enum FieldInput {
-    Text(Entity<InputState>),
-    Date(Entity<DatePickerState>),
-}
-
-impl FieldInput {
+impl Row {
     pub fn focus_handle(&self, cx: &App) -> FocusHandle {
-        match self {
-            Self::Text(input) => input.read(cx).focus_handle(cx),
-            Self::Date(state) => state.read(cx).focus_handle(cx),
-        }
+        self.input.read(cx).focus_handle(cx)
     }
 }
 
-/// 正在填写的新账户。
-pub(crate) struct NewAccount {
-    pub name: Entity<InputState>,
-    pub kind: usize,
-    pub region: usize,
-    pub error: Option<String>,
+/// 每种持仓在表格里直接改的那个字段：金额、数量、克数、份额或本金。
+pub(crate) fn primary_field(kind: FormKind) -> usize {
+    match kind {
+        FormKind::Fiat | FormKind::Crypto | FormKind::Gold => 0,
+        FormKind::GoldBar | FormKind::Stock | FormKind::TermDeposit => 1,
+        FormKind::Fund => 2,
+    }
+}
+
+/// 详情抽屉编辑的对象：表格里已有的一行，或者要新加的一种持仓。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum SheetTarget {
+    Row(usize),
+    New(FormKind),
 }
 
 pub(crate) struct Editor {
@@ -58,7 +57,6 @@ pub(crate) struct Editor {
     pub rows: Vec<Row>,
     pub date_picker: Entity<DatePickerState>,
     pub date_error: Option<String>,
-    pub adding: Option<NewAccount>,
     /// 来自 AI 导入的说明，以及没能转换、需要手动处理的原文。
     pub import_notes: Vec<String>,
     pub notes_open: bool,
@@ -105,6 +103,13 @@ impl Editor {
     /// 当前账户里还有没改对的行。
     pub fn has_row_errors(&self) -> bool {
         self.rows.iter().any(|row| row.error.is_some())
+    }
+
+    /// 草稿里第 `index` 项有没有校验问题。
+    pub fn has_issue(&self, index: usize) -> bool {
+        self.issues
+            .iter()
+            .any(|issue| Draft::position_index(issue.path()) == Some(index))
     }
 
     pub fn account(&self) -> Option<&Account> {
@@ -207,7 +212,6 @@ impl Shell {
             rows: Vec::new(),
             date_picker,
             date_error: None,
-            adding: None,
             import_notes: Vec::new(),
             notes_open: false,
             import_unresolved: Vec::new(),
@@ -249,7 +253,6 @@ impl Shell {
             return;
         };
         editor.account = Some(name.to_owned());
-        editor.adding = None;
         self.rebuild_rows(window, cx);
     }
 
@@ -271,11 +274,8 @@ impl Shell {
             rows.push(row);
             subscriptions.append(&mut subs);
         }
-        // 光标落在第一个输入框上，不碰鼠标也能直接改数。
-        let first = rows
-            .first()
-            .and_then(|row| row.inputs.first())
-            .map(|input| input.focus_handle(cx));
+        // 光标落在第一行的数量上，不碰鼠标也能直接改数。
+        let first = rows.first().map(|row| row.focus_handle(cx));
         if let Some(editor) = &mut self.editor {
             editor.rows = rows;
             editor.row_subscriptions = subscriptions;
@@ -294,90 +294,51 @@ impl Shell {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> (Row, Vec<Subscription>) {
-        let mut inputs = Vec::new();
-        let mut subscriptions = Vec::new();
         let hidden = self.preferences.read(cx).amounts_hidden();
-        for (field, text) in form.texts().iter().enumerate() {
-            if form.kind().is_date(field) {
-                let state = crate::ui::date::date_state(window, cx, text.trim().parse().ok());
-                subscriptions.push(cx.subscribe(
-                    &state,
-                    move |this, state, _: &DatePickerEvent, cx| {
-                        let text = crate::ui::date::picked_date(state.read(cx))
-                            .map(|date| date.to_string())
-                            .unwrap_or_default();
-                        this.on_row_text(row_index, field, &text, cx);
-                    },
-                ));
-                inputs.push(FieldInput::Date(state));
-                continue;
-            }
-            let masked = hidden && amount_field(form.kind(), field);
-            let input = cx.new(|cx| {
-                InputState::new(window, cx)
-                    .default_value(text.clone())
-                    .masked(masked)
-            });
-            subscriptions.push(cx.subscribe_in(
-                &input,
-                window,
-                move |this, input, event, window, cx| match event {
-                    InputEvent::Focus | InputEvent::Blur => cx.notify(),
-                    InputEvent::Change => {
-                        let text = input.read(cx).value().to_string();
-                        this.on_row_text(row_index, field, &text, cx);
-                    }
-                    InputEvent::PressEnter {
-                        secondary: false,
-                        shift: false,
-                    } => this.mark_reviewed(window, cx),
-                    _ => {}
-                },
-            ));
-            inputs.push(FieldInput::Text(input));
-        }
+        let text = form.texts()[primary_field(form.kind())].clone();
+        let input = cx.new(|cx| {
+            InputState::new(window, cx)
+                .default_value(text)
+                .masked(hidden)
+        });
+        let subscription = cx.subscribe_in(
+            &input,
+            window,
+            move |this, input, event, window, cx| match event {
+                InputEvent::Focus | InputEvent::Blur => cx.notify(),
+                InputEvent::Change => {
+                    let text = input.read(cx).value().to_string();
+                    this.on_row_text(row_index, &text, cx);
+                }
+                InputEvent::PressEnter {
+                    secondary: false,
+                    shift: false,
+                } => this.mark_reviewed(window, cx),
+                _ => {}
+            },
+        );
         (
             Row {
                 index,
                 form,
-                inputs,
+                input,
                 error: None,
             },
-            subscriptions,
+            vec![subscription],
         )
     }
 
-    fn on_row_text(&mut self, row: usize, field: usize, text: &str, cx: &mut Context<Self>) {
+    fn on_row_text(&mut self, row: usize, text: &str, cx: &mut Context<Self>) {
         if let Some(editor) = &mut self.editor
             && let Some(row) = editor.rows.get_mut(row)
         {
+            let field = primary_field(row.form.kind());
+            if row.form.texts()[field] == text {
+                return;
+            }
             row.form.set_text(field, text);
         }
         self.apply_row(row, cx);
-    }
-
-    pub fn set_row_choice(&mut self, row: usize, choice: usize, cx: &mut Context<Self>) {
-        if let Some(editor) = &mut self.editor
-            && let Some(row) = editor.rows.get_mut(row)
-        {
-            row.form.set_choice(choice);
-        }
-        self.apply_row(row, cx);
-    }
-
-    pub(crate) fn set_row_crypto_cost_currency(
-        &mut self,
-        row_index: usize,
-        choice: usize,
-        cx: &mut Context<Self>,
-    ) {
-        if let Some(editor) = &mut self.editor
-            && let Some(row) = editor.rows.get_mut(row_index)
-            && let Some(&currency) = Fiat::ALL.get(choice)
-        {
-            row.form.set_crypto_cost_currency(currency);
-            self.apply_row(row_index, cx);
-        }
     }
 
     /// 把一行的表单写回草稿。写不合法就记下原因，草稿保持原样。
@@ -403,18 +364,60 @@ impl Shell {
         cx.notify();
     }
 
-    /// 给当前账户加一行空白持仓。
-    pub fn add_editor_row(&mut self, kind: FormKind, window: &mut Window, cx: &mut Context<Self>) {
-        let today = Local::now().date_naive();
+    /// 打开详情抽屉：改已有的一行，或者新加一种持仓。
+    pub(crate) fn open_holding_sheet(
+        &mut self,
+        target: SheetTarget,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let Some(editor) = &self.editor else { return };
-        let row_index = editor.rows.len();
-        let (row, subscriptions) =
-            self.make_row(row_index, None, HoldingForm::blank(kind, today), window, cx);
-        if let Some(editor) = &mut self.editor {
-            editor.rows.push(row);
-            editor.row_subscriptions.extend(subscriptions);
-        }
-        // 币种、币种类这样不需要再填别的字段的行，默认值就合法，立刻进草稿。
+        let form = match target {
+            SheetTarget::Row(row) => match editor.rows.get(row) {
+                Some(row) => row.form.clone(),
+                None => return,
+            },
+            SheetTarget::New(kind) => HoldingForm::blank(kind, Local::now().date_naive()),
+        };
+        let hidden = self.preferences.read(cx).amounts_hidden();
+        let spec = crate::holding_sheet::spec(cx.weak_entity(), target, form, hidden, window, cx);
+        crate::tools::common::open_form(spec, window, cx);
+    }
+
+    /// 详情抽屉提交：表单已经通过校验。
+    pub(crate) fn commit_holding(
+        &mut self,
+        target: SheetTarget,
+        form: HoldingForm,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(editor) = &mut self.editor else {
+            return;
+        };
+        let row_index = match target {
+            SheetTarget::Row(row_index) => {
+                let Some(row) = editor.rows.get_mut(row_index) else {
+                    return;
+                };
+                let text = form.texts()[primary_field(form.kind())].clone();
+                row.form = form;
+                row.input
+                    .update(cx, |input, cx| input.set_value(text, window, cx));
+                row_index
+            }
+            SheetTarget::New(_) => {
+                let row_index = editor.rows.len();
+                let (row, subscriptions) = self.make_row(row_index, None, form, window, cx);
+                let focus = row.focus_handle(cx);
+                if let Some(editor) = &mut self.editor {
+                    editor.rows.push(row);
+                    editor.row_subscriptions.extend(subscriptions);
+                }
+                window.defer(cx, move |window, cx| focus.focus(window, cx));
+                row_index
+            }
+        };
         self.apply_row(row_index, cx);
     }
 
@@ -450,13 +453,8 @@ impl Shell {
         let hidden = self.preferences.read(cx).amounts_hidden();
         if let Some(editor) = &self.editor {
             for row in &editor.rows {
-                for (field, input) in row.inputs.iter().enumerate() {
-                    if let FieldInput::Text(input) = input
-                        && amount_field(row.form.kind(), field)
-                    {
-                        input.update(cx, |state, cx| state.set_masked(hidden, window, cx));
-                    }
-                }
+                row.input
+                    .update(cx, |state, cx| state.set_masked(hidden, window, cx));
             }
         }
     }
@@ -478,30 +476,20 @@ impl Shell {
                 .map(|position| position.account().to_owned());
             if let Some(account) = account {
                 self.select_editor_account(&account, window, cx);
-                if let Some(input) = self
-                    .editor
-                    .as_ref()
-                    .and_then(|editor| {
-                        editor
-                            .rows
-                            .iter()
-                            .find(|row| row.index == Some(position_ix))
-                    })
-                    .and_then(|row| row.inputs.first())
-                {
-                    input.focus_handle(cx).focus(window, cx);
+                if let Some(row) = self.editor.as_ref().and_then(|editor| {
+                    editor
+                        .rows
+                        .iter()
+                        .find(|row| row.index == Some(position_ix))
+                }) {
+                    row.focus_handle(cx).focus(window, cx);
                 }
                 return;
             }
         }
         if let Some(editor) = &self.editor {
-            if let Some(field) = editor
-                .rows
-                .iter()
-                .find(|row| row.error.is_some())
-                .and_then(|row| row.inputs.first())
-            {
-                field.focus_handle(cx).focus(window, cx);
+            if let Some(row) = editor.rows.iter().find(|row| row.error.is_some()) {
+                row.focus_handle(cx).focus(window, cx);
             } else {
                 editor
                     .date_picker
@@ -547,72 +535,71 @@ impl Shell {
         self.select_editor_account(&name, window, cx);
     }
 
-    pub fn begin_new_account(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let name = cx.new(|cx| InputState::new(window, cx).placeholder(t!("editor.account_name")));
-        if let Some(editor) = &mut self.editor {
-            editor.adding = Some(NewAccount {
-                name,
-                kind: 0,
-                region: 0,
-                error: None,
-            });
-            cx.notify();
-        }
+    /// 新增账户：小对话框里填名称、类型和地区。
+    pub fn open_new_account(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        use crate::tools::common::{Field, Form, FormSpec, open_form};
+        let shell = cx.weak_entity();
+        let fields = vec![
+            Field::text(
+                window,
+                cx,
+                "name",
+                t!("editor.account_name"),
+                "",
+                t!("editor.account_name_placeholder"),
+            ),
+            Field::select(
+                "kind",
+                t!("editor.account_kind"),
+                AccountKind::ALL
+                    .iter()
+                    .map(|kind| kind.label().into_owned()),
+                0,
+            ),
+            Field::select(
+                "region",
+                t!("editor.account_region"),
+                REGIONS.iter().map(|region| region.label().into_owned()),
+                0,
+            ),
+        ];
+        let spec = FormSpec {
+            id: "new-account",
+            title: t!("editor.new_account_title").into_owned(),
+            submit_label: t!("common.add").into(),
+            form: Form::new(fields),
+            submit: std::rc::Rc::new(move |form, window, cx| {
+                let account = Account::new(
+                    form.text("name", cx),
+                    AccountKind::ALL[form.choice("kind")],
+                    REGIONS[form.choice("region")],
+                );
+                shell
+                    .update(cx, |shell, cx| {
+                        shell.add_editor_account(account, window, cx)
+                    })
+                    .unwrap_or(Ok(()))
+            }),
+            preview: None,
+            dialog: true,
+        };
+        open_form(spec, window, cx);
     }
 
-    pub fn cancel_new_account(&mut self, cx: &mut Context<Self>) {
-        if let Some(editor) = &mut self.editor {
-            editor.adding = None;
-            cx.notify();
-        }
-    }
-
-    pub fn set_new_account_kind(&mut self, kind: usize, cx: &mut Context<Self>) {
-        if let Some(adding) = self
-            .editor
-            .as_mut()
-            .and_then(|editor| editor.adding.as_mut())
-        {
-            adding.kind = kind;
-            cx.notify();
-        }
-    }
-
-    pub fn set_new_account_region(&mut self, region: usize, cx: &mut Context<Self>) {
-        if let Some(adding) = self
-            .editor
-            .as_mut()
-            .and_then(|editor| editor.adding.as_mut())
-        {
-            adding.region = region;
-            cx.notify();
-        }
-    }
-
-    pub fn confirm_new_account(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    /// 把新账户加进草稿并切过去。名称重复之类的问题原样返回给表单显示。
+    pub fn add_editor_account(
+        &mut self,
+        account: Account,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Result<(), String> {
         let Some(editor) = &mut self.editor else {
-            return;
+            return Ok(());
         };
-        let Some(adding) = &mut editor.adding else {
-            return;
-        };
-        let name = adding.name.read(cx).value().to_string();
-        let account = Account::new(
-            name.trim(),
-            AccountKind::ALL[adding.kind],
-            REGIONS[adding.region],
-        );
-        match editor.draft.add_account(account) {
-            Ok(()) => {
-                editor.adding = None;
-                let name = name.trim().to_owned();
-                self.select_editor_account(&name, window, cx);
-            }
-            Err(reason) => {
-                adding.error = Some(reason);
-                cx.notify();
-            }
-        }
+        let name = account.name().to_owned();
+        editor.draft.add_account(account)?;
+        self.select_editor_account(&name, window, cx);
+        Ok(())
     }
 
     /// 保存。没通过校验时不保存，显示全部问题。
@@ -775,15 +762,6 @@ impl Shell {
                     true
                 })
         });
-    }
-}
-
-fn amount_field(kind: FormKind, field: usize) -> bool {
-    match kind {
-        FormKind::Fiat | FormKind::Crypto | FormKind::Gold => true,
-        FormKind::GoldBar | FormKind::Stock => field > 0,
-        FormKind::Fund => matches!(field, 2 | 3 | 5),
-        FormKind::TermDeposit => matches!(field, 1 | 4),
     }
 }
 

@@ -123,14 +123,6 @@ editor.optional:
   en: "%{field} (optional)"
   zh-CN: "%{field}（选填）"
   zh-TW: "%{field}（選填）"
-editor.choose_date:
-  en: "Choose a date"
-  zh-CN: "选择日期"
-  zh-TW: "選擇日期"
-editor.previous_value:
-  en: "Last %{value}"
-  zh-CN: "上期 %{value}"
-  zh-TW: "上期 %{value}"
 editor.term_interest:
   en: "Interest at maturity %{interest} (principal × APR × days ÷ 365)"
   zh-CN: "到期收益 %{interest}（本金 × 年化 × 天数 ÷ 365）"
@@ -355,3 +347,87 @@ breakdown.info:
   en: "Start + increase − decrease + revaluation = end"
   zh-CN: "期初 + 增加 − 减少 + 估值变化 = 期末"
   zh-TW: "期初 + 增加 − 減少 + 估值變化 = 期末"
+editor.column.holding:
+  en: "Holding"
+  zh-CN: "持仓"
+  zh-TW: "持倉"
+editor.column.previous:
+  en: "Last time"
+  zh-CN: "上期"
+  zh-TW: "上期"
+editor.column.current:
+  en: "This time"
+  zh-CN: "本期"
+  zh-TW: "本期"
+editor.column.change:
+  en: "Change"
+  zh-CN: "变化"
+  zh-TW: "變化"
+editor.unit.grams:
+  en: "g"
+  zh-CN: "克"
+  zh-TW: "克"
+editor.unit.shares:
+  en: "shares"
+  zh-CN: "股"
+  zh-TW: "股"
+editor.unit.fund_units:
+  en: "units"
+  zh-CN: "份"
+  zh-TW: "份"
+editor.detail.cost:
+  en: "Cost %{cost} %{currency}"
+  zh-CN: "成本 %{cost} %{currency}"
+  zh-TW: "成本 %{cost} %{currency}"
+editor.detail.unit_cost:
+  en: "Cost %{cost} %{currency} each"
+  zh-CN: "每枚成本 %{cost} %{currency}"
+  zh-TW: "每枚成本 %{cost} %{currency}"
+editor.detail.nav:
+  en: "NAV %{nav}"
+  zh-CN: "净值 %{nav}"
+  zh-TW: "淨值 %{nav}"
+editor.detail.apr:
+  en: "APR %{apr}%"
+  zh-CN: "年化 %{apr}%"
+  zh-TW: "年化 %{apr}%"
+editor.edit_details:
+  en: "Edit Details…"
+  zh-CN: "编辑详情…"
+  zh-TW: "編輯詳情…"
+editor.row_actions:
+  en: "Actions for %{name}"
+  zh-CN: "%{name} 的操作"
+  zh-TW: "%{name} 的操作"
+editor.add_holding_menu:
+  en: "Add Holding"
+  zh-CN: "添加持仓"
+  zh-TW: "新增持倉"
+editor.no_holdings:
+  en: "No holdings in this account yet"
+  zh-CN: "这个账户还没有持仓"
+  zh-TW: "這個帳戶還沒有持倉"
+editor.removed:
+  en: "Removed"
+  zh-CN: "已移除"
+  zh-TW: "已移除"
+editor.sheet.done:
+  en: "Done"
+  zh-CN: "完成"
+  zh-TW: "完成"
+editor.new_account_title:
+  en: "New Account"
+  zh-CN: "新增账户"
+  zh-TW: "新增帳戶"
+editor.account_name_placeholder:
+  en: "e.g. Savings at HSBC"
+  zh-CN: "如 招商银行"
+  zh-TW: "如 招商銀行"
+editor.account_kind:
+  en: "Type"
+  zh-CN: "类型"
+  zh-TW: "類型"
+editor.account_region:
+  en: "Region"
+  zh-CN: "地区"
+  zh-TW: "地區"
