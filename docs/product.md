@@ -2,7 +2,9 @@
 
 [中文](product.zh-CN.md) · [README](../README.md)
 
-Yian Assets is a local-first desktop ledger for recording assets over time, understanding a portfolio and keeping track of everyday financial commitments. The screenshots below were captured from the running app with demo data; dates and market prices may vary.
+Yian Assets is a local-first desktop ledger for recording assets over time, understanding a portfolio and keeping track of everyday financial commitments. The screenshots show demo data from an earlier version; the current interface and market prices may differ.
+
+> v1.1.0 upgrade: opening an older database preserves a copy and creates an empty database. Old JSON backups cannot be imported directly. Keep the previous application and original data before upgrading.
 
 ## Get started
 
@@ -85,7 +87,7 @@ Choose English, Simplified Chinese or Traditional Chinese (or follow the system)
 
 ![Settings](images/settings.png)
 
-In Settings → Local backups, choose a backup folder, including a synced iCloud folder, or configure WebDAV with an existing HTTPS folder URL, account and app password. Local backups and Cloud backups each have a daily automatic backup switch. Pausing either keeps its configuration. Jianguoyun provides app passwords in Account Info → Security Options. Nextcloud lists the WebDAV address in Files settings. The app creates a full JSON backup on the first launch each local calendar day and when an open app crosses midnight. Each destination shows its last successful date and offers a retry after failure. To restore from WebDAV, download the dated JSON file and select Import Backup. Destination settings stay on this device and the system credential store holds the app password.
+In Settings → Local backups, choose a backup folder, including a synced iCloud folder, or configure WebDAV with an existing HTTPS folder URL, account and app password. Test the connection before saving to verify folder access. Local backups and Cloud backups each have a daily automatic backup switch. Pausing either keeps its configuration. Jianguoyun provides app passwords in Account Info → Security Options. Nextcloud lists the WebDAV address in Files settings. The app creates a full JSON backup on the first launch each local calendar day and when an open app crosses midnight. Each destination shows its last successful date and offers a retry after failure. To restore from WebDAV, download the dated JSON file and select Import Backup. Destination settings stay on this device and the system credential store holds the app password.
 
 The ledger, settings, market cache and tool data are stored locally in SQLite. Market data and symbol search requests include instrument codes, dates or search terms, not holding amounts or quantities. Update checks contact GitHub and do not include ledger data. JSON exports contain all saved local data, including the ledger, tools, settings, watchlist, notification history and market cache. Demo data and unsaved edits are excluded. Importing a full backup replaces the saved data and keeps a local database copy first. Backups must come from the same data version; backups from earlier versions, including the old version 3 format, can no longer be imported. JSON backups are unencrypted and may contain financial information: store them securely.
 

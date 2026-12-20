@@ -17,10 +17,15 @@ A local-first desktop asset ledger for seeing your financial picture over time. 
 - Follow net worth, market quotes, dividends and portfolio allocation.
 - Explore trends, returns, risk, historical allocation and periodic reviews.
 - Track savings goals, purchases, liabilities (credit cards, loans and recurring payments such as subscriptions and rent) and gifts alongside your ledger.
-- Preview a statement and export it as a PDF; export and import JSON backups.
+- Forecast cash flow over 30 days, 90 days, six months or one year.
+- Preview a statement and export it as a PDF; create full JSON backups manually or automatically each day to a local folder or WebDAV server.
 - Hide amounts with privacy mode and navigate quickly with the command palette.
 
 Built with Rust and [gpui-kit](https://gpui-kit.com) for macOS, Windows and Linux. The interface supports English, Simplified Chinese and Traditional Chinese.
+
+## Upgrading from v1.0.0
+
+v1.1.0 uses database schema v10. On first launch with an older database, the app preserves a copy in the data directory and creates an empty database. Old JSON backups are incompatible. Keep your previous application and original data before upgrading. Historical data needs conversion to the new schema before import. See the [v1.1.0 release notes](docs/releases/v1.1.0.md).
 
 ## Try it
 
@@ -45,7 +50,7 @@ The workspace separates the ledger, market data, valuation, tools, storage, stat
 
 ## Your data
 
-The ledger, settings and market cache are stored locally in SQLite. Market lookup and quote requests send instrument identifiers, dates or search terms to the market data provider; they do not send your holdings quantities or amounts. At startup and when requested in Settings, the app checks GitHub Releases for updates; no ledger data is included. Backups are JSON files and can contain your financial data, so store them securely. See [Data and privacy](docs/product.md#data-and-privacy) for details.
+The ledger, settings and market cache are stored locally in SQLite. Market lookup and quote requests send instrument identifiers, dates or search terms to the market data provider; they do not send your holdings quantities or amounts. At startup and when requested in Settings, the app checks GitHub Releases for updates; no ledger data is included. Backups are JSON files and can contain your financial data, so store them securely. Daily cloud backups send the full JSON file to the HTTPS WebDAV destination you configure. Credentials are kept in the system credential store. See [Data and privacy](docs/product.md#settings-data-and-privacy) for details.
 
 ### Selecting a build target
 

@@ -97,6 +97,16 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Check out release notes
+        shell: bash
+        env:
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          git init --object-format=sha256 "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" remote add origin "$REPOSITORY_URL"
+          git -C "$GITHUB_WORKSPACE" fetch --no-tags --depth=1 origin "$COMMIT_SHA"
+          git -C "$GITHUB_WORKSPACE" checkout --detach FETCH_HEAD
       - uses: actions/download-artifact@v4
         with:
           pattern: yian-assets-*
@@ -120,4 +130,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$RELEASE_TAG" release/* --draft --verify-tag --title "$RELEASE_TAG" --generate-notes
+          notes="docs/releases/$RELEASE_TAG.md"
+          if [[ -f "$notes" ]]; then
+            gh release create "$RELEASE_TAG" release/* --draft --verify-tag --title "$RELEASE_TAG" --notes-file "$notes"
+          else
+            gh release create "$RELEASE_TAG" release/* --draft --verify-tag --title "$RELEASE_TAG" --generate-notes
+          fi
