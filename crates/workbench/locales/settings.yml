@@ -55,6 +55,14 @@ settings.section.privacy:
   en: "Privacy"
   zh-CN: "隐私"
   zh-TW: "隱私"
+settings.section.local_backup:
+  en: "Local backups"
+  zh-CN: "本地备份"
+  zh-TW: "本機備份"
+settings.section.cloud_backup:
+  en: "Cloud backups"
+  zh-CN: "云端备份"
+  zh-TW: "雲端備份"
 settings.section.data:
   en: "Data"
   zh-CN: "数据"
@@ -111,10 +119,90 @@ settings.require_auth:
   en: "Verify identity before showing amounts"
   zh-CN: "显示金额前验证身份"
   zh-TW: "顯示金額前驗證身份"
-settings.backup_reminder:
-  en: "Backup reminder"
-  zh-CN: "备份提醒"
-  zh-TW: "備份提醒"
+backup.local:
+  en: "Backup folder"
+  zh-CN: "备份目录"
+  zh-TW: "備份目錄"
+backup.remote:
+  en: "WebDAV connection"
+  zh-CN: "WebDAV 连接"
+  zh-TW: "WebDAV 連線"
+backup.automatic:
+  en: "Back up automatically each day"
+  zh-CN: "每日自动备份"
+  zh-TW: "每日自動備份"
+backup.test:
+  en: "Test connection"
+  zh-CN: "测试连接"
+  zh-TW: "測試連線"
+backup.testing:
+  en: "Testing…"
+  zh-CN: "正在测试…"
+  zh-TW: "正在測試…"
+backup.test_ok:
+  en: "Connected. The backup folder is accessible."
+  zh-CN: "连接成功，可以访问备份目录。"
+  zh-TW: "連線成功，可以存取備份目錄。"
+backup.test_failed:
+  en: "Connection test failed · %{reason}"
+  zh-CN: "连接测试失败 · %{reason}"
+  zh-TW: "連線測試失敗 · %{reason}"
+backup.test_not_folder:
+  en: "The server did not return a readable WebDAV folder."
+  zh-CN: "服务器未返回可读取的 WebDAV 目录。"
+  zh-TW: "伺服器未傳回可讀取的 WebDAV 目錄。"
+backup.test_saved_hint:
+  en: "Leave both credential fields blank to use the saved account for this address."
+  zh-CN: "地址不变时，账号和密码均留空即可使用已保存的凭据。"
+  zh-TW: "位址不變時，帳號和密碼均留空即可使用已儲存的憑證。"
+backup.choose:
+  en: "Choose Folder…"
+  zh-CN: "选择目录…"
+  zh-TW: "選擇目錄…"
+backup.configure:
+  en: "Configure…"
+  zh-CN: "配置…"
+  zh-TW: "設定…"
+backup.disable:
+  en: "Disconnect"
+  zh-CN: "解除关联"
+  zh-TW: "解除關聯"
+backup.last:
+  en: " · Last backed up %{date}"
+  zh-CN: " · 上次备份 %{date}"
+  zh-TW: " · 上次備份 %{date}"
+backup.working:
+  en: "Saving…"
+  zh-CN: "正在保存…"
+  zh-TW: "正在儲存…"
+backup.retry:
+  en: "Retry"
+  zh-CN: "重试"
+  zh-TW: "重試"
+backup.url:
+  en: "HTTPS WebDAV folder URL"
+  zh-CN: "WebDAV 目录的 HTTPS 地址"
+  zh-TW: "WebDAV 目錄的 HTTPS 位址"
+backup.webdav_hint:
+  en: "Use an existing WebDAV folder. Each day the app uploads a full, unencrypted JSON backup to this folder."
+  zh-CN: "填写已存在的 WebDAV 目录。每天打开应用时会将完整的未加密 JSON 备份上传至该目录。"
+  zh-TW: "填寫已存在的 WebDAV 目錄。每天開啟應用程式時會將完整的未加密 JSON 備份上傳至該目錄。"
+backup.user:
+  en: "Account"
+  zh-CN: "账号"
+  zh-TW: "帳號"
+backup.password:
+  en: "App password"
+  zh-CN: "应用密码"
+  zh-TW: "應用程式密碼"
+backup.invalid_url:
+  en: "Enter an HTTPS folder URL without credentials, query or fragment."
+  zh-CN: "请输入 HTTPS 目录地址，去掉账号密码、查询参数和片段。"
+  zh-TW: "請輸入 HTTPS 目錄位址，移除帳密、查詢參數和片段。"
+backup.missing_password:
+  en: "Enter your WebDAV account and app password in settings."
+  zh-CN: "请在设置中填写 WebDAV 账号和应用密码。"
+  zh-TW: "請在設定中填寫 WebDAV 帳號和應用程式密碼。"
 settings.import:
   en: "Import backup"
   zh-CN: "导入备份"

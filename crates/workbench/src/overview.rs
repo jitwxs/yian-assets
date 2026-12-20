@@ -23,9 +23,6 @@ const STALE_DAYS: i64 = 35;
 /// 首页走势图的高度，和顶部留给最高点的空白。
 const CHART_HEIGHT: f32 = 188.;
 const CHART_TOP: f32 = 10.;
-/// 多少天没导出备份就提醒。
-const BACKUP_REMINDER_DAYS: i64 = 30;
-
 /// 趋势图的时间范围。
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TrendRange {
@@ -111,7 +108,6 @@ impl TrendRange {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum AttentionKind {
     Record(chrono::NaiveDate),
-    Backup(Option<chrono::NaiveDate>),
     Quotes,
 }
 
@@ -165,23 +161,6 @@ impl Shell {
                     t!("palette.new_snapshot"),
                 ),
             ));
-        }
-        let model = self.ledger.read(cx);
-        if preferences.backup_reminder() && model.source() == crate::ledger_model::DataSource::Saved
-        {
-            let text = match model.last_backup().map(|date| (today - date).num_days()) {
-                None => Some(t!("overview.attention.backup_never").to_string()),
-                Some(days) if days >= BACKUP_REMINDER_DAYS => {
-                    Some(t!("overview.attention.backup_days", days = days).to_string())
-                }
-                _ => None,
-            };
-            if let Some(text) = text {
-                attention.push((
-                    AttentionKind::Backup(model.last_backup()),
-                    ("attention-backup", text, t!("palette.export_backup")),
-                ));
-            }
         }
         if on_date.missing() > 0 {
             attention.push((
@@ -338,9 +317,6 @@ impl Shell {
                                                         .update(cx, |this, cx| match kind {
                                                             AttentionKind::Record(_) => {
                                                                 this.new_snapshot(window, cx)
-                                                            }
-                                                            AttentionKind::Backup(_) => {
-                                                                this.export_backup(window, cx)
                                                             }
                                                             AttentionKind::Quotes => {
                                                                 this.refresh_market(true, cx)
@@ -907,31 +883,6 @@ mod tests {
             liabilities: Decimal::ZERO,
             missing: 0,
         }
-    }
-
-    #[test]
-    fn dismissing_backup_survives_the_age_label_changing() {
-        let last_backup = Some("2026-10-01".parse().unwrap());
-        let kind = AttentionKind::Backup(last_backup);
-        let dismissed = [kind];
-
-        for text in ["41 天未备份", "42 天未备份"] {
-            assert_eq!(pending_attention([(kind, text)], &dismissed).count(), 0);
-        }
-        let newer_backup = AttentionKind::Backup(Some("2026-11-15".parse().unwrap()));
-        assert_eq!(
-            pending_attention(
-                [
-                    (kind, "42 天未备份"),
-                    (AttentionKind::Quotes, "缺行情"),
-                    (newer_backup, "31 天未备份")
-                ],
-                &dismissed
-            )
-            .map(|(kind, _)| kind)
-            .collect::<Vec<_>>(),
-            [AttentionKind::Quotes, newer_backup],
-        );
     }
 
     #[test]

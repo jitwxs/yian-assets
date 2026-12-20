@@ -175,7 +175,7 @@ pub enum PreferencesEvent {
     LanguageChanged,
     PrivacyChanged,
     CurrencyChanged,
-    /// 涨跌配色、自动遮挡、备份提醒、解锁验证这些只影响显示或提示的开关。
+    /// 涨跌配色、自动遮挡、解锁验证这些只影响显示或提示的开关。
     OptionsChanged,
 }
 
@@ -184,7 +184,6 @@ const LANGUAGE_KEY: &str = "language";
 const CURRENCY_KEY: &str = "currency";
 const RISE_COLOR_KEY: &str = "rise_color";
 const HIDE_ON_BLUR_KEY: &str = "hide_on_blur";
-const BACKUP_REMINDER_KEY: &str = "backup_reminder";
 const REQUIRE_AUTH_KEY: &str = "require_auth";
 const FOLLOWED_QUOTES_KEY: &str = "followed_quotes";
 const BENCHMARK_KEY: &str = "benchmark";
@@ -226,7 +225,6 @@ pub struct Preferences {
     currency: DisplayCurrency,
     rise_color: RiseColor,
     hide_on_blur: bool,
-    backup_reminder: bool,
     require_auth: bool,
     /// 按代码排序。
     followed_quotes: Vec<FollowedQuote>,
@@ -268,7 +266,6 @@ impl Preferences {
                 .and_then(|code| RiseColor::from_code(&code))
                 .unwrap_or_default(),
             hide_on_blur: read(HIDE_ON_BLUR_KEY).is_none_or(|value| value == "1"),
-            backup_reminder: read(BACKUP_REMINDER_KEY).is_none_or(|value| value == "1"),
             require_auth: read(REQUIRE_AUTH_KEY).is_some_and(|value| value == "1"),
             followed_quotes: read(FOLLOWED_QUOTES_KEY)
                 .map(|value| value.lines().filter_map(FollowedQuote::from_line).collect())
@@ -372,10 +369,6 @@ impl Preferences {
         self.hide_on_blur
     }
 
-    pub fn backup_reminder(&self) -> bool {
-        self.backup_reminder
-    }
-
     /// 显示金额前是否要先验证身份。只在平台提供验证时才有意义。
     pub fn require_auth(&self) -> bool {
         self.require_auth
@@ -394,15 +387,6 @@ impl Preferences {
         if self.hide_on_blur != on {
             self.hide_on_blur = on;
             self.save(HIDE_ON_BLUR_KEY, if on { "1" } else { "0" });
-            cx.emit(PreferencesEvent::OptionsChanged);
-            cx.notify();
-        }
-    }
-
-    pub fn set_backup_reminder(&mut self, on: bool, cx: &mut Context<Self>) {
-        if self.backup_reminder != on {
-            self.backup_reminder = on;
-            self.save(BACKUP_REMINDER_KEY, if on { "1" } else { "0" });
             cx.emit(PreferencesEvent::OptionsChanged);
             cx.notify();
         }

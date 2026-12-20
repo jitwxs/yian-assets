@@ -9215,6 +9215,7 @@ checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
 name = "workbench"
 version = "1.0.0"
 dependencies = [
+ "base64 0.22.1",
  "chrono",
  "gpui-kit",
  "hayro",
@@ -9223,6 +9224,7 @@ dependencies = [
  "ledger",
  "market",
  "poster",
+ "roxmltree 0.21.2",
  "rust-i18n",
  "rust_decimal",
  "semver",
@@ -9234,6 +9236,8 @@ dependencies = [
  "tempfile",
  "tools",
  "ureq",
+ "url",
+ "uuid",
  "valuation",
 ]
 

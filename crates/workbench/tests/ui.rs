@@ -425,6 +425,16 @@ fn clearing_removes_the_saved_ledger_and_tools(cx: &mut TestAppContext) {
     });
 
     show(cx, &shell, Destination::Settings);
+    cx.update_window(handle, |_, window, cx| {
+        window.render_frame(cx);
+        window.scroll(
+            "settings",
+            gpui_kit::ScrollDelta::Pixels(gpui_kit::point(px(0.), px(-600.))),
+            cx,
+        );
+        window.render_frame(cx);
+    })
+    .unwrap();
     click(cx, handle, "settings-clear");
     cx.update_window(handle, |_, window, cx| window.click("ok", cx))
         .unwrap();
@@ -1456,15 +1466,20 @@ fn settings_change_preferences_immediately(cx: &mut TestAppContext) {
     pick(cx, handle, "setting-currency", 1);
     cx.update(|cx| assert_eq!(preferences.read(cx).currency().code(), "USD"));
 
-    cx.update_window(handle, |_, window, cx| {
-        window.click("setting-backup-reminder", cx)
-    })
-    .unwrap();
-    cx.update(|cx| assert!(!preferences.read(cx).backup_reminder()));
     // 这台机器没有验证能力，所以不提供这个选项。
     cx.update_window(handle, |_, window, cx| {
         window.render_frame(cx);
         assert!(window.try_find("setting-require-auth").is_none());
+        assert!(window.try_find("backup-folder").is_some());
+        window.click("backup-webdav", cx);
+        window.render_frame(cx);
+        window.click("test-webdav", cx);
+    })
+    .unwrap();
+    cx.update_window(handle, |_, window, cx| {
+        window.render_frame(cx);
+        assert!(window.try_find("webdav-feedback").is_some());
+        assert!(window.has_active_dialog(cx));
     })
     .unwrap();
 }
@@ -1486,7 +1501,7 @@ fn settings_cards_fill_the_page_width(cx: &mut TestAppContext) {
                 slot.right() - settings.right()
             );
             // 卡片铺满内容区（左右各留 24 的内边距）。
-            for index in 0..4usize {
+            for index in 0..6usize {
                 let card = window.find(("settings-section", index)).bounds();
                 assert_eq!(card.size.width, settings.size.width - px(48.));
             }
@@ -1562,30 +1577,6 @@ fn showing_amounts_asks_for_verification_when_it_is_required(cx: &mut TestAppCon
     cx.update_window(handle, |_, window, cx| window.click("sidebar-privacy", cx))
         .unwrap();
     assert!(hidden(cx));
-}
-
-#[gpui_kit::test]
-fn a_saved_ledger_that_was_never_exported_gets_a_backup_reminder(cx: &mut TestAppContext) {
-    let (handle, _shell) = open_demo(cx);
-    cx.update_window(handle, |_, window, cx| {
-        window.render_frame(cx);
-        window.click("attention-process", cx);
-    })
-    .unwrap();
-    cx.update_window(handle, |_, window, cx| {
-        window.render_frame(cx);
-        assert!(window.try_find("attention-backup").is_some());
-        window.press("escape", cx);
-    })
-    .unwrap();
-
-    let preferences = cx.update(|cx| Preferences::global(cx));
-    cx.update(|cx| preferences.update(cx, |p, cx| p.set_backup_reminder(false, cx)));
-    cx.update_window(handle, |_, window, cx| {
-        window.render_frame(cx);
-        assert!(window.try_find("attention-backup").is_none());
-    })
-    .unwrap();
 }
 
 fn tools_model(cx: &mut TestAppContext) -> gpui_kit::Entity<workbench::ToolsModel> {

@@ -13,7 +13,7 @@ Yian Assets is a local-first desktop ledger for recording assets over time, unde
 
 ## Overview
 
-Overview brings together net worth, today's change and change since the previous record, estimated annual dividends and a net-worth chart. Below it a row of tiles shows total assets, liabilities, holding P&L and the change this year, followed by allocation, daily movers and accounts. The chart period can be 1M, 3M, 6M, YTD, 1Y or All; hover over the chart to see the date and amount of a record. Reminders such as an overdue backup sit in the top-right corner of the net-worth card. Follow the links to allocation, quotes and accounts for details.
+Overview brings together net worth, today's change and change since the previous record, estimated annual dividends and a net-worth chart. Below it a row of tiles shows total assets, liabilities, holding P&L and the change this year, followed by allocation, daily movers and accounts. The chart period can be 1M, 3M, 6M, YTD, 1Y or All; hover over the chart to see the date and amount of a record. Reminders to record a snapshot or refresh quotes sit in the top-right corner of the net-worth card. Follow the links to allocation, quotes and accounts for details.
 
 ![Overview with demo data](images/overview.png)
 
@@ -84,6 +84,8 @@ Statement provides a scrollable preview and PDF export, including a summary, net
 Choose English, Simplified Chinese or Traditional Chinese (or follow the system), display currency, gain/loss colors and appearance. Privacy mode hides amounts and can automatically hide them when leaving the app. Settings also provides backup import/export, cache clearing and a manual update check. The app checks published GitHub releases at startup; when a compatible package is available, open its release page to download and install it manually.
 
 ![Settings](images/settings.png)
+
+In Settings → Local backups, choose a backup folder, including a synced iCloud folder, or configure WebDAV with an existing HTTPS folder URL, account and app password. Local backups and Cloud backups each have a daily automatic backup switch. Pausing either keeps its configuration. Jianguoyun provides app passwords in Account Info → Security Options. Nextcloud lists the WebDAV address in Files settings. The app creates a full JSON backup on the first launch each local calendar day and when an open app crosses midnight. Each destination shows its last successful date and offers a retry after failure. To restore from WebDAV, download the dated JSON file and select Import Backup. Destination settings stay on this device and the system credential store holds the app password.
 
 The ledger, settings, market cache and tool data are stored locally in SQLite. Market data and symbol search requests include instrument codes, dates or search terms, not holding amounts or quantities. Update checks contact GitHub and do not include ledger data. JSON exports contain all saved local data, including the ledger, tools, settings, watchlist, notification history and market cache. Demo data and unsaved edits are excluded. Importing a full backup replaces the saved data and keeps a local database copy first. Backups must come from the same data version; backups from earlier versions, including the old version 3 format, can no longer be imported. JSON backups are unencrypted and may contain financial information: store them securely.
 

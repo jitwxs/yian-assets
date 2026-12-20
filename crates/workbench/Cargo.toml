@@ -23,7 +23,11 @@ jiff = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 semver = "1"
 ureq = "3"
+uuid = { version = "1", features = ["v4", "serde"] }
+roxmltree = "0.21"
+base64 = "0.22"
+url = "2"
+tempfile = "3"
 
 [dev-dependencies]
 gpui-kit = { workspace = true, features = ["test-support"] }
-tempfile = "3"

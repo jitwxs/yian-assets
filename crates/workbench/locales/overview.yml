@@ -35,14 +35,6 @@ overview.attention.record:
   en: "Time to record"
   zh-CN: "该记账了"
   zh-TW: "該記帳了"
-overview.attention.backup_never:
-  en: "Not backed up"
-  zh-CN: "待备份"
-  zh-TW: "待備份"
-overview.attention.backup_days:
-  en: "Not backed up for %{days} days"
-  zh-CN: "%{days} 天未备份"
-  zh-TW: "%{days} 天未備份"
 overview.attention.missing:
   en: "%{count} missing quotes"
   zh-CN: "%{count} 项缺行情"

@@ -12,6 +12,7 @@ use gpui_kit::{
 };
 use rust_i18n::t;
 
+use crate::daily_backup::Target;
 use crate::preferences::{Appearance, DisplayCurrency, Language, RiseColor};
 use crate::shell::Shell;
 use crate::ui;
@@ -121,18 +122,6 @@ impl Shell {
                 ),
             );
         }
-
-        let preferences = self.preferences.clone();
-        let reminder = {
-            let enabled = preferences.read(cx).backup_reminder();
-            setting_row(t!("settings.backup_reminder")).child(
-                Switch::new("setting-backup-reminder")
-                    .checked(enabled)
-                    .on_click(move |on, _, cx| {
-                        preferences.update(cx, |p, cx| p.set_backup_reminder(*on, cx));
-                    }),
-            )
-        };
 
         let import = setting_button(
             t!("settings.import"),
@@ -291,11 +280,21 @@ impl Shell {
             }),
         ];
 
+        let mut local_backup = self.backup_settings(Target::Local, cx);
+        local_backup.extend([export, import]);
         let sections = [
-            vec![language, currency, rise, appearance],
-            privacy,
-            vec![reminder, import, export, clear_prices, clear],
-            Vec::from(about),
+            (
+                t!("settings.section.display"),
+                vec![language, currency, rise, appearance],
+            ),
+            (t!("settings.section.privacy"), privacy),
+            (t!("settings.section.local_backup"), local_backup),
+            (
+                t!("settings.section.cloud_backup"),
+                self.backup_settings(Target::Remote, cx),
+            ),
+            (t!("settings.section.data"), vec![clear_prices, clear]),
+            (t!("settings.section.about"), Vec::from(about)),
         ];
         v_flex()
             .id("settings")
@@ -304,30 +303,24 @@ impl Shell {
             .overflow_y_scroll()
             .p_6()
             .gap_4()
-            .children(sections.into_iter().zip(sections_titles()).enumerate().map(
-                |(index, (rows, title))| {
-                    ui::card(cx)
-                        .id(("settings-section", index))
-                        .test_support()
-                        .gap_1()
-                        .child(ui::section_header(title, None, None::<Div>, cx))
-                        .children(rows)
-                },
-            ))
+            .children(
+                sections
+                    .into_iter()
+                    .enumerate()
+                    .map(|(index, (title, rows))| {
+                        ui::card(cx)
+                            .id(("settings-section", index))
+                            .test_support()
+                            .gap_1()
+                            .child(ui::section_header(title, None, None::<Div>, cx))
+                            .children(rows)
+                    }),
+            )
             .into_any_element()
     }
 }
 
-fn sections_titles() -> [SharedString; 4] {
-    [
-        t!("settings.section.display").into(),
-        t!("settings.section.privacy").into(),
-        t!("settings.section.data").into(),
-        t!("settings.section.about").into(),
-    ]
-}
-
-fn setting_row(label: impl Into<SharedString>) -> Div {
+pub(crate) fn setting_row(label: impl Into<SharedString>) -> Div {
     h_flex()
         .w_full()
         .gap_4()

@@ -114,6 +114,7 @@ pub struct Shell {
     pub(crate) quotes: crate::quotes::QuotesState,
     pub(crate) update_status: crate::update::UpdateStatus,
     pub(crate) update_task: Option<gpui_kit::Task<()>>,
+    pub(crate) daily_backup: crate::daily_backup::DailyBackup,
     _clock: gpui_kit::Task<()>,
     pub(crate) search: Entity<InputState>,
     pub(crate) quote_search: Entity<InputState>,
@@ -136,6 +137,7 @@ impl Shell {
                         }
                         if date != now.date_naive() {
                             date = now.date_naive();
+                            this.run_daily_backup(cx);
                             this.sync_notices(cx);
                             cx.notify();
                         }
@@ -276,6 +278,7 @@ impl Shell {
             quotes: Default::default(),
             update_status: crate::update::UpdateStatus::Idle,
             update_task: None,
+            daily_backup: crate::daily_backup::DailyBackup::load(cx),
             _clock: Self::start_clock(cx),
             gold_price,
             search,
@@ -294,6 +297,7 @@ impl Shell {
                 appearance_subscription,
             ],
         };
+        shell.run_daily_backup(cx);
         shell.refresh_market(false, cx);
         shell.sync_tools_demo(cx);
         shell.sync_notices(cx);

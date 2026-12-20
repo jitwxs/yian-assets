@@ -5,6 +5,7 @@
 mod actions;
 mod ai_import;
 mod assets;
+mod daily_backup;
 mod data_flow;
 mod editor;
 mod format;
@@ -68,6 +69,9 @@ const MIN_WINDOW_HEIGHT: f32 = 640.0;
 
 /// 打开本机数据库，注册全局状态与快捷键。必须在 `gpui_kit::init` 之后、打开窗口之前调用。
 pub fn init(cx: &mut App) {
+    cx.set_global(daily_backup::ConfigPath(
+        store::Store::data_dir().map(|dir| dir.join("daily-backup.json")),
+    ));
     i18n::set_system_locale(i18n::system_locale(), cx);
     init_with(
         cx,
