@@ -2,7 +2,7 @@
 
 [中文](product.zh-CN.md) · [README](../README.md)
 
-Yian Assets is a local-first desktop ledger for recording assets over time, understanding a portfolio and keeping track of everyday financial commitments. The screenshots show demo data from an earlier version; the current interface and market prices may differ.
+Yian Assets is a local-first desktop ledger for recording assets over time, understanding a portfolio and keeping track of everyday financial commitments. The screenshots and README animation show the real v1.1.0 interface using the built-in demo ledger, tool data and simulated market quotes.
 
 > v1.1.0 upgrade: opening an older database preserves a copy and creates an empty database. Old JSON backups cannot be imported directly. Keep the previous application and original data before upgrading.
 
@@ -47,6 +47,10 @@ Records lists snapshots by date and provides actions to review, edit and compare
 
 ![Snapshot records](images/records.png)
 
+![Holdings table editor](images/record-editor.png)
+
+![Holding details drawer](images/holding-details.png)
+
 ## Savings
 
 Create multiple savings plans with a target and start and end dates. Progress is derived from ledger snapshots; active and ended plans can be reviewed separately.
@@ -65,15 +69,21 @@ Track credit cards, recurring payments and loans. Recurring payments cover anyth
 
 ![Liabilities](images/liabilities.png)
 
+![Recurring payments](images/recurring-payments.png)
+
 ## Gifts
 
 Record gifts given and received: the direction, date, occasion, person, an optional note, and either a cash amount or an item with an optional estimated value. Occasions are not preset: type your own (such as Wedding or Housewarming), and the form lists the ones you have used before so you can pick one. People have their own records with a relationship (family, friend, colleague and so on). Typing a name in the form suggests existing people; once a person is chosen, the form shows how many gifts you have exchanged, the totals each way and the most recent one, to help decide an amount. A new name asks for a relationship and is added when you save. When adding, **Save and add another** keeps the date, occasion and direction for the next entry.
 
 Choose this year, last year or all time to total gifts received, gifts given, the net and the number of people. Items without a value and gifts without an exchange rate are noted and left out of the amounts. **By person** lists what each person gave and received and who gave more, sorted by most recent or by difference; open a person to see every gift with them or give one. **By event** groups gifts on the same day with the same occasion, showing counts, totals and how many have been returned; open an event to add another gift to it. **All gifts** lists everything by date and can be limited to received or given. A gift received counts as returned once you later give that person a gift; the row menu offers **Give one back**. Deleting a person deletes their gifts too.
 
+![Gift records](images/gifts.png)
+
 ## Cash flow
 
 Starting from cash in the latest snapshot, project daily balances over the next 30 days, 90 days, 6 months or year from card payments, recurring payments (including subscriptions), loan payments and maturing deposits. A recurring payment charged to a credit card is counted on that card's due date. The top of the page shows opening cash, the lowest balance and when it occurs, the closing balance, and the net change; a stepped chart plots each end-of-day balance with a zero line. Under Cash, choose which accounts count as opening cash and whether maturing deposit principal becomes cash. Scheduled movements are listed by date with each amount and the end-of-day balance; overdue items are assumed payable today. Select a row to open the liability or deposit behind it. Entries with unknown amounts or missing exchange rates are called out. With amounts hidden, the chart is not shown.
+
+![Cash flow forecast](images/cash-flow.png)
 
 ## Statement, sharing and notifications
 
@@ -88,6 +98,8 @@ Choose English, Simplified Chinese or Traditional Chinese (or follow the system)
 ![Settings](images/settings.png)
 
 In Settings → Local backups, choose a backup folder, including a synced iCloud folder, or configure WebDAV with an existing HTTPS folder URL, account and app password. Test the connection before saving to verify folder access. Local backups and Cloud backups each have a daily automatic backup switch. Pausing either keeps its configuration. Jianguoyun provides app passwords in Account Info → Security Options. Nextcloud lists the WebDAV address in Files settings. The app creates a full JSON backup on the first launch each local calendar day and when an open app crosses midnight. Each destination shows its last successful date and offers a retry after failure. To restore from WebDAV, download the dated JSON file and select Import Backup. Destination settings stay on this device and the system credential store holds the app password.
+
+![WebDAV configuration and connection test](images/webdav.png)
 
 The ledger, settings, market cache and tool data are stored locally in SQLite. Market data and symbol search requests include instrument codes, dates or search terms, not holding amounts or quantities. Update checks contact GitHub and do not include ledger data. JSON exports contain all saved local data, including the ledger, tools, settings, watchlist, notification history and market cache. Demo data and unsaved edits are excluded. Importing a full backup replaces the saved data and keeps a local database copy first. Backups must come from the same data version; backups from earlier versions, including the old version 3 format, can no longer be imported. JSON backups are unencrypted and may contain financial information: store them securely.
 

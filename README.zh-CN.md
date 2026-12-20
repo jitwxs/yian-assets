@@ -9,7 +9,7 @@
 
 [English](README.md) · [产品文档](docs/product.zh-CN.md)
 
-![使用演示数据展示总览、持仓、行情与分析](docs/images/demo.gif)
+![v1.1.0 演示数据展示总览、持仓、行情、记录、礼金、现金流与备份](docs/images/demo.gif)
 
 ## 主要功能
 

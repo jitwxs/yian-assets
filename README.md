@@ -9,7 +9,7 @@ A local-first desktop asset ledger for seeing your financial picture over time. 
 
 [简体中文](README.zh-CN.md) · [Product guide](docs/product.md)
 
-![Yian Assets demo showing the overview, holdings, quotes and analysis](docs/images/demo.gif)
+![Yian Assets v1.1.0 demo showing the overview, holdings, quotes, records, gifts, cash flow and backups](docs/images/demo.gif)
 
 ## What you can do
 
