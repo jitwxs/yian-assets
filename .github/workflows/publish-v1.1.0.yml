@@ -1,0 +1,34 @@
+name: publish v1.1.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-v1.1.0.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_TAG: v1.1.0
+    steps:
+      - name: Verify existing draft, packages and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release view "$RELEASE_TAG" --json tagName,isDraft,isPrerelease,assets,body > release.json
+          jq -e '.tagName == "v1.1.0" and .isDraft and (.isPrerelease | not) and
+            (.assets | map(.name) | sort) == ["SHA256SUMS","yian-assets-1.1.0-linux-x86_64.tar.gz","yian-assets-1.1.0-macos-arm64.tar.gz","yian-assets-1.1.0-windows-x86_64.zip"] and
+            (.body | contains("**(1) Feature**") and contains("**(2) Fix Bugs**") and contains("v10"))' release.json
+          mkdir packages
+          gh release download "$RELEASE_TAG" --dir packages
+          cd packages
+          sha256sum -c SHA256SUMS
+          tar -tzf yian-assets-1.1.0-macos-arm64.tar.gz
+          tar -tzf yian-assets-1.1.0-linux-x86_64.tar.gz
+          unzip -t yian-assets-1.1.0-windows-x86_64.zip
+      - name: Publish verified release
+        run: |
+          gh release edit "$RELEASE_TAG" --draft=false --latest
+          gh release view "$RELEASE_TAG" --json tagName,isDraft,isPrerelease,publishedAt,url,assets
